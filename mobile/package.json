@@ -1,0 +1,1 @@
+{"name":"vocanomi-mobile","version":"1.0.0","private":true,"scripts":{"prepare:web":"node prepare.cjs","sync":"npm run prepare:web && cap sync"},"dependencies":{"@capacitor/core":"7.4.4","@capacitor/android":"7.4.4","@capacitor/ios":"7.4.4"},"devDependencies":{"@capacitor/cli":"7.4.4"}}

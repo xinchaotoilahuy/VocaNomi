@@ -2,3 +2,10 @@ node_modules/
 dist/
 desktop/build-config.json
 .DS_Store
+mobile/www/
+mobile/android/app/src/main/assets/public/
+mobile/ios/App/App/public/
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/ios/App/Pods/

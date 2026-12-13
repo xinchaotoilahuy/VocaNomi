@@ -1945,6 +1945,7 @@ body:has(#panel-home:not([hidden])) .units{opacity:.92}@media(min-width:1180px){
 <div class="tools">
 <div class="slabel vh-mobile-account">Tài khoản</div><button type="button" class="tool vh-mobile-account" data-open-account aria-haspopup="dialog"><span>Đăng nhập</span></button>
 <div class="slabel">Chương trình</div><button class="tool" id="tProg" data-sfx="tap">Đổi chương trình</button>
+<button type="button" class="tool" id="vh-install-app" onclick="window.vhInstallApp()">Thêm vào màn hình chính</button>
 <div class="slabel">Âm thanh &amp; giọng đọc</div><div class="vset" id="vset">
 <div class="vs-seg" role="group" aria-label="Chọn giọng vùng"><button type="button" data-acc="en-US" aria-pressed="true" data-sfx="tap">Giọng Anh-Mỹ</button><button type="button" data-acc="en-GB" aria-pressed="false" data-sfx="tap">Giọng Anh-Anh</button></div>
 <button type="button" class="vs-cur" id="vsCur" aria-expanded="false" aria-controls="vsList" data-sfx="tap" title="Chọn giọng đọc trên thiết bị của bạn"><span class="vs-mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="vs-txt"><small>Giọng đọc đang khóa</small><b id="vsName">Đang tải…</b><em id="vsMeta"></em></span><svg class="vs-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -10710,24 +10711,35 @@ window.vhConfirm=function(message){
 <script>
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();window.vhInstallPrompt=event});
 window.vhInstallApp=async()=>{
- if(window.vhInstallPrompt){const prompt=window.vhInstallPrompt;window.vhInstallPrompt=null;await prompt.prompt();await prompt.userChoice;return}
- const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
- alert(ios?'Trong Safari, bấm Chia sẻ rồi chọn Thêm vào Màn hình chính.':'Mở menu trình duyệt và chọn Cài đặt ứng dụng hoặc Thêm vào màn hình chính.');
+ if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){
+  toast('VocaNomi đã được mở từ màn hình chính.');return;
+ }
+ if(window.vhInstallPrompt){
+  const install=window.vhInstallPrompt;window.vhInstallPrompt=null;
+  try{await install.prompt();await install.userChoice}catch(_){}
+  return;
+ }
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const safari=/Safari/i.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
+ const overlay=document.createElement('div');overlay.className='gate';overlay.style.zIndex='30000';
+ const card=document.createElement('div');card.className='gbox';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label','Thêm VocaNomi vào màn hình chính');
+ const heading=document.createElement('div');heading.className='lbl';heading.textContent='Thêm vào màn hình chính';
+ const intro=document.createElement('p');intro.className='note';
+ intro.textContent=ios&&!safari?'Mở trang VocaNomi bằng Safari, sau đó làm theo các bước sau.':'Thêm VocaNomi để mở nhanh như một ứng dụng.';
+ const list=document.createElement('ol');
+ const instructions=ios?['Trong Safari, bấm nút Chia sẻ ở thanh trình duyệt.','Chọn “Thêm vào MH chính”. Nếu chưa thấy, kéo xuống cuối danh sách.','Bấm “Thêm” để đặt biểu tượng VocaNomi trên màn hình chính.']:['Mở menu ⋮ của trình duyệt.','Chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”.','Xác nhận để thêm biểu tượng VocaNomi.'];
+ instructions.forEach(step=>{const item=document.createElement('li');item.textContent=step;list.append(item)});
+ const done=document.createElement('button');done.type='button';done.className='btn primary';done.textContent='Đã hiểu';
+ const previous=document.activeElement,close=()=>{overlay.remove();if(previous?.isConnected)previous.focus()};
+ done.onclick=close;overlay.onclick=e=>{if(e.target===overlay)close()};overlay.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
+ card.append(heading,intro,list,done);overlay.append(card);document.body.append(overlay);done.focus();
 };
+
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
  navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 </script>
-<script>
-document.addEventListener('click',event=>{
- if(event.target.closest('#tSettings'))setTimeout(()=>{
-  const sheet=document.getElementById('settingsSheet');
-  if(!sheet||sheet.querySelector('#vh-install-app'))return;
-  const card=sheet.querySelector('.cfg-card');if(!card)return;
-  const button=document.createElement('button');button.type='button';button.id='vh-install-app';button.className='tool';button.textContent='Cài VocaNomi';button.onclick=window.vhInstallApp;card.append(button);
- },0);
-});
-</script>
+
 <script src="./desktop-downloads.js"></script>
 </body>
 </html>
