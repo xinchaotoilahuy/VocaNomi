@@ -1,3 +1,4 @@
 node_modules/
 dist/
+desktop/build-config.json
 .DS_Store

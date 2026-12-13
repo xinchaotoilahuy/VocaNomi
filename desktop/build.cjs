@@ -23,6 +23,15 @@ if(target==='linux')args.push('AppImage');
 args.push('--'+arch,'--publish','never');
 if(macLocal)args.push('--dir');
 run(process.execPath,args);
+// AppImage uses Linux architecture aliases in artifact names. Normalize them
+// to the name used by the release manifest and download screen.
+if(target==='linux'){
+ const alias=arch==='x64'?'x86_64':'aarch64';
+ const generated=path.join('dist',`VocaNomi-${pkg.version}-linux-${alias}.AppImage`);
+ const expected=path.join('dist',`VocaNomi-${pkg.version}-linux-${arch}.AppImage`);
+ if(fs.existsSync(generated))fs.renameSync(generated,expected);
+ if(!fs.existsSync(expected))throw Error('Missing Linux installer: '+expected);
+}
 if(macLocal){
  const dist=path.resolve('dist'),apps=fs.readdirSync(dist,{withFileTypes:true}).filter(x=>x.isDirectory()).map(x=>path.join(dist,x.name,'VocaNomi.app')).filter(fs.existsSync);
  if(apps.length!==1)throw Error('Expected one VocaNomi app bundle');
