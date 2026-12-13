@@ -57,6 +57,8 @@ jobs:
           node --check desktop/build.cjs
           node --check desktop/preload.cjs
           node --check desktop-downloads.js
+          node desktop/update-test.cjs
+          node desktop/update-state-test.cjs
           node --check sw.js
           node -e 'for(const p of ["pronunciada/models/model.onnx","pronunciada/models/pronunciada-en.bin"])if(require("fs").statSync(p).size<1000000)throw Error("Missing model: "+p)'
       - name: Build
@@ -82,12 +84,14 @@ jobs:
           case "${{ matrix.os }}" in win) ext=exe;; mac) ext=dmg;; linux) ext=AppImage;; esac
           file="dist/VocaNomi-${{ needs.plan.outputs.version }}-${{ matrix.os }}-${{ matrix.arch }}.$ext"
           test -s "$file" || { echo "::error::Missing $file"; exit 1; }
+          if [ "${{ matrix.os }}" = mac ]; then test -s "dist/VocaNomi-${{ needs.plan.outputs.version }}-mac-${{ matrix.arch }}.zip"; fi
       - uses: actions/upload-artifact@v6
         with:
           name: VocaNomi-${{ matrix.os }}-${{ matrix.arch }}
           path: |
             dist/VocaNomi-*.exe
             dist/VocaNomi-*.dmg
+            dist/VocaNomi-*.zip
             dist/VocaNomi-*.AppImage
           if-no-files-found: error
   publish:
@@ -97,6 +101,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v7
         with:
           pattern: VocaNomi-*
@@ -114,6 +119,7 @@ jobs:
           test -n "$(find installers -maxdepth 1 -type f -print -quit)" || { echo "::error::No installers built"; exit 1; }
           tag="v$VERSION"
           if gh release view "$tag" >/dev/null 2>&1; then echo "::error::Release already exists"; exit 1; fi
+          node desktop/release-index.cjs installers "$VERSION"
           gh release create "$tag" installers/* --target "$COMMIT" --title "VocaNomi $tag" --notes "Bản dựng tự động từ mã nguồn $COMMIT." --draft
           expected=$(find installers -maxdepth 1 -type f | wc -l | tr -d ' ')
           uploaded=$(gh release view "$tag" --json assets --jq '[.assets[] | select(.state == "uploaded")] | length')

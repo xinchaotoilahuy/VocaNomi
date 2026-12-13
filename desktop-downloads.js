@@ -40,6 +40,24 @@ async function openCenter(){
  const close=document.createElement('button');close.type='button';close.className='btn';close.textContent='Đóng';close.onclick=()=>overlay.remove();
  overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};overlay.onkeydown=e=>{if(e.key==='Escape')overlay.remove()};
  card.append(title,status,content,close);overlay.append(card);document.body.append(overlay);close.focus();
+ const nativeUpdate=window.VocaNomiDesktop?.update;
+ if(nativeUpdate){
+  let stopped=false,timer;
+  const oldClose=close.onclick;close.onclick=()=>{stopped=true;clearTimeout(timer);oldClose()};
+  async function renderUpdate(state){
+   if(stopped)return;content.replaceChildren();
+   const labels={idle:'Sẵn sàng kiểm tra cập nhật.',checking:'Đang kiểm tra phiên bản mới…',current:'Bạn đang dùng phiên bản mới nhất.',available:'Đã có phiên bản '+state.version+'.',downloading:'Đang tải bản cập nhật: '+state.percent+'%',verifying:'Đang kiểm tra bản cập nhật…',ready:'Đã tải xong phiên bản '+state.version+'. Hãy lưu các thay đổi đang chỉnh sửa trước khi khởi động lại.',installing:'Đang cài đặt và khởi động lại…',error:state.message||'Không thể cập nhật.',unsupported:'Bản ứng dụng này chưa hỗ trợ cập nhật tự động.'};
+   status.textContent=labels[state.phase]||state.message||'';
+   if(state.message&&state.phase!=='error')status.textContent+=' '+state.message;
+   const add=(label,action)=>{const button=document.createElement('button');button.type='button';button.className='btn primary';button.textContent=label;button.onclick=async()=>{button.disabled=true;try{const pending=action();setTimeout(async()=>{if(!stopped)renderUpdate(await nativeUpdate.status())},50);await pending}catch(e){status.textContent='Không thể cập nhật: '+e.message}if(!stopped){clearTimeout(timer);renderUpdate(await nativeUpdate.status())}};content.append(button)};
+   if(state.phase==='available')add('Tải bản cập nhật',nativeUpdate.download);
+   if(state.phase==='ready')add('Cài đặt và khởi động lại',nativeUpdate.install);
+   if(['idle','current','error'].includes(state.phase))add('Kiểm tra lại',nativeUpdate.check);
+   if(['checking','downloading','verifying','installing'].includes(state.phase))timer=setTimeout(async()=>{try{renderUpdate(await nativeUpdate.status())}catch(_){}},500);
+  }
+  try{await renderUpdate(await nativeUpdate.check())}catch(error){status.textContent='Không kiểm tra được cập nhật.'}
+  return;
+ }
  const device=await deviceInfo();
  if(device.mobile){status.textContent='Trên điện thoại, hãy dùng mục Thêm vào màn hình chính trong Cài đặt.';return}
  const repo=await configuredRepo();

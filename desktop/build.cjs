@@ -8,6 +8,8 @@ for(const name of ['pronunciada/models/model.onnx','pronunciada/models/pronuncia
 }
 for(const key of ['CSC_LINK','CSC_KEY_PASSWORD','APPLE_ID','APPLE_APP_SPECIFIC_PASSWORD','APPLE_TEAM_ID'])if(!process.env[key])delete process.env[key];
 const pkg=require('../package.json'),config=JSON.parse(JSON.stringify(pkg.build));
+const release=JSON.parse(fs.readFileSync('desktop-release.json','utf8'));
+fs.writeFileSync('desktop/app-update.yml',JSON.stringify({provider:'generic',url:'https://github.com/'+release.repository+'/releases/latest/download/',updaterCacheDirName:'vocanomi-desktop-updater'}));
 if(target==='mac'&&!process.env.CSC_LINK){config.mac.identity='-';config.mac.hardenedRuntime=false;config.mac.notarize=false}
 fs.writeFileSync('desktop/build-config.json',JSON.stringify(config));
 const bin=require('electron-builder/package.json');
@@ -43,5 +45,6 @@ if(macLocal){
   fs.symlinkSync('/Applications',path.join(temp,'Applications'));
   run('/usr/bin/hdiutil',['create','-ov','-volname','VocaNomi','-srcfolder',temp,'-format','UDZO',stem+'.dmg']);
   run('/usr/bin/hdiutil',['verify',stem+'.dmg']);
+  run('/usr/bin/ditto',['-c','-k','--sequesterRsrc','--keepParent',app,stem+'.zip']);
  }finally{fs.rmSync(temp,{recursive:true,force:true})}
 }

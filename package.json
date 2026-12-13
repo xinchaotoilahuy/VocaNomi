@@ -32,7 +32,10 @@
       "app-icon-512.png",
       "desktop/preload.cjs",
       "desktop-release.json",
-      "desktop-downloads.js"
+      "desktop-downloads.js",
+      "desktop/updates.cjs",
+      "desktop/update-common.cjs",
+      "desktop/mac-update.cjs"
     ],
     "win": {
       "target": [
@@ -47,7 +50,7 @@
       "category": "public.app-category.education",
       "icon": "app-icon-512.png",
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "VocaNomi cần micro để luyện phát âm."
+        "NSMicrophoneUsageDescription": "VocaNomi c\u1ea7n micro \u0111\u1ec3 luy\u1ec7n ph\u00e1t \u00e2m."
       }
     },
     "linux": {
@@ -58,7 +61,16 @@
       "category": "Education",
       "icon": "app-icon-512.png"
     },
-    "artifactName": "VocaNomi-${version}-${os}-${arch}.${ext}"
+    "artifactName": "VocaNomi-${version}-${os}-${arch}.${ext}",
+    "extraResources": [
+      {
+        "from": "desktop/app-update.yml",
+        "to": "app-update.yml"
+      }
+    ]
   },
-  "author": "VocaNomi"
+  "author": "VocaNomi",
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  }
 }
