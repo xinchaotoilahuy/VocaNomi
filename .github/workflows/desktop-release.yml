@@ -1,0 +1,78 @@
+name: VocaNomi desktop
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: vocanomi-desktop-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref_name == github.event.repository.default_branch
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: windows-latest, os: win, arch: x64}
+          - {runner: macos-15-intel, os: mac, arch: x64}
+          - {runner: macos-15, os: mac, arch: arm64}
+          - {runner: ubuntu-24.04, os: linux, arch: x64}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare release metadata
+        shell: bash
+        env:
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_number }}
+        run: |
+          node -e "const fs=require('fs');fs.writeFileSync('desktop-release.json',JSON.stringify({repository:process.env.REPO}));const p=require('./package.json');p.version='1.0.'+process.env.RUN;fs.writeFileSync('package.json',JSON.stringify(p,null,2))"
+      - run: npm install --no-audit --no-fund
+      - run: node --check desktop/main.cjs
+      - run: node --check desktop/preload.cjs
+      - name: Build
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          if [ "${{ matrix.os }}" = linux ]; then
+            npx electron-builder --linux AppImage --${{ matrix.arch }}
+          else
+            npx electron-builder --${{ matrix.os }} --${{ matrix.arch }}
+          fi
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.os }}-${{ matrix.arch }}
+          path: |
+            dist/VocaNomi-*.exe
+            dist/VocaNomi-*.dmg
+            dist/VocaNomi-*.AppImage
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installer-*
+          path: installers
+          merge-multiple: true
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.run_number }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          tag="v1.0.$RUN"
+          gh release create "$tag" installers/* --target "$COMMIT" --title "VocaNomi $tag" --notes "Bản dựng tự động từ mã nguồn $COMMIT."
