@@ -23,6 +23,16 @@ app.whenReady().then(()=>{
   const win=new BrowserWindow({title:'VocaNomi',width:1200,height:850,minWidth:360,minHeight:550,webPreferences:{preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true}});
   win.webContents.setWindowOpenHandler(({url})=>{if(/^https?:/.test(url))shell.openExternal(url);return {action:'deny'}});
   win.webContents.on('will-navigate',(event,url)=>{if(!url.startsWith('vocanomi://app/')){event.preventDefault();if(/^https?:/.test(url))shell.openExternal(url)}});
+  if(process.argv.includes('--smoke-test')){
+   const timer=setTimeout(()=>{console.error('Smoke test timed out');app.exit(1)},90000);
+   win.webContents.once('did-fail-load',()=>{clearTimeout(timer);app.exit(1)});
+   win.webContents.once('did-finish-load',async()=>{
+    try{
+     const result=await win.webContents.executeJavaScript(`(async()=>{await new Promise((resolve,reject)=>{const limit=setTimeout(()=>reject(Error('Pronunciation timeout')),60000);const poll=setInterval(()=>{const state=window.VHPhoneme?.status()?.state;if(state==='ready'||state==='error'){clearInterval(poll);clearTimeout(limit);state==='ready'?resolve():reject(Error('Pronunciation failed'))}},250)});return isSecureContext&&typeof require==='undefined'&&!!navigator.mediaDevices})()`);
+     clearTimeout(timer);app.exit(result?0:1);
+    }catch(error){console.error(error);clearTimeout(timer);app.exit(1)}
+   });
+  }
   win.loadURL('vocanomi://app/index.html');
  };
  create();

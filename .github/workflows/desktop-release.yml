@@ -9,70 +9,99 @@ concurrency:
   group: vocanomi-desktop-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  plan:
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: version
+        shell: bash
+        run: |
+          version=$(node -e 'const p=require("./package.json").version.split(".").map(Number);if(p.length!==3||p.some(n=>!Number.isSafeInteger(n)||n<0))throw Error("Invalid version");p[2]+=Number(process.env.GITHUB_RUN_NUMBER);console.log(p.join("."))')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
   build:
-    if: github.ref_name == github.event.repository.default_branch
+    needs: plan
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {runner: windows-latest, os: win, arch: x64}
+          - {runner: windows-2025, os: win, arch: x64}
           - {runner: macos-15-intel, os: mac, arch: x64}
           - {runner: macos-15, os: mac, arch: arm64}
           - {runner: ubuntu-24.04, os: linux, arch: x64}
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 55
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 24
-      - name: Prepare release metadata
+          node-version: '24'
+          architecture: ${{ matrix.arch }}
+      - name: Prepare version and repository
         shell: bash
         env:
           REPO: ${{ github.repository }}
-          RUN: ${{ github.run_number }}
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
-          node -e "const fs=require('fs');fs.writeFileSync('desktop-release.json',JSON.stringify({repository:process.env.REPO}));const p=require('./package.json');p.version='1.0.'+process.env.RUN;fs.writeFileSync('package.json',JSON.stringify(p,null,2))"
-      - run: npm install --no-audit --no-fund
-      - run: node --check desktop/main.cjs
-      - run: node --check desktop/preload.cjs
+          node -e 'const fs=require("fs"),p=require("./package.json");p.version=process.env.VERSION;fs.writeFileSync("package.json",JSON.stringify(p,null,2));fs.writeFileSync("desktop-release.json",JSON.stringify({repository:process.env.REPO}))'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Check scripts and resources
+        shell: bash
+        run: |
+          node --check desktop/main.cjs
+          node --check desktop/build.cjs
+          node --check desktop/preload.cjs
+          node --check desktop-downloads.js
+          node --check sw.js
+          node -e 'for(const p of ["pronunciada/models/model.onnx","pronunciada/models/pronunciada-en.bin"])if(require("fs").statSync(p).size<1000000)throw Error("Missing model: "+p)'
       - name: Build
         shell: bash
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: node desktop/build.cjs ${{ matrix.os }} ${{ matrix.arch }}
+      - name: Verify installer
+        shell: bash
         run: |
-          if [ "${{ matrix.os }}" = linux ]; then
-            npx electron-builder --linux AppImage --${{ matrix.arch }}
-          else
-            npx electron-builder --${{ matrix.os }} --${{ matrix.arch }}
-          fi
-      - name: Upload installer
-        uses: actions/upload-artifact@v4
+          case "${{ matrix.os }}" in win) ext=exe;; mac) ext=dmg;; linux) ext=AppImage;; esac
+          file="dist/VocaNomi-${{ needs.plan.outputs.version }}-${{ matrix.os }}-${{ matrix.arch }}.$ext"
+          test -s "$file" || { echo "::error::Missing $file"; exit 1; }
+      - uses: actions/upload-artifact@v6
         with:
-          name: installer-${{ matrix.os }}-${{ matrix.arch }}
+          name: VocaNomi-${{ matrix.os }}-${{ matrix.arch }}
           path: |
             dist/VocaNomi-*.exe
             dist/VocaNomi-*.dmg
             dist/VocaNomi-*.AppImage
           if-no-files-found: error
   publish:
-    needs: build
+    needs: [plan, build]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
-          pattern: installer-*
+          pattern: VocaNomi-*
           path: installers
           merge-multiple: true
-      - name: Publish release
+      - name: Publish completed builds
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RUN: ${{ github.run_number }}
+          VERSION: ${{ needs.plan.outputs.version }}
           COMMIT: ${{ github.sha }}
         run: |
           set -euo pipefail
-          tag="v1.0.$RUN"
-          gh release create "$tag" installers/* --target "$COMMIT" --title "VocaNomi $tag" --notes "Bản dựng tự động từ mã nguồn $COMMIT."
+          test -n "$(find installers -maxdepth 1 -type f -print -quit)" || { echo "::error::No installers built"; exit 1; }
+          tag="v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "::error::Release already exists"; exit 1; fi
+          gh release create "$tag" installers/* --target "$COMMIT" --title "VocaNomi $tag" --notes "Bản dựng tự động từ mã nguồn $COMMIT." --draft
+          expected=$(find installers -maxdepth 1 -type f | wc -l | tr -d ' ')
+          uploaded=$(gh release view "$tag" --json assets --jq '[.assets[] | select(.state == "uploaded")] | length')
+          test "$expected" = "$uploaded" || { echo "::error::Upload incomplete"; exit 1; }
+          gh release edit "$tag" --draft=false --latest
