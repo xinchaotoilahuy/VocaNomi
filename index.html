@@ -10746,5 +10746,13 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 .gbox details .btn{display:block;width:100%;margin-top:8px;text-align:center}
 .gbox details summary{cursor:pointer;color:var(--ink);font-weight:800;padding:10px 0}
 </style>
+<style id="vh-mobile-touch-zoom">
+/* Keep intentional pinch zoom; avoid double-tap zoom during normal interaction. */
+@media (hover:none) and (pointer:coarse){
+ html{touch-action:manipulation}
+ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+ textarea,select,[contenteditable="true"]{font-size:max(16px, 1em)!important}
+}
+</style>
 </body>
 </html>
