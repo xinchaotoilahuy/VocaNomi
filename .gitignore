@@ -9,3 +9,6 @@ mobile/android/.gradle/
 mobile/android/build/
 mobile/android/app/build/
 mobile/ios/App/Pods/
+native/target/
+native/stage/
+native/Icon.iconset/

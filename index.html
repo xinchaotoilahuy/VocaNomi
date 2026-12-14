@@ -3508,6 +3508,16 @@ function startQuizRun(questions){
  assignmentRouteVersion++;
  SFX.quizStart();qs=questions;qi=0;qRight=0;qWrong=[];qSkipped=0;$("qSetup").hidden=true;$("qResult").hidden=true;$("qRun").hidden=false;enter($("qRun"));showQ()}
 $("qStart").onclick=()=>{const u=unit();let ws=uniqueWords(u.words);if($("qWeak").checked)ws=ws.filter(w=>!isKnown(u,w));if($("qFav").checked)ws=ws.filter(w=>VH.isFav(u,w));startQuiz(ws)};
+// Associate each assessment with its actual answer, never an unrelated Unit word.
+function assessmentQuizWord(q,words){
+ const pool=Array.isArray(words)?words:[];
+ if((q.assessmentType||q.type)==='pronunciation'){
+  const answer=String(q.choices?.[q.answer]||'').replace(/[\[\]]/g,'').trim();
+  const found=pool.find(w=>assessmentText(w.en)===assessmentText(answer));
+  return found||{en:answer,vi:'Đáp án của câu nhận biết âm',ipa:'',pos:''};
+ }
+ return q.word||pool.find(w=>q.prompt?.includes('“'+w.en+'”'))||null;
+}
 function unitSentenceQuestion(w,words){
  const others=assessmentDistractors(shuffle(words),w,3);
  if(!others.length)return {type:'fill',w,opts:[w]};
@@ -3567,7 +3577,7 @@ $("qStart").onclick=async()=>{
    for(let n=Math.min(qN===999?words.length:qN,30);n>=1;n--){
     try{questions=VHPlus.buildClassQuestions(words,[mode],n,PROG.id);break}catch(_){}
    }
-   questions=questions.map(q=>({...q,type:'aiword',assessmentType:mode,mixed:true,w:words.find(w=>q.prompt.includes(w.en))||words[0]}));
+   questions=questions.map(q=>({...q,type:'aiword',assessmentType:mode,mixed:true,w:assessmentQuizWord(q,words)})).filter(q=>q.w);
   }
   if(!questions.length)throw Error('Unit chưa có đủ dữ liệu cho dạng bài này.');
   if(qMode!==mode||$("qSetup").hidden)return;
@@ -6973,7 +6983,7 @@ addWelcome();show();
  }
  function take(){refresh();const choices=[];if(aiPool.length)choices.push('ai');if(localPool.length)choices.push('local');if(!choices.length)return null;
   if(choices[Math.floor(Math.random()*choices.length)]==='ai')return aiPool.shift();
-  const q=localPool.shift(),w=q.word||unitWords[Math.floor(Math.random()*unitWords.length)];if(!w)return null;return {...q,assessmentType:q.type,type:'aiword',w,mixed:true,source:'curriculum'};
+  const q=localPool.shift(),w=assessmentQuizWord(q,unitWords);if(!w)return null;return {...q,assessmentType:q.type,type:'aiword',w,mixed:true,source:'curriculum'};
  }
  window.VHMixedQuestions={refresh,take};
  document.addEventListener('click',e=>{if(e.target.closest('.tabs [data-tab="quiz"],.tabs [data-tab="game"],#qStart'))refresh()});
@@ -10742,6 +10752,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 
 <script src="./desktop-downloads.js"></script>
 <style>
+#vh-install-app{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2.5'/%3E%3Cpath d='M12 7v7m-3.5-3.5h7M10 18h4'/%3E%3C/svg%3E")}
+#tSettings.vh-update-available::after{content:"";position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--red);border:2px solid var(--paper)}
 #vh-desktop-downloads{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v11m-4-4 4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2'/%3E%3C/svg%3E")}
 .gbox details .btn{display:block;width:100%;margin-top:8px;text-align:center}
 .gbox details summary{cursor:pointer;color:var(--ink);font-weight:800;padding:10px 0}
@@ -10752,6 +10764,27 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
  html{touch-action:manipulation}
  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
  textarea,select,[contenteditable="true"]{font-size:max(16px, 1em)!important}
+}
+</style>
+<style id="vh-mobile-layout-safety">
+@media(max-width:859px){
+ /* Do not let the bottom bar cover an input when the software keyboard opens. */
+ html.vh-keyboard-open .side>.tabs{visibility:hidden!important;pointer-events:none!important}
+ /* Long dialogs stay reachable on short screens, including landscape phones. */
+ .gate .gbox{max-width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+ .gate .gbox>*{min-width:0}
+ #panel-list .wrow .wmain,#panel-list .wrow .wtop,#panel-ai .ai-in,#qRun .qbody{min-width:0;max-width:100%}
+ #panel-list .wrow :is(.w,.wipa,.vi,.w-cycle-text),#qRun :is(.qbody,.opt),#panel-ai .ai-msg{overflow-wrap:anywhere}
+ #panel-ai .ai-msg{min-width:0;max-width:100%}
+ #panel-ai .ai-msg table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ #panel-ai .ai-in #aiSend{white-space:nowrap}
+ #panel-list .listtools .btn{overflow-wrap:normal;word-break:normal}
+}
+@media(max-width:380px){
+ #panel-list .wrow.has-image{grid-template-columns:58px minmax(0,1fr);column-gap:10px}
+ #panel-list .wrow.has-image .wthumb{width:58px;height:58px}
+ #panel-list .listtools .btn{font-size:.74rem;padding-inline:6px}
+ #panel-ai .ai-in #aiSend{padding-inline:12px;letter-spacing:0}
 }
 </style>
 </body>
