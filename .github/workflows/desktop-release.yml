@@ -27,79 +27,6 @@ jobs:
         run: |
           version=$(node -e 'const p=require("./package.json").version.split(".").map(Number);if(p.length!==3||p.some(n=>!Number.isSafeInteger(n)||n<0))throw Error("Invalid version");p[2]+=Number(process.env.GITHUB_RUN_NUMBER);console.log(p.join("."))')
           echo "version=$version" >> "$GITHUB_OUTPUT"
-  build:
-    needs: plan
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {runner: windows-2025, os: win, arch: x64}
-          - {runner: windows-11-arm, os: win, arch: arm64}
-          - {runner: macos-15-intel, os: mac, arch: x64}
-          - {runner: macos-15, os: mac, arch: arm64}
-          - {runner: ubuntu-24.04, os: linux, arch: x64}
-          - {runner: ubuntu-24.04-arm, os: linux, arch: arm64}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 55
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: '24'
-          architecture: ${{ matrix.arch }}
-      - name: Prepare version and repository
-        shell: bash
-        env:
-          REPO: ${{ github.repository }}
-          VERSION: ${{ needs.plan.outputs.version }}
-        run: |
-          node -e 'const fs=require("fs"),p=require("./package.json");p.version=process.env.VERSION;fs.writeFileSync("package.json",JSON.stringify(p,null,2));fs.writeFileSync("desktop-release.json",JSON.stringify({repository:process.env.REPO}))'
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Check scripts and resources
-        shell: bash
-        run: |
-          node --check desktop/main.cjs
-          node --check desktop/build.cjs
-          node --check desktop/preload.cjs
-          node --check desktop-downloads.js
-          node desktop/update-test.cjs
-          node desktop/update-state-test.cjs
-          node --check sw.js
-          node -e 'for(const p of ["pronunciada/models/model.onnx","pronunciada/models/pronunciada-en.bin"])if(require("fs").statSync(p).size<1000000)throw Error("Missing model: "+p)'
-      - name: Build
-        shell: bash
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        run: |
-          for attempt in 1 2 3; do
-            echo "Build attempt $attempt/3"
-            if node desktop/build.cjs ${{ matrix.os }} ${{ matrix.arch }}; then
-              exit 0
-            fi
-            if [ "$attempt" -lt 3 ]; then
-              echo "Build failed; retrying after a short delay."
-              sleep "$((attempt * 15))"
-            fi
-          done
-          echo "::error::Build failed after three attempts. See the build logs."
-          exit 1
-      - name: Verify installer
-        shell: bash
-        run: |
-          case "${{ matrix.os }}" in win) ext=exe;; mac) ext=dmg;; linux) ext=AppImage;; esac
-          file="dist/VocaNomi-${{ needs.plan.outputs.version }}-${{ matrix.os }}-${{ matrix.arch }}.$ext"
-          test -s "$file" || { echo "::error::Missing $file"; exit 1; }
-          if [ "${{ matrix.os }}" = mac ]; then test -s "dist/VocaNomi-${{ needs.plan.outputs.version }}-mac-${{ matrix.arch }}.zip"; fi
-      - uses: actions/upload-artifact@v6
-        with:
-          name: VocaNomi-${{ matrix.os }}-${{ matrix.arch }}
-          path: |
-            dist/VocaNomi-*.exe
-            dist/VocaNomi-*.dmg
-            dist/VocaNomi-*.zip
-            dist/VocaNomi-*.AppImage
-          if-no-files-found: error
   native:
     needs: plan
     strategy:
@@ -152,74 +79,14 @@ jobs:
           name: VocaNomi-Native-${{ matrix.os }}-${{ matrix.arch }}
           path: native/dist/VocaNomi-Native-*
           if-no-files-found: error
-  android:
-    needs: plan
-    runs-on: ubuntu-24.04
-    timeout-minutes: 55
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: '24'
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: android-actions/setup-android@v4
-      - run: npm ci --prefix mobile
-      - name: Prepare Android app
-        working-directory: mobile
-        env:
-          REPO: ${{ github.repository }}
-        run: |
-          node -e 'require("fs").writeFileSync("../desktop-release.json",JSON.stringify({repository:process.env.REPO}))'
-          npm run prepare:web
-          npx cap sync android
-      - name: Build signed APK
-        working-directory: mobile/android
-        shell: bash
-        env:
-          VOCANOMI_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          VOCANOMI_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          VOCANOMI_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          VOCANOMI_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          VOCANOMI_VERSION_CODE: ${{ github.run_number }}
-          VOCANOMI_VERSION_NAME: ${{ needs.plan.outputs.version }}
-        run: |
-          set -euo pipefail
-          test -n "$VOCANOMI_KEYSTORE_B64" && test -n "$VOCANOMI_STORE_PASSWORD" && test -n "$VOCANOMI_KEY_ALIAS" && test -n "$VOCANOMI_KEY_PASSWORD" || { echo '::error::Android signing secrets are missing'; exit 1; }
-          export VOCANOMI_KEYSTORE="$RUNNER_TEMP/vocanomi-release.jks"
-          trap 'rm -f "$VOCANOMI_KEYSTORE"' EXIT
-          printf '%s' "$VOCANOMI_KEYSTORE_B64" | base64 --decode > "$VOCANOMI_KEYSTORE"
-          chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
-          apk="app/build/outputs/apk/release/app-release.apk"
-          test -s "$apk"
-          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify --verbose "$apk"
-          cp "$apk" "VocaNomi-${VOCANOMI_VERSION_NAME}-android-universal.apk"
-      - uses: actions/upload-artifact@v6
-        with:
-          name: VocaNomi-android-signed
-          path: mobile/android/VocaNomi-*-android-universal.apk
-          if-no-files-found: error
   publish:
-    needs: [plan, build, native, android]
+    needs: [plan, native]
     if: ${{ always() && !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v7
-        with:
-          pattern: VocaNomi-{win,mac,linux}-*
-          path: installers
-          merge-multiple: true
-      - uses: actions/download-artifact@v7
-        if: needs.android.result == 'success'
-        with:
-          name: VocaNomi-android-signed
-          path: android-installer
       - uses: actions/download-artifact@v7
         with:
           pattern: VocaNomi-Native-*
@@ -237,14 +104,6 @@ jobs:
           mkdir -p installers
           tag="v$VERSION"
           if gh release view "$tag" >/dev/null 2>&1; then echo "::error::Release already exists"; exit 1; fi
-          if [ -n "$(find installers -maxdepth 1 -type f -print -quit)" ]; then node desktop/release-index.cjs installers "$VERSION"; fi
-          if [ -d android-installer ]; then
-            for apk in android-installer/*.apk; do
-              test -s "$apk"
-              sha256sum "$apk" | cut -d' ' -f1 > "installers/$(basename "$apk").sha256"
-              cp "$apk" installers/
-            done
-          fi
           shopt -s nullglob
           for app in native-assets/VocaNomi-Native-"$VERSION"-*; do
             test -s "$app"

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"><head>
-<meta name="vocanomi-build" content="20261214.7">
+<meta name="vocanomi-build" content="20261214.9">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./app-icon-192.png"><meta charset="utf-8">
 <script>try{var j=sessionStorage.getItem("duoWipe");if(j){var o=JSON.parse(j);if(/^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%\/]+\))$/i.test(o.c)&&!matchMedia("(prefers-reduced-motion:reduce)").matches){var st=document.createElement("style");st.id="duo-pre";st.textContent="html{background:"+o.c+"!important}body{visibility:hidden!important}";document.head.appendChild(st)}}}catch(e){}</script>
@@ -11244,7 +11244,7 @@ window.vhInstallApp=async()=>{
 };
 
 // Cache the shipped artwork once, keeping interactive requests ahead of the queue.
-if ('serviceWorker' in navigator && !window.VocaNomiDesktop && !window.Capacitor?.isNativePlatform?.() && /^https?:$/.test(location.protocol)) {
+if ('serviceWorker' in navigator && !window.VocaNomiDesktop && /^https?:$/.test(location.protocol)) {
  (async()=>{
   const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>navigator.serviceWorker.ready);
   await navigator.serviceWorker.ready;
