@@ -43,7 +43,7 @@ async function openCenter(){
  const status=document.createElement('p');status.className='note';status.textContent='Đang kiểm tra bản mới…';
  const content=document.createElement('div');content.className='row';content.style.flexDirection='column';content.style.alignItems='stretch';
  const close=document.createElement('button');close.type='button';close.className='btn';close.textContent='Đóng';close.onclick=()=>overlay.remove();
- overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};overlay.onkeydown=e=>{if(e.key==='Escape')overlay.remove()};
+ overlay.onclick=e=>{if(e.target===overlay)close.click()};overlay.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();close.click()}};
  card.append(title,status,content,close);overlay.append(card);document.body.append(overlay);close.focus();
  const androidPlugin=window.Capacitor?.getPlatform?.()==='android'&&window.Capacitor?.Plugins?.VocaUpdate;
  if(androidPlugin){
@@ -59,18 +59,41 @@ async function openCenter(){
  }
  const nativeUpdate=window.VocaNomiDesktop?.update;
  if(nativeUpdate){
-  let stopped=false,timer;
+  let stopped=false,timer,generation=0;
+  async function poll(){
+   if(stopped)return;
+   const id=++generation;
+   try{const state=await nativeUpdate.status();if(!stopped&&id===generation)await renderUpdate(state)}
+   catch{if(!stopped&&id===generation)await renderUpdate({phase:'error',message:'Không lấy được trạng thái cập nhật.'})}
+  }
   const oldClose=close.onclick;close.onclick=()=>{stopped=true;clearTimeout(timer);oldClose()};
   async function renderUpdate(state){
    if(stopped)return;content.replaceChildren();
    const labels={idle:'Sẵn sàng kiểm tra cập nhật.',checking:'Đang kiểm tra phiên bản mới…',current:'Bạn đang dùng phiên bản mới nhất.',available:'Đã có phiên bản '+state.version+'.',downloading:'Đang tải bản cập nhật: '+state.percent+'%',verifying:'Đang kiểm tra bản cập nhật…',ready:'Đã tải xong phiên bản '+state.version+'. Hãy lưu các thay đổi đang chỉnh sửa trước khi khởi động lại.',installing:'Đang cài đặt và khởi động lại…',error:state.message||'Không thể cập nhật.',unsupported:'Bản ứng dụng này chưa hỗ trợ cập nhật tự động.'};
    status.textContent=labels[state.phase]||state.message||'';
    if(state.message&&state.phase!=='error')status.textContent+=' '+state.message;
-   const add=(label,action)=>{const button=document.createElement('button');button.type='button';button.className='btn primary';button.textContent=label;button.onclick=async()=>{button.disabled=true;try{const pending=action();setTimeout(async()=>{if(!stopped)renderUpdate(await nativeUpdate.status())},50);await pending}catch(e){status.textContent='Không thể cập nhật: '+e.message}if(!stopped){clearTimeout(timer);renderUpdate(await nativeUpdate.status())}};content.append(button)};
+   const add=(label,action)=>{
+    const button=document.createElement('button');button.type='button';button.className='btn primary';button.textContent=label;
+    button.onclick=async()=>{
+     button.disabled=true;
+     try{
+      if(action===nativeUpdate.install){
+       status.textContent='Đang kiểm tra tiến độ trước khi cài đặt…';
+       await window.VHAccounts?.beforeDesktopUpdate?.();
+       if(stopped)return;
+      }
+      timer=setTimeout(poll,50);
+      await action();
+      clearTimeout(timer);
+      await poll();
+     }catch(e){clearTimeout(timer);generation++;if(!stopped){status.textContent='Không thể cập nhật: '+e.message;button.disabled=false}}
+    };
+    content.append(button);
+   };
    if(state.phase==='available')add('Tải bản cập nhật',nativeUpdate.download);
    if(state.phase==='ready')add('Cài đặt và khởi động lại',nativeUpdate.install);
    if(['idle','current','error'].includes(state.phase))add('Kiểm tra lại',nativeUpdate.check);
-   if(['checking','downloading','verifying','installing'].includes(state.phase))timer=setTimeout(async()=>{try{renderUpdate(await nativeUpdate.status())}catch(_){}},500);
+   if(['checking','downloading','verifying','installing'].includes(state.phase))timer=setTimeout(poll,500);
   }
   try{await renderUpdate(await nativeUpdate.check())}catch(error){status.textContent='Không kiểm tra được cập nhật.'}
   return;
@@ -120,7 +143,7 @@ async function openCenter(){
    if(matching.length<available.length){const detail=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Thiết bị khác';detail.append(summary);available.filter(item=>!choices.includes(item)).forEach(item=>detail.append(makeLink(item)));content.append(detail)}
   
   }
-  if(available.some(item=>item.standalone))status.textContent+=' Bản Native hỗ trợ học thẻ, quiz và Speed Rush. Chọn Electron nếu cần chấm phát âm hoặc đầy đủ công cụ giáo viên.';
+
   if(!content.children.length)status.textContent='Bản phát hành chưa có bộ cài phù hợp.';
   else if(info){const note=document.createElement('p');note.className='note';note.textContent='Mở tệp vừa tải để cài bản mới.';content.append(note)}
  }catch(error){status.textContent=error.message||'Chưa kết nối được GitHub.'}

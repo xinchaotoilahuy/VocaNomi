@@ -1,0 +1,95 @@
+'use strict';
+// Run with Node. No live accounts, audio permissions or network required.
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+function extract(begin,end){
+ const at=html.indexOf(begin),limit=html.indexOf(end,at);
+ assert.ok(at>=0&&limit>at,begin);
+ return html.slice(at,limit);
+}
+async function phoneme(){
+ let frame;
+ const timers=new Set(), handlers={};
+ const ctx={
+  isSecureContext:true,location:{origin:'https://localhost'},CustomEvent:class{},
+  document:{dispatchEvent(){},getElementById(){},body:{appendChild(f){frame=f}},
+    createElement(){return {remove(){},contentWindow:{postMessage(m){this.sent=m}}}}},
+  addEventListener(k,f){handlers[k]=f},setTimeout(fn){timers.add(fn);return fn},clearTimeout(fn){timers.delete(fn)},
+  VHAccounts:{requestPronTarget:async()=>({})}
+ };
+ ctx.window=ctx;
+ vm.runInNewContext(extract('<script id="vh-phoneme-loader">','</script>').split('>').slice(1).join('>'),ctx);
+ const engine=ctx.VHPhoneme;
+ const send=(type,extra={},source=frame.contentWindow)=>handlers.message({source,origin:ctx.location.origin,data:{source:'vh-phoneme-engine',type,...extra}});
+ const old=frame;
+ send('ready');
+ const audio={arrayBuffer:async()=>new ArrayBuffer(4)};
+ const pending=engine.score(audio,'test');
+ await new Promise(setImmediate);
+ assert.equal(frame.contentWindow.sent.type,'score');
+ send('error',{message:'worker stopped'});
+ await assert.rejects(pending,/worker stopped/);
+ assert.equal(timers.size,0);
+ const retry=engine.start();
+ send('ready',{},old.contentWindow);
+ assert.equal(engine.status().state,'loading');
+ send('ready');await retry;
+ const ok=engine.score(audio,'test');
+ await new Promise(setImmediate);
+ send('result',{id:frame.contentWindow.sent.id,result:93});
+ assert.equal(await ok,93);
+ assert.equal(timers.size,0);
+ send('error');
+ const stalled=engine.start();
+ [...timers][0]();
+ await assert.rejects(stalled,/không phản hồi/);
+}
+async function sync(){
+ for(const phase of ['hash','profile_save','profile_load']){
+  let writes=0;
+  const ctx={uid:'one',token:'first',user:{},syncing:false,seq:0,metadata:()=>({dirty:true,revision:1}),
+   syncIndicator(){},collect:()=>({}),VHPlus:{snapshot:()=>({})},setDraftSyncCapability(){},
+   rememberSyncBase(){writes++},saveConflictBackup(){writes++},
+   progressWriteId:async()=>{if(phase==='hash')ctx.token='next';return 'id'},
+   api:async action=>{if(action===phase)ctx.uid='two';return {revision:2,conflict:phase==='profile_load',progress:{revision:3}}}
+  };
+  ctx.window=ctx;
+  vm.runInNewContext(extract('async function syncNow(force,allowConflict)','function requestSync()'),ctx);
+  await assert.rejects(ctx.syncNow(false,false),/đăng nhập đã thay đổi/);
+  assert.equal(writes,0);assert.equal(ctx.syncing,false);
+ }
+}
+async function updates(){
+ const ctx={uid:'one',user:{},token:'a',timer:null,clearTimeout,syncing:false,metadata:()=>({dirty:true}),syncNow:async()=>{},scheduleSyncRetry(){}};
+ vm.runInNewContext(extract('async function beforeDesktopUpdate()', 'window.VHAccounts='),ctx);
+ await assert.rejects(ctx.beforeDesktopUpdate(),/đồng bộ xong/);
+ ctx.syncNow=async()=>{ctx.metadata=()=>({dirty:false})};
+ await ctx.beforeDesktopUpdate();
+}
+function localExercises(){
+ const ctx={window:{},shuffle:a=>a.slice().reverse()};
+ vm.runInNewContext(extract('const extraTitles=','window.vhCelebrate='),ctx);
+ const questions=ctx.window.vhExtraQuestions;
+ const words=[{en:'attic',vi:'gác mái',ipa:'/ætɪk/'},{en:'art gallery',vi:'phòng tranh',ipa:'/ɑːt ɡæləri/'}];
+ for(const mode of ['relations','letterpair','readipa']){
+  const rows=questions(mode,words);
+  assert.equal(rows.length,2);
+  for(const q of rows){
+   assert.equal(new Set(q.choices).size,q.choices.length);
+   const answer=q.choices[q.answer];
+   if(mode==='letterpair')assert.ok(q.prompt.replace('__',answer).includes(q.w.en));
+   else if(mode==='readipa')assert.equal(answer,q.w.en);
+   else assert.equal(answer,q.w.en==='attic'?'room under the roof':'place to see paintings');
+  }
+ }
+ assert.equal(questions('tiles',words)[0].parts.join(' '),'art gallery');
+}
+(async()=>{
+ localExercises();
+ for(const [,attr,js] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
+  if(js.trim()&&!/json|module|text\/plain/i.test(attr))new vm.Script(js);
+ }
+ await phoneme();await sync();await updates();
+ console.log('PASS web scripts, speech recovery, account switching and pre-update sync');
+})().catch(e=>{console.error(e);process.exitCode=1});

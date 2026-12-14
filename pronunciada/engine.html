@@ -1,13 +1,60 @@
 <!doctype html><meta charset="utf-8"><script src="pronunciada.js"></script><script>
 'use strict';
 const send=(type,data={})=>parent.postMessage({source:'vh-phoneme-engine',type,...data},location.origin);
+let lastProgress=-1;
 const totals={'models/model.onnx':52323977,'models/pronunciada-en.bin':9003544};let counts={'models/model.onnx':[0,52323977],'models/pronunciada-en.bin':[0,9003544]};let scorer;
 async function getFile(path){
- const url=new URL(path,location.href).href;let cache;try{cache=await caches.open('vh-pronunciada-v1');const hit=await cache.match(url);if(hit){const b=await hit.arrayBuffer();counts[path]=[b.byteLength,b.byteLength];progress();return new Uint8Array(b)}}catch(_){}
+ const url=new URL(path,location.href).href;let cache;if(location.protocol==='tauri:'||location.hostname==='tauri.localhost'){const r=await fetch(url);if(!r.ok)throw Error('Không mở được mô hình');const b=await r.arrayBuffer();counts[path]=[b.byteLength,b.byteLength];progress();return new Uint8Array(b)}try{cache=await caches.open('vh-pronunciada-v1');const hit=await cache.match(url);if(hit){const b=await hit.arrayBuffer();counts[path]=[b.byteLength,b.byteLength];progress();return new Uint8Array(b)}}catch(_){}
  const r=await fetch(url);if(!r.ok)throw Error('Không tải được '+path);const size=Number(r.headers.get('Content-Length'))||totals[path]||0;counts[path]=[0,size];if(!r.body||typeof r.body.getReader!=='function'){const bytes=new Uint8Array(await r.arrayBuffer());counts[path]=[bytes.byteLength,bytes.byteLength];progress();if(cache)try{await cache.put(url,new Response(bytes.slice()))}catch(_){}return bytes}const reader=r.body.getReader(),parts=[];let n=0;while(true){const {done,value}=await reader.read();if(done)break;parts.push(value);n+=value.byteLength;counts[path]=[n,size];progress()}const bytes=new Uint8Array(n);let at=0;for(const p of parts){bytes.set(p,at);at+=p.length}counts[path]=[n,n];progress();if(cache)try{await cache.put(url,new Response(bytes.slice()))}catch(_){}return bytes;
 }
-function progress(){const a=Object.values(counts);let size=a.reduce((s,v)=>s+v[1],0),got=a.reduce((s,v)=>s+v[0],0);if(a.length<2||!size)return;send('progress',{percent:Math.min(99,Math.floor(got/size*100))})}
-let runtimeResolve;const runtime=new Promise(r=>runtimeResolve=r);var Module={locateFile:p=>p,onRuntimeInitialized:()=>runtimeResolve(Module),onAbort:()=>send('error',{message:'Không khởi động được bộ phân tích âm.'})};
-async function init(){try{send('progress',{percent:0});const [model,bundle,mod]=await Promise.all([getFile('models/model.onnx'),getFile('models/pronunciada-en.bin'),runtime]);send('loading');await new Promise(r=>setTimeout(r,0));scorer=createPronunciationScorer(mod,model,bundle);send('ready')}catch(e){send('error',{message:String(e.message||e)})}}
-window.addEventListener('message',async e=>{if(e.source!==parent||e.origin!==location.origin||!e.data||e.data.type!=='score')return;const {id,audio,target}=e.data;try{if(!scorer)throw Error('Mô hình chưa sẵn sàng');const ctx=new (window.AudioContext||window.webkitAudioContext)();let decoded;try{decoded=await ctx.decodeAudioData(audio)}finally{await ctx.close()}const OfflineCtx=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OfflineCtx)throw Error('Trình duyệt chưa hỗ trợ xử lý âm thanh.');const off=new OfflineCtx(1,Math.ceil(decoded.duration*16000),16000),src=off.createBufferSource();src.buffer=decoded;src.connect(off.destination);src.start();const samples=(await off.startRendering()).getChannelData(0).slice();const result=scorer.score(samples,16000,target,0.5);if(result.error)throw Error(result.error);send('result',{id,result})}catch(err){send('result',{id,error:String(err.message||err)})}});init();
-</script><script src="pronunciada-wasm-main.js" onerror="send('error',{message:'Không tải được bộ phân tích âm.'})"></script>
+function progress(){const a=Object.values(counts);let size=a.reduce((s,v)=>s+v[1],0),got=a.reduce((s,v)=>s+v[0],0);if(a.length<2||!size)return;const percent=Math.min(99,Math.floor(got/size*100));if(percent!==lastProgress){lastProgress=percent;send('progress',{percent})}}
+let worker;
+function fallback(){
+ if(worker)worker.terminate();
+ worker=null;
+ const script=document.createElement('script');
+ script.src='pronunciada-wasm-main.js';
+ script.onerror=()=>send('error',{message:'Không tải được bộ phân tích âm.'});
+ document.head.appendChild(script);
+}
+function loadRuntime(){
+ return new Promise((resolve,reject)=>{
+  // Keep model loading and inference off the UI thread when available.
+  let started=false,usingFallback=false;
+  const timer=setTimeout(()=>fail(),15000);
+  const fail=()=>{
+   if(usingFallback)return;
+   clearTimeout(timer);
+   if(started){send('error',{message:'Bộ chấm đã dừng.'});return}
+   usingFallback=true;
+   fallback();
+   window.Module.onRuntimeInitialized=()=>resolve(window.Module);
+  };
+  window.Module={locateFile:p=>p,onAbort:()=>reject(Error('Không khởi động được bộ chấm.'))};
+  try{
+   worker=new Worker('score-worker.js');
+   worker.onerror=()=>{if(started){send('error',{message:'Bộ chấm đã dừng.'});return}fail()};
+   worker.onmessage=({data})=>{
+    if(usingFallback)return;
+    if(data.type==='runtime'){clearTimeout(timer);started=true;resolve(null)}
+    else if(data.type==='failed')fail();
+    else send(data.type,data);
+   };
+  }catch{fail()}
+ });
+}
+const runtime=loadRuntime();
+async function init(){
+ try{
+  send('progress',{percent:0});
+  const [model,bundle,mod]=await Promise.all([getFile('models/model.onnx'),getFile('models/pronunciada-en.bin'),runtime]);
+  send('loading');
+  document.documentElement.dataset.runtime=worker?'worker':'fallback';
+  if(worker){worker.postMessage({type:'init',model,bundle},[model.buffer,bundle.buffer]);return}
+  scorer=createPronunciationScorer(mod,model,bundle);
+  send('ready')
+ }catch(e){send('error',{message:String(e.message||e)})}
+}
+window.addEventListener('message',async e=>{if(e.source!==parent||e.origin!==location.origin||!e.data||e.data.type!=='score')return;const {id,audio,target}=e.data;try{if(!scorer&&!worker)throw Error('Mô hình chưa sẵn sàng');const ctx=new (window.AudioContext||window.webkitAudioContext)();let decoded;try{decoded=await ctx.decodeAudioData(audio)}finally{await ctx.close()}const OfflineCtx=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OfflineCtx)throw Error('Trình duyệt chưa hỗ trợ xử lý âm thanh.');const off=new OfflineCtx(1,Math.ceil(decoded.duration*16000),16000),src=off.createBufferSource();src.buffer=decoded;src.connect(off.destination);src.start();const samples=(await off.startRendering()).getChannelData(0).slice();if(worker){worker.postMessage({type:'score',samples,target,id},[samples.buffer]);return}
+const result=scorer.score(samples,16000,target,0.5);if(result.error)throw Error(result.error);send('result',{id,result})}catch(err){send('result',{id,error:String(err.message||err)})}});init();
+</script>

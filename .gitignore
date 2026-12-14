@@ -12,3 +12,5 @@ mobile/ios/App/Pods/
 native/target/
 native/stage/
 native/Icon.iconset/
+
+native/gen/

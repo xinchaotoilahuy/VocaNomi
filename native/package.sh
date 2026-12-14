@@ -38,6 +38,7 @@ case "$os" in
 <key>CFBundleIconFile</key><string>Icon</string>
 <key>CFBundleVersion</key><string>$version</string>
 <key>CFBundleShortVersionString</key><string>$version</string>
+<key>NSMicrophoneUsageDescription</key><string>VocaNomi cần micro để luyện phát âm.</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST

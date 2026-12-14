@@ -1,0 +1,1 @@
+{"productName":"VocaNomi Native","identifier":"com.vocanomi.native","version":"1.0.0","build":{"frontendDist":"target/www"},"app":{"windows":[]},"bundle":{"active":false,"icon":["target/icon.ico","../app-icon-192.png"]}}
