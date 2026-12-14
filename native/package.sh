@@ -19,15 +19,29 @@ case "$os" in
     tar -czf "dist/$name.tar.gz" -C stage VocaNomi VocaNomi.png
     ;;
   mac)
-    app="stage/VocaNomi Native.app"
-    mkdir -p "$app/Contents/"{MacOS,Resources} Icon.iconset
-    cp target/release/vocanomi "$app/Contents/MacOS/VocaNomi"
-    for size in 16 32 128 256 512; do
-      sips -z "$size" "$size" ../app-icon-512.png --out "Icon.iconset/icon_${size}x${size}.png" >/dev/null
-      double=$((size*2))
-      sips -z "$double" "$double" ../app-icon-512.png --out "Icon.iconset/icon_${size}x${size}@2x.png" >/dev/null
-    done
-    iconutil -c icns Icon.iconset -o "$app/Contents/Resources/Icon.icns"
+    phase="Prepare app bundle"
+    trap 'echo "::error file=native/package.sh,line=$LINENO::mac-$arch / $phase failed: $BASH_COMMAND"' ERR
+    work=$(mktemp -d "${TMPDIR:-/tmp}/vocanomi.XXXXXXXX")
+    trap 'rm -rf -- "$work"' EXIT
+    stage="$work/volume"
+    app="$stage/VocaNomi Native.app"
+    mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+    install -m 755 target/release/vocanomi "$app/Contents/MacOS/VocaNomi"
+    phase="Create app icon"
+    # Modern macOS reads PNG-backed ICNS chunks directly, including Retina sizes.
+    node - "$app/Contents/Resources/Icon.icns" <<'NODE'
+const fs = require('node:fs');
+const png = fs.readFileSync('../app-icon-512.png');
+if (png.readUInt32BE(16)!==512 || png.readUInt32BE(20)!==512) throw Error('Expected 512px icon');
+function chunk(type, data) {
+  const header = Buffer.alloc(8);
+  header.write(type);
+  header.writeUInt32BE(8 + data.length, 4);
+  return Buffer.concat([header, data]);
+}
+fs.writeFileSync(process.argv[2], chunk('icns', Buffer.concat([chunk('ic09', png), chunk('ic14', png)])));
+NODE
+    phase="Validate Info.plist"
     cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
@@ -43,11 +57,26 @@ case "$os" in
 </dict></plist>
 PLIST
     plutil -lint "$app/Contents/Info.plist"
-    codesign --force --sign - "$app"
-    codesign --verify --strict "$app"
-    ln -s /Applications stage/Applications
-    hdiutil create -volname 'VocaNomi Native' -srcfolder stage -ov -format UDZO "dist/$name.dmg"
-    hdiutil verify "dist/$name.dmg"
+    phase="Sign app"
+    xattr -cr "$app"
+    codesign --force --sign - --timestamp=none "$app"
+    codesign --verify --strict --verbose=2 "$app"
+    ln -s /Applications "$stage/Applications"
+    phase="Create disk image"
+    dmg="$work/$name.dmg"
+    for attempt in 1 2 3; do
+      if hdiutil create -fs HFS+ -volname 'VocaNomi Native' -srcfolder "$stage" -ov -format UDZO "$dmg"; then
+        break
+      fi
+      if [ "$attempt" = 3 ]; then
+        echo "::error::mac-$arch / hdiutil create failed after three attempts"
+        exit 1
+      fi
+      sleep "$((attempt*3))"
+    done
+    phase="Verify disk image"
+    hdiutil verify "$dmg"
+    mv "$dmg" "dist/$name.dmg"
     ;;
   *) exit 1 ;;
 esac
