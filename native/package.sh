@@ -88,11 +88,6 @@ PLIST
       mv "$dmg" "dist/$name.dmg"
     }
     make_image "$name"
-    # Old macOS updaters look for this exact bundle path inside the image.
-    if [[ ${VN_BRIDGE:-false} == true ]]; then
-      mv "$app" "$stage/VocaNomi Native.app"
-      make_image "VocaNomi-Native-$version-$os-$arch"
-    fi
     ;;
   *) exit 1 ;;
 esac

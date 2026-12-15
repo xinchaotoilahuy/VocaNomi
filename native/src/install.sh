@@ -20,14 +20,18 @@ start() {
 }
 cd "$(dirname "$app")"
 mv "$app" "$prev" || { start; exit 1; }
-mv "$next" "$app" || { mv "$prev" "$app"; start; exit 1; }
+original=$app
+if [ "${app##*/}" = "VocaNomi Native.app" ] && [ ! -e "$PWD/VocaNomi.app" ] && [ ! -L "$PWD/VocaNomi.app" ]; then
+  app="$PWD/VocaNomi.app"
+fi
+mv "$next" "$app" || { app=$original; mv "$prev" "$app"; start; exit 1; }
 start &
 child=$!
 count=0
 while [ ! -f "$stage/healthy" ]; do
   if ! kill -0 "$child" 2>/dev/null; then
     [ -f "$stage/healthy" ] && break
-    mv "$app" "$stage/failed" && mv "$prev" "$app" && start
+    mv "$app" "$stage/failed" && app=$original && mv "$prev" "$app" && start
     exit 1
   fi
   count=$((count+1))

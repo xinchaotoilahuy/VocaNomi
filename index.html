@@ -1109,6 +1109,10 @@ body{background:var(--bg);-webkit-font-smoothing:antialiased;text-rendering:opti
 .search{border-radius:18px;padding:13px 18px;box-shadow:inset 0 1px 3px rgba(0,0,0,.05)}
 .search:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 22%,transparent)}
 .wlist{gap:.9rem}
+@media screen{
+ #list>.wrow.pending-paint{min-height:var(--row-space,10.5rem)}
+ #list>.wrow.pending-paint>*{display:none!important}
+}
 .wrow{border-radius:20px;box-shadow:0 3px 0 var(--line),0 8px 18px -14px rgba(0,0,0,.25)}
 .wrow .w,.wrow b{letter-spacing:-.005em}
 
@@ -2856,7 +2860,9 @@ function spring(k,c,x0,vel){
  return curve;
 }
 const SP={pop:spring(420,22),soft:spring(190,17),bounce:spring(300,12),tight:spring(560,32)};
-if(LIN)document.documentElement.style.setProperty("--spring",spring(230,17).e);
+if(typeof CSS!=="undefined" && CSS.supports?.("animation-timing-function","linear(0,1)")){
+ document.documentElement.style.setProperty("--spring","linear("+spring(230,17).samples.join(",")+")");
+}
 // Keep WebKit's fallback on the same spring samples as the web for every scene.
 // Velocity-dependent curves are weak keys, so a swipe never pins its frames.
 const springSamples=new WeakMap();
@@ -2894,23 +2900,61 @@ function sp(el,kf,curve,options){
 const entranceSpring=(el,from,to,curve,opts)=>sp(el,[from,to],curve,opts);
 const OUT="cubic-bezier(.2,.8,.3,1)";
 /* mỗi phần tử: opacity (nhanh) + translate (lò xo cứng) + scale (lò xo mềm, trễ hơn) => 3 lớp chồng nhau, hiệu ứng "follow-through" */
+// Restart only entrance effects. Leave feedback, hover and gestures alone.
+const arrivalEffects=new WeakMap();
+const arrivalQueue=new Set();
+let arrivalFrame=null;
+// One start time for the whole scene, after mounting its DOM. A slow layout
+// must not consume the opening part of a spring while the panel is hidden.
+function startScene(){
+ arrivalFrame=null;
+ const time=document.timeline.currentTime;
+ for(const a of arrivalQueue){
+  if(a.playState==="idle"||a.playState==="finished")continue;
+  a.play();
+  if(time!=null)a.startTime=time;
+ }
+ arrivalQueue.clear();
+}
+function arrival(el,make){
+ if(RM||!el)return;
+ const previous=arrivalEffects.get(el);
+ if(previous)for(const effect of previous){
+  arrivalQueue.delete(effect);
+  if(effect.playState!=="finished"&&effect.playState!=="idle")effect.cancel();
+ }
+ const effects=[];
+ make(a=>{
+  if(!a)return;
+  effects.push(a);
+  if(!document.timeline||typeof a.pause!=="function")return;
+  a.pause();
+  arrivalQueue.add(a);
+  if(arrivalFrame===null)arrivalFrame=requestAnimationFrame(startScene);
+ });
+ arrivalEffects.set(el,effects);
+}
 function stagger(list,from,step,dur,o){
  o=o||{};const y=o.y==null?24:o.y,tilt=o.tilt==null?1.3:o.tilt;
- [...list].forEach((el,i)=>{const d=from+step*(Math.min(i,4)+Math.max(0,i-4)*.55);
-  an(el,[{opacity:0},{opacity:.7,offset:.4},{opacity:1}],{duration:300,delay:d,easing:OUT});            /* 1 hiện dần (nhanh) */
-  entranceSpring(el,{translate:`0 ${y}px`},{translate:"0 0"},SP.pop,{delay:d});                                  /* 2 trồi lên (lò xo cứng) */
-  entranceSpring(el,{scale:.9},{scale:1},SP.soft,{delay:d+45});                                                  /* 3 nở ra (lò xo mềm, trễ hơn) */
-  if(tilt&&el instanceof HTMLElement)entranceSpring(el,{rotate:`${i%2?-tilt:tilt}deg`},{rotate:"0deg"},SP.bounce,{delay:d+30});         /* 5 lắc nhẹ rồi vào vị trí */
+ [...list].forEach((el,i)=>{i+=o.indexOffset||0;const d=from+step*(Math.min(i,4)+Math.max(0,i-4)*.55);
+  arrival(el,track=>{
+   track(an(el,[{opacity:0},{opacity:.7,offset:.4},{opacity:1}],{duration:300,delay:d,easing:OUT}));            /* 1 hiện dần (nhanh) */
+   track(entranceSpring(el,{translate:`0 ${y}px`},{translate:"0 0"},SP.pop,{delay:d}));                                  /* 2 trồi lên (lò xo cứng) */
+   track(entranceSpring(el,{scale:.9},{scale:1},SP.soft,{delay:d+45}));                                                  /* 3 nở ra (lò xo mềm, trễ hơn) */
+   if(tilt&&el instanceof HTMLElement)track(entranceSpring(el,{rotate:`${i%2?-tilt:tilt}deg`},{rotate:"0deg"},SP.bounce,{delay:d+30}));         /* 5 lắc nhẹ rồi vào vị trí */
+  });
  })}
 /* rung tắt dần (dao động giảm chấn) */
 function shake(el,amp,o){const n=16,kf=[];for(let i=0;i<=n;i++){const t=i/n,e=Math.exp(-4.4*t)*Math.sin(t*Math.PI*2*3.3);kf.push({translate:`${(amp*e).toFixed(2)}px 0`,rotate:`${(amp*.13*e).toFixed(2)}deg`,offset:t})}
  return an(el,kf,Object.assign({duration:560,easing:"linear",fill:"none"},o))}
 function enter(el,dir){
  const x=dir?dir*44:0,y=dir?0:26;
- an(el,[{opacity:0},{opacity:1}],{duration:240,easing:OUT});
- entranceSpring(el,{translate:`${x}px ${y}px`},{translate:"0 0"},SP.soft);
- entranceSpring(el,{scale:.96},{scale:1},SP.pop,{delay:30});
- try{cascade(el)}catch(_){}
+ arrival(el,track=>{
+ track(an(el,[{opacity:0},{opacity:1}],{duration:240,easing:OUT}));
+ track(entranceSpring(el,{translate:`${x}px ${y}px`},{translate:"0 0"},SP.soft));
+ track(entranceSpring(el,{scale:.96},{scale:1},SP.pop,{delay:30}));
+ });
+ try{cascade(el,true)}catch(_){}
 }
 /* ===== Dây chuyền chồng lớp: các khối con của màn hình vào lần lượt, khối sau bắt đầu khi khối trước chưa dừng ===== */
 const _cs=new WeakMap();
@@ -2923,8 +2967,8 @@ function casList(el){
  if(id.indexOf("panel-")===0)return kids(el).filter(c=>c.id!=="qRun"&&c.id!=="qResult"&&c.id!=="lDone");
  return [];
 }
-function cascade(el){
- const now=performance.now(),l=casList(el).filter(c=>{if(now-(_cs.get(c)||-1e3)<400)return false;_cs.set(c,now);return true});
+function cascade(el,force=false){
+ const now=performance.now(),l=casList(el).filter(c=>{if(!force&&now-(_cs.get(c)||-1e3)<400)return false;_cs.set(c,now);return true});
  if(l.length)stagger(l,70,80,0,{y:22,tilt:0,blur:0});
 }
 try{const mo=new MutationObserver(ms=>ms.forEach(m=>{const t=m.target;if(!t.hidden)try{cascade(t)}catch(_){}}));
@@ -3135,10 +3179,10 @@ function renderUnits(){
 }
 
 /* ---------- tabs ---------- */
-const TABS=["home","learn","quiz","game","list","ai","class","ranking"];
+const TABS=Array.from(document.querySelectorAll(".tabs button[data-tab]"),b=>b.dataset.tab);
 let assignmentRouteVersion=0;
 function showTab(t,keep){
- const old=settings.tab,changed=old!==t||keep;if(old!==t)assignmentRouteVersion++;if(old!==t&&window.vhResetTabMotion)window.vhResetTabMotion(t);settings.tab=t; // Tab selection is transient and excluded from saveSettings.
+ const old=settings.tab,changed=old!==t||keep;if(old!==t&&old==="list")finishListPaint();if(old!==t)assignmentRouteVersion++;if(old!==t&&window.vhResetTabMotion)window.vhResetTabMotion(t);settings.tab=t; // Tab selection is transient and excluded from saveSettings.
  ["home","learn","quiz","game","list","edit","ai","class","ranking"].forEach(x=>{const panel=$("panel-"+x);if(panel.hidden!==(x!==t))panel.hidden=x!==t});
  document.querySelectorAll(".tabs button[data-tab]").forEach(b=>{const next=String(b.dataset.tab===t);if(b.getAttribute("aria-selected")!==next)b.setAttribute("aria-selected",next)});
  {const i=TABS.indexOf(t);$("pill").style.transform=`translateX(${Math.max(i,0)*100}%)`;$("pill").style.opacity=i<0?0:1}
@@ -3147,7 +3191,7 @@ function showTab(t,keep){
  if(t==="ranking"&&window.VHAccounts)window.VHAccounts.openRanking();if(t==="class"&&window.VHAccounts)window.VHAccounts.renderClass();if(t==="home"&&window.VHPlus)window.VHPlus.renderHome();if(t==="home"&&window.VHCurriculum){window.VHCurriculum.applyPending();window.VHCurriculum.applyCatalog()}if(t==="learn"){if(deckRev!==learnRev&&($("lOnlyNew").checked||$("lOnlyFav").checked))resetLearn();renderLearn()}if(t==="quiz")quizSetupView();if(t==="list")renderList(old!==t);if(t==="ai"&&window.VHAI)VHAI.show();
  const dir=(!keep&&old!==t&&TABS.includes(old)&&TABS.includes(t))?Math.sign(TABS.indexOf(t)-TABS.indexOf(old)):0;
  if(changed)enter($("panel-"+t),dir);
- if(changed&&!keep){const ic=document.querySelector(`.tabs button[data-tab="${t}"] svg`);if(ic){entranceSpring(ic,{scale:.5,rotate:"-16deg"},{scale:1,rotate:"0deg"},SP.bounce,{fill:"none"})}}
+ if(changed&&!keep){const ic=document.querySelector(`.tabs button[data-tab="${t}"] svg`);if(ic)arrival(ic,track=>track(entranceSpring(ic,{scale:.5,rotate:"-16deg"},{scale:1,rotate:"0deg"},SP.bounce,{fill:"none"})))}
 }
 document.querySelectorAll(".tabs button[data-tab]").forEach(b=>b.onclick=()=>{
  const t=b.dataset.tab;if(t===settings.tab)return;
@@ -4068,6 +4112,64 @@ function formatListExpression(value){
  return '<button type="button" class="w-cycle" data-cycle aria-label="Chạm để xem cách viết tiếp theo"><span class="w-cycle-text">'+esc(parts[0])+'</span><span class="w-cycle-hint"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5 9a8 8 0 0 1 13-4l2 3M19 15a8 8 0 0 1-13 4l-2-3"/></svg>Chạm để xem <span class="w-cycle-count">1/'+parts.length+'</span></span></button>';
 }
 let lastWordList;
+let finishListPaint=()=>{};
+const rowSizes=typeof ResizeObserver==="function"?new ResizeObserver(entries=>{
+ for(const e of entries){
+  const height=e.borderBoxSize?.[0]?.blockSize;
+  if(height&&!e.target.classList.contains("pending-paint"))e.target.style.setProperty("--row-space",height+"px");
+ }
+}):null;
+// Keep the complete deck in DOM. Only postpone layout of rows below the fold
+// during the entrance. Scrolling, keyboard navigation and read-aloud take priority.
+function animateWordRows(list){
+ finishListPaint();
+ rowSizes?.disconnect();
+ const rows=[...list.children];
+ const columns=innerWidth>=1180||innerWidth>=700&&innerWidth<860?2:1;
+ const first=Math.max(4,Math.ceil((innerHeight-200)/155)*columns);
+ if(RM||rows.length<=first||!window.IntersectionObserver||!list.firstElementChild?.classList.contains("wrow")||$("favChip")?.getAttribute("aria-pressed")==="true"){
+  stagger(rows.slice(0,14),0,35,480);return;
+ }
+ const pending=new Map(),start=performance.now();
+ let timer;
+ function draw(row){
+  const index=pending.get(row);
+  if(index===undefined)return;
+  pending.delete(row);
+  observer.unobserve(row);
+  row.classList.remove("pending-paint");
+  rowSizes?.observe(row);
+  const elapsed=performance.now()-start;
+  if(index<14&&elapsed<600)stagger([row],-elapsed,35,480,{indexOffset:index});
+ }
+ const observer=new IntersectionObserver(entries=>{
+  for(const e of entries)if(e.isIntersecting)draw(e.target);
+ },{rootMargin:"240px 0px"});
+ rows.forEach((row,i)=>{
+  if(i<first){rowSizes?.observe(row);return}
+  pending.set(row,i);
+  row.classList.add("pending-paint");
+  observer.observe(row);
+ });
+ stagger(rows.slice(0,Math.min(14,first)),0,35,480);
+ function drain(){
+  for(let n=0;n<2&&pending.size;n++)draw(pending.keys().next().value);
+  if(pending.size)timer=setTimeout(drain,48);
+ }
+ timer=setTimeout(drain,1100);
+ finishListPaint=()=>{
+  clearTimeout(timer);
+  observer.disconnect();
+  rowSizes?.disconnect();
+  for(const row of pending.keys())row.classList.remove("pending-paint");
+  pending.clear();
+  finishListPaint=()=>{};
+ };
+}
+document.addEventListener("keydown",e=>{
+ if(e.key==="Tab"||e.key==="End"||e.key==="PageDown"||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="f"))finishListPaint();
+},true);
+$("readAll").addEventListener("click",()=>finishListPaint(),true);
 function renderList(reenter=false){
  const nd=t=>norm(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d"),u=unit(),q=nd($("search").value);
  const rows=u.words.map((w,i)=>({w,i})).filter(({w})=>(!q||nd(w.en).includes(q)||nd(w.vi).includes(q))&&(lFilter==="all"||(lFilter==="known")===isKnown(u,w)));
@@ -4085,7 +4187,7 @@ function renderList(reenter=false){
  }
  const listed=uniqueWords(rows.map(x=>x.w)).length,total=uniqueWords(u.words).length;$("listCount").textContent=listed===total?total+" từ":listed+" / "+total+" từ";
  if(reuse)list.dispatchEvent(new Event("vn-list-return"));
- stagger([...$("list").children].slice(0,14),0,35,480);$("listMsg").textContent="";
+ animateWordRows(list);$("listMsg").textContent="";
 }
 $("list").addEventListener("click",e=>{
  const b=e.target.closest("button.speak[data-i],button[data-passport],button[data-img],button[data-cycle]");

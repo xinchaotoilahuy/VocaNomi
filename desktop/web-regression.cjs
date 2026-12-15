@@ -106,6 +106,24 @@ function checkEntrances(){
   `,context);
   return calls;
  };
+ // Rapid re-entry should replace only the old scene and share a frame clock.
+ const effects=[],frames=[];
+ class Target{
+  animate(){
+   const a={playState:'running',pause(){this.playState='paused'},play(){this.playState='running'},cancel(){this.playState='idle'}};
+   effects.push(a);return a;
+  }
+ }
+ const panel=new Target(),row=new Target();
+ vm.runInNewContext(code+`
+  enter(panel,1);stagger([row],0,35);
+  enter(panel,-1);stagger([row],0,35);
+ `,{window:{},RM:false,HTMLElement:Target,panel,row,document:{timeline:{currentTime:253}},requestAnimationFrame:f=>frames.push(f),cascade(){}});
+ assert.equal(frames.length,1);
+ frames[0]();
+ assert.equal(effects.length,14);
+ assert.ok(effects.slice(0,7).every(a=>a.playState==='idle'));
+ assert.ok(effects.slice(7).every(a=>a.playState==='running'&&a.startTime===253));
  const web=capture(true),fallback=capture(false);
  assert.equal(web.length,119);
  assert.equal(web.length,fallback.length);

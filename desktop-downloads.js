@@ -98,11 +98,10 @@ async function openCenter(){
   const available=[];
   for(const [platform,arch,ext,label] of targets){
    const version=release.tag_name.slice(1),target=platform+'-'+arch;
-   for(const name of ['VocaNomi-'+target+'-'+version+'.'+ext,'VocaNomi-Native-'+version+'-'+target+'.'+ext]){
-    const url=new URL('https://github.com/'+repo+'/releases/download/'+release.tag_name+'/'+name);
-    if(!release.assets.some(item=>item.name===name&&item.state==='uploaded'&&item.browser_download_url===url.href))continue;
+   const name='VocaNomi-'+target+'-'+version+'.'+ext;
+   const url=new URL('https://github.com/'+repo+'/releases/download/'+release.tag_name+'/'+name);
+   if(release.assets.some(item=>item.name===name&&item.state==='uploaded'&&item.browser_download_url===url.href)){
     available.push({platform,arch,label,url:url.href});
-    break;
    }
   }
   const os={win32:'win',darwin:'mac',linux:'linux'}[device.platform];
