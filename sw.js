@@ -1,4 +1,4 @@
-const SHELL_CACHE='vocanomi-shell-v10';
+const SHELL_CACHE='vocanomi-shell-v11';
 const ASSET_CACHE='vocanomi-assets-v1';
 const SHELL=['./index.html','./manifest.webmanifest','./app-icon-192.png','./app-icon-512.png','./desktop-downloads.js','./pronunciada/engine.html','./pronunciada/score-worker.js','./pronunciada/pronunciada.js','./pronunciada/pronunciada-wasm-main.js','./pronunciada/pronunciada-wasm-main.wasm'];
 self.addEventListener('install',event=>{

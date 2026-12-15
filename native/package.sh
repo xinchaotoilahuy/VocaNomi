@@ -32,7 +32,7 @@ case "$os" in
       *) exit 1 ;;
     esac
     lipo "$binary" -verify_arch "$cpu"
-    install -m 755 "$binary" "$app/Contents/MacOS/VocaNomi"
+    install -m 755 "$binary" "$app/Contents/MacOS/Voc Hub"
     phase="Create app icon"
     # Modern macOS reads PNG-backed ICNS chunks directly, including Retina sizes.
     node - "$app/Contents/Resources/Icon.icns" <<'NODE'
@@ -51,15 +51,15 @@ NODE
     cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
-<key>CFBundleDisplayName</key><string>VocaNomi</string>
-<key>CFBundleName</key><string>VocaNomi</string>
+<key>CFBundleDisplayName</key><string>Voc Hub</string>
+<key>CFBundleName</key><string>Voc Hub</string>
 <key>CFBundleIdentifier</key><string>com.vocanomi.native</string>
-<key>CFBundleExecutable</key><string>VocaNomi</string>
+<key>CFBundleExecutable</key><string>Voc Hub</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>Icon</string>
 <key>CFBundleVersion</key><string>$version</string>
 <key>CFBundleShortVersionString</key><string>$version</string>
-<key>NSMicrophoneUsageDescription</key><string>VocaNomi cần micro để luyện phát âm.</string>
+<key>NSMicrophoneUsageDescription</key><string>Voc Hub cần micro để luyện phát âm.</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
@@ -74,7 +74,7 @@ PLIST
       phase="Create disk image"
       dmg="$work/$name.dmg"
       for attempt in 1 2 3; do
-        if hdiutil create -fs HFS+ -volname 'VocaNomi' -srcfolder "$stage" -ov -format UDZO "$dmg"; then
+        if hdiutil create -fs HFS+ -volname 'Voc Hub' -srcfolder "$stage" -ov -format UDZO "$dmg"; then
           break
         fi
         if [ "$attempt" = 3 ]; then

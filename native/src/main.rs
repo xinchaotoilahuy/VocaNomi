@@ -115,7 +115,7 @@ fn main() {
                 "main",
                 tauri::WebviewUrl::App("index.html".into()),
             )
-            .title("VocaNomi")
+            .title("Voc Hub")
             .inner_size(1200., 780.)
             .min_inner_size(720., 500.)
             .disable_drag_drop_handler()
@@ -132,5 +132,5 @@ fn main() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("VocaNomi");
+        .expect("Voc Hub");
 }

@@ -2,8 +2,8 @@
   "name": "vocanomi-desktop",
   "version": "1.0.0",
   "private": true,
-  "description": "VocaNomi",
-  "author": "VocaNomi",
+  "description": "Voc Hub",
+  "author": "Voc Hub",
   "scripts": {
     "test": "node desktop/web-regression.cjs",
     "start": "cargo run --locked --manifest-path native/Cargo.toml"
