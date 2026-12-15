@@ -1841,7 +1841,7 @@ body:has(#panel-home:not([hidden])) .units{opacity:.92}@media(min-width:1180px){
 })();</script>
 <div id="vnShell" class="shell">
 <aside class="side">
-<div class="brand"><h1 aria-label="Voc Hub"><span class="brand-word" aria-hidden="true"><span>Voc</span><span class="brand-migo">Hub</span></span></h1><small>Tiếng Anh 9 Global Success</small></div>
+<div class="brand"><h1 aria-label="Voc Hub"><span class="brand-word" aria-hidden="true"><span>Voc</span> <span class="brand-migo">Hub</span></span></h1><small>Tiếng Anh 9 Global Success</small></div>
 <div class="side-account-tools">
 <button type="button" class="account-entry" data-open-account aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg><span>Đăng nhập</span></button>
 <div id="studyShortcuts" role="group" aria-label="Công cụ học tập"></div>
@@ -5407,7 +5407,7 @@ if(fx.parentNode!==pick)pick.insertBefore(fx,pick.firstChild)}
 new MutationObserver(ensureFx).observe(pick,{childList:true});ensureFx();
 function split(h){if(h.querySelector(".dl"))return;var t=h.textContent;h.setAttribute("aria-label",t);
 var letters=function(part){return Array.from(part).map(function(c){return c===" "?" ":'<span class="dl" aria-hidden="true">'+c+"</span>"}).join("")};
-h.innerHTML=t==="Voc Hub"?'<span class="picker-word" aria-hidden="true">'+letters("Voc")+'<span class="picker-migo">'+letters("Hub")+'</span></span>':letters(t)}
+h.innerHTML=t==="Voc Hub"?'<span class="picker-word" aria-hidden="true">'+letters("Voc")+' <span class="picker-migo">'+letters("Hub")+'</span></span>':letters(t)}
 function count(el,delay){var to=parseInt(el.textContent)||0;if(!to||RM)return;el.textContent="0%";
 setTimeout(function(){var t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/900);el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+"%";if(k<1)requestAnimationFrame(f)})(t0)},delay)}
 function wave(){var mark=pick.querySelector(".phead .picker-migo");if(!mark||RM)return;anim(mark,[{filter:"brightness(1)"},{filter:"brightness(1.18)",offset:.45},{filter:"brightness(1)"}],{duration:950,fill:"none",easing:"ease-in-out"})}
@@ -6711,7 +6711,7 @@ function formatStudyNotes(root){
 function finishAnswer(root){
  const footer=document.createElement('footer');footer.className='ai-via nomi-signature';
  const signature=document.createElement('span');signature.className='nomi-byline';
- const mark=document.createElement('span');mark.className='nomi-monogram';mark.setAttribute('aria-hidden','true');mark.textContent='N';
+ const mark=document.createElement('span');mark.className='nomi-monogram';mark.setAttribute('aria-hidden','true');mark.textContent='H';
  signature.append(mark,'Voc Hub AI');footer.append(signature);
 
  const copy=root.querySelector(':scope > .ai-copy');if(copy)footer.append(copy);
@@ -11403,14 +11403,14 @@ html.big #qRun:has(.vh-ai-question) .opt{font-size:clamp(19px,1.45vw,24px)}
 }
 
 .brand .brand-word{display:inline-flex;align-items:baseline;position:relative;isolation:isolate;letter-spacing:-.065em;font-weight:900;line-height:1.12;white-space:nowrap}
-.brand .brand-migo{position:relative;color:var(--paper);-webkit-text-fill-color:var(--paper);padding:.08em .16em .1em .1em;margin-left:.06em;letter-spacing:-.055em}
+.brand .brand-migo{position:relative;color:var(--paper);-webkit-text-fill-color:var(--paper);padding:.08em .16em .1em .1em;margin-left:.16em;letter-spacing:-.055em}
 .brand .brand-migo::before{content:"";position:absolute;inset:.06em 0 .02em;z-index:-1;border-radius:.28em .4em .4em .28em;background:var(--brand-accent);transform:rotate(-3deg);box-shadow:0 .09em 0 color-mix(in srgb,var(--brand-accent) 70%,#000)}
 .brand .brand-migo::after{content:"";position:absolute;right:.05em;top:-.1em;width:.18em;height:.18em;border-radius:50%;background:var(--brand-accent);box-shadow:.22em -.06em 0 -.03em var(--brand-accent)}
 @media(max-width:859px){.brand .brand-word{font-size:.91em}.brand h1{gap:7px}}
 @media(prefers-reduced-motion:no-preference){.brand:hover .brand-migo::before{transform:rotate(0deg)}.brand .brand-migo::before{transition:transform .25s ease}}
 
 .phead .picker-word{display:inline-flex;align-items:baseline;isolation:isolate;letter-spacing:-.065em;white-space:nowrap;text-shadow:none}
-.phead .picker-migo{position:relative;display:inline-flex;padding:.08em .16em .1em .1em;margin-left:.06em;letter-spacing:-.055em;color:var(--paper);-webkit-text-fill-color:var(--paper)}
+.phead .picker-migo{position:relative;display:inline-flex;padding:.08em .16em .1em .1em;margin-left:.16em;letter-spacing:-.055em;color:var(--paper);-webkit-text-fill-color:var(--paper)}
 .phead .picker-migo::before{content:"";position:absolute;inset:.06em 0 .02em;z-index:-1;border-radius:.28em .4em .4em .28em;background:var(--brand-accent);transform:rotate(-3deg);box-shadow:0 .09em 0 color-mix(in srgb,var(--brand-accent) 70%,#000)}
 .phead .picker-migo::after{content:"";position:absolute;right:.05em;top:-.1em;width:.18em;height:.18em;border-radius:50%;background:var(--brand-accent);box-shadow:.22em -.06em 0 -.03em var(--brand-accent)}
 
