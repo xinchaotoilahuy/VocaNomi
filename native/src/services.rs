@@ -15,7 +15,7 @@ fn agent(seconds: u64) -> ureq::Agent {
     ureq::Agent::config_builder()
         .https_only(true)
         .timeout_global(Some(Duration::from_secs(seconds)))
-        .user_agent("VocaNomi")
+        .user_agent("Voc Hub")
         .build()
         .into()
 }

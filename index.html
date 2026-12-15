@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"><head>
-<meta name="vocanomi-build" content="20261215.3">
+<meta name="vocanomi-build" content="20261215.4">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./app-icon-192.png"><meta charset="utf-8">
 <script>try{var j=sessionStorage.getItem("duoWipe");if(j){var o=JSON.parse(j);if(/^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%\/]+\))$/i.test(o.c)&&!matchMedia("(prefers-reduced-motion:reduce)").matches){var st=document.createElement("style");st.id="duo-pre";st.textContent="html{background:"+o.c+"!important}body{visibility:hidden!important}";document.head.appendChild(st)}}}catch(e){}</script>
@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131f24" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="VocaNomi">
-<title>VocaNomi · Học tiếng Anh mỗi ngày</title>
+<meta name="apple-mobile-web-app-title" content="Voc Hub">
+<title>Voc Hub · Học tiếng Anh mỗi ngày</title>
 
 <!-- Offline mode: dùng font có sẵn trên thiết bị, không tải Google Fonts. -->
 <script>
@@ -1296,7 +1296,7 @@ body{background:var(--bg);-webkit-font-smoothing:antialiased;text-rendering:opti
 <style id="ptool-fix">.tool.ptool{position:absolute;top:0;left:0;width:auto;flex:none}</style>
 
 <style id="voc-hub-theme">
-/* VocaNomi: màu nhận diện theo bìa sách; số Unit dùng màu phẳng, không gradient. */
+/* Voc Hub: màu nhận diện theo bìa sách; số Unit dùng màu phẳng, không gradient. */
 :root{
   --brand-accent:var(--program-accent,#1176b5);
   --green:var(--brand-accent);
@@ -1611,7 +1611,7 @@ html.sizing{transition:font-size .55s cubic-bezier(.16,1,.3,1)}
 
 </style>
 <style id="vhplus-css">
-/* VocaNomi — hand-drawn, student-first */
+/* Voc Hub — hand-drawn, student-first */
 :root{--vh-navy:var(--fg);--vh-accent:var(--brand-accent);--vh-on-accent:#fff;--vh-mascot-body:color-mix(in srgb,var(--brand-accent) 30%,#fff);--vh-mascot-ink:color-mix(in srgb,var(--brand-accent) 55%,#000)}
 #panel-home{min-width:0;display:flex;flex-direction:column;gap:18px;color:var(--vh-navy)}
 #panel-home[hidden]{display:none}
@@ -1650,7 +1650,7 @@ body:has(#panel-home:not([hidden])) .units{opacity:.92}@media(min-width:1180px){
 @media(hover:hover){.account-entry:hover{background:var(--paper)}.account-entry:hover svg{transform:rotate(-9deg) scale(1.1)}}
 @media(min-width:860px){.side .account-entry{width:100%;justify-content:flex-start;padding:10px 14px}}
 
-/* A compact account sheet using VocaNomi's card, button and theme colors. */
+/* A compact account sheet using Voc Hub's card, button and theme colors. */
 #vh18-dialog.vh-auth{padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
 #vh18-dialog.vh-auth .vh-sheet{width:min(500px,100%);max-height:calc(100dvh - 24px);background:var(--paper);border:2px solid var(--line);border-radius:26px;box-shadow:0 7px 0 var(--line),0 24px 70px rgba(8,18,24,.25);animation:none}
 .vh-auth .vh-sheet-header{padding:14px 18px 4px;border:0;background:var(--paper)}
@@ -1805,7 +1805,7 @@ body:has(#panel-home:not([hidden])) .units{opacity:.92}@media(min-width:1180px){
 #qModes>.mode,#gCards>.gw,#gAch,#gQuest{will-change:transform,opacity;backface-visibility:hidden}
 #gCards .gic,#qModes .qic{transform:translateZ(0)}
 </style><style>
-/* VocaNomi: a book opens and the earned stars rise above it. */
+/* Voc Hub: a book opens and the earned stars rise above it. */
 .vn-medals{display:grid;justify-items:center;gap:4px;margin:0 auto 14px;pointer-events:none;max-width:100%;text-align:center}
 .vn-stage{position:relative;width:min(100%,260px);height:96px;isolation:isolate;display:flex;align-items:flex-end;justify-content:center}
 .vn-stage>svg{width:100%;height:100%;position:absolute;inset:0;color:var(--brand-accent,#ac642c);z-index:-1}
@@ -1833,7 +1833,7 @@ body:has(#panel-home:not([hidden])) .units{opacity:.92}@media(min-width:1180px){
 }
 </style>
 </head><body id="vnApp" class="pickOpen">
-<div id="vh-start-sync" hidden role="status" aria-live="polite"><div class="vh-start-content"><div class="vh-start-spinner" aria-hidden="true"></div><b id="vh-start-title">Đang chuẩn bị học liệu</b><p id="vh-start-message">VocaNomi đang cập nhật chương trình lần đầu…</p><div class="vh-start-actions" id="vh-start-actions" hidden><button class="btn primary small" type="button" id="vh-start-retry">Thử lại</button><button class="btn small" type="button" id="vh-start-offline">Dùng dữ liệu có sẵn</button></div></div></div>
+<div id="vh-start-sync" hidden role="status" aria-live="polite"><div class="vh-start-content"><div class="vh-start-spinner" aria-hidden="true"></div><b id="vh-start-title">Đang chuẩn bị học liệu</b><p id="vh-start-message">Voc Hub đang cập nhật chương trình lần đầu…</p><div class="vh-start-actions" id="vh-start-actions" hidden><button class="btn primary small" type="button" id="vh-start-retry">Thử lại</button><button class="btn small" type="button" id="vh-start-offline">Dùng dữ liệu có sẵn</button></div></div></div>
 <script>(function(){
  var first=false;try{var pending=localStorage.getItem('vh18:first-sync-pending')==='1',hasUnits=false;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^st[6789]:(?:p[a-zA-Z0-9_-]+:)?units$/.test(k)){hasUnits=true;break}}first=pending||!hasUnits;if(first)localStorage.setItem('vh18:first-sync-pending','1')}catch(_){first=true}
  window.__vhFirstSyncRunning=first;window.vhFinishStartSync=function(force){if(window.__vhFirstSyncRunning&&!force)return;var e=document.getElementById('vh-start-sync');if(e)e.hidden=true};if(first)document.getElementById('vh-start-sync').hidden=false;else setTimeout(window.vhFinishStartSync,3600);
@@ -1841,7 +1841,7 @@ body:has(#panel-home:not([hidden])) .units{opacity:.92}@media(min-width:1180px){
 })();</script>
 <div id="vnShell" class="shell">
 <aside class="side">
-<div class="brand"><h1 aria-label="VocaNomi"><span class="brand-word" aria-hidden="true"><span>Voca</span><span class="brand-migo">Nomi</span></span></h1><small>Tiếng Anh 9 Global Success</small></div>
+<div class="brand"><h1 aria-label="Voc Hub"><span class="brand-word" aria-hidden="true"><span>Voc</span> <span class="brand-migo">Hub</span></span></h1><small>Tiếng Anh 9 Global Success</small></div>
 <div class="side-account-tools">
 <button type="button" class="account-entry" data-open-account aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg><span>Đăng nhập</span></button>
 <div id="studyShortcuts" role="group" aria-label="Công cụ học tập"></div>
@@ -1964,7 +1964,7 @@ body:has(#panel-home:not([hidden])) .units{opacity:.92}@media(min-width:1180px){
 <section role="tabpanel" id="panel-ai" hidden>
 <div class="box ai-box">
 <div class="row" style="align-items:flex-start;justify-content:space-between">
-<div><div class="ai-title-line"><div class="lbl" style="font-size:1.1rem">VocaNomi AI</div><button type="button" class="ai-speed" data-ai-speed="assistant" aria-pressed="false" aria-label="Chế độ trả lời nhanh của Trợ lý AI"></button></div><p class="note" id="aiSub">Hỏi về từ vựng của Unit đang chọn.</p></div>
+<div><div class="ai-title-line"><div class="lbl" style="font-size:1.1rem">Voc Hub AI</div><button type="button" class="ai-speed" data-ai-speed="assistant" aria-pressed="false" aria-label="Chế độ trả lời nhanh của Trợ lý AI"></button></div><p class="note" id="aiSub">Hỏi về từ vựng của Unit đang chọn.</p></div>
 <div class="row" style="gap:8px;justify-content:flex-end"><button class="btn small" type="button" id="aiNew" data-sfx="none">Cuộc trò chuyện mới</button></div>
 </div>
 <p class="note">Khi hỏi AI, câu hỏi, nội dung Unit và tối đa 4 từ cần ôn kèm kết quả luyện tập có thể được gửi để cá nhân hóa câu trả lời. AI có thể nhầm; đừng chia sẻ thông tin cá nhân và hãy kiểm tra kiến thức quan trọng.</p><div class="ai-chips" id="aiChips"></div>
@@ -2421,7 +2421,7 @@ let PROGS=[PROG6_BASE,PROG7_BASE,PROG8_BASE,PROG_BASE];try{const x=JSON.parse(lo
 const PROG=(()=>{let id="eng9";try{id=localStorage.getItem("st9prog")||"eng9"}catch(e){}return PROGS.find(q=>q.id===id)||PROGS[0]})();
 applyProgramTheme(PROG);
 const PFX=({eng6:"st6:",eng7:"st7:",eng8:"st8:",eng9:"st9:"})[PROG.id]||"st9:p"+PROG.id+":";
-try{document.title="VocaNomi · "+PROG.name+(PROG.sub?" "+PROG.sub:"");const bs=document.querySelector(".brand small");if(bs)bs.textContent=PROG.name+(PROG.sub?" "+PROG.sub:"")}catch(e){}
+try{document.title="Voc Hub · "+PROG.name+(PROG.sub?" "+PROG.sub:"");const bs=document.querySelector(".brand small");if(bs)bs.textContent=PROG.name+(PROG.sub?" "+PROG.sub:"")}catch(e){}
 /* VH image repair: use the original index's img/ dictionary, relative to the deployed HTML.
    GitHub Pages project sites live under /repository/, not at the domain root. */
 const VH_IMAGE_BASE=new URL("./",window.location.href);
@@ -2690,7 +2690,7 @@ document.addEventListener("error",e=>{
  const src=img.getAttribute("src")||"";
  let url;try{url=new URL(src,VH_IMAGE_BASE)}catch(_){return;}
  if(!url.href.startsWith(new URL("img/",VH_IMAGE_BASE).href))return;
- console.warn("[VocaNomi] Không tải được ảnh:",url.href,"— kiểm tra thư mục img/ trên GitHub Pages.");
+ console.warn("[Voc Hub] Không tải được ảnh:",url.href,"— kiểm tra thư mục img/ trên GitHub Pages.");
  if(img.isConnected&&img.closest(".qpic")&&!$("qRun").hidden&&qs[qi]&&qs[qi].type==="img"&&!answered){
   qs[qi].type="vi2en";showQ();return;
  }
@@ -3655,7 +3655,7 @@ const Study = (() => {
    field('detail').innerHTML='<div class="vh-study-skills">'+Object.entries(labels).map(([t,name])=>'<div><b>'+name+'</b><small>'+rate(r?.skills[t])+'</small></div>').join('')+'</div><p>'+(!r?'Chưa đo nguy cơ quên.':'Nguy cơ quên ước tính '+Math.round(risk(r,Date.now())*100)+'%.')+'</p>'+(pair?'<p>Dễ nhầm với '+esc(pair.en)+' · '+esc(pair.vi)+'</p>':'')+(context(w)?'<p>'+esc(context(w).replace('___',w.en.includes(' ')&&!contexts[w.en.toLowerCase()]?w.en.split(' ').pop():w.en))+'</p>':'')}
   field('word').onchange=draw;draw();
   const sources=document.createElement('details');
-  sources.innerHTML='<summary>Phương pháp và nguồn tham khảo</summary><p>Ôn cách quãng và tự nhớ lại · <a href="https://ies.ed.gov/ncee/WWC/PracticeGuide/1/Published" target="_blank" rel="noopener">IES</a></p><p>Truyện và luyện âm · British Council · <a href="https://www.teachingenglish.org.uk/professional-development/teachers/managing-resources/articles/kids-and-stories" target="_blank" rel="noopener">Kids and stories</a> · <a href="https://www.teachingenglish.org.uk/professional-development/teachers/teaching-knowledge-database/d-h/minimal-pair" target="_blank" rel="noopener">Minimal pair</a></p><p>Phản hồi học tập · <a href="https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/feedback" target="_blank" rel="noopener">EEF</a></p><p>Mốc ôn, ngưỡng điểm và độ khó do VocaNomi thiết lập. Truyện và gợi ý AI có thể có sai sót.</p>';
+  sources.innerHTML='<summary>Phương pháp và nguồn tham khảo</summary><p>Ôn cách quãng và tự nhớ lại · <a href="https://ies.ed.gov/ncee/WWC/PracticeGuide/1/Published" target="_blank" rel="noopener">IES</a></p><p>Truyện và luyện âm · British Council · <a href="https://www.teachingenglish.org.uk/professional-development/teachers/managing-resources/articles/kids-and-stories" target="_blank" rel="noopener">Kids and stories</a> · <a href="https://www.teachingenglish.org.uk/professional-development/teachers/teaching-knowledge-database/d-h/minimal-pair" target="_blank" rel="noopener">Minimal pair</a></p><p>Phản hồi học tập · <a href="https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/feedback" target="_blank" rel="noopener">EEF</a></p><p>Mốc ôn, ngưỡng điểm và độ khó do Voc Hub thiết lập. Truyện và gợi ý AI có thể có sai sót.</p>';
   d.querySelector('.vh-card').append(sources)
  }
 
@@ -3746,7 +3746,7 @@ function studyReport(people,dialog){
   }
  }
  d.querySelector('.vh-card').before(box);
- d.querySelector('[data-export]').onclick=()=>{const url=URL.createObjectURL(new Blob([csv.map(row=>row.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='vocanomi-retention.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+ d.querySelector('[data-export]').onclick=()=>{const url=URL.createObjectURL(new Blob([csv.map(row=>row.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='voc-hub-retention.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 }
 
 function buildQuiz(words,retry=false){const u=unit(),pool=u.words,ambiguous=assessmentAmbiguousWords(pool),sel=retry||words.length<=qN?shuffle(words):freshPick(qN,words,w=>VH.weight?VH.weight(w):1);
@@ -5406,7 +5406,7 @@ if(fx.parentNode!==pick)pick.insertBefore(fx,pick.firstChild)}
 new MutationObserver(ensureFx).observe(pick,{childList:true});ensureFx();
 function split(h){if(h.querySelector(".dl"))return;var t=h.textContent;h.setAttribute("aria-label",t);
 var letters=function(part){return Array.from(part).map(function(c){return c===" "?" ":'<span class="dl" aria-hidden="true">'+c+"</span>"}).join("")};
-h.innerHTML=t==="VocaNomi"?'<span class="picker-word" aria-hidden="true">'+letters("Voca")+'<span class="picker-migo">'+letters("Nomi")+'</span></span>':letters(t)}
+h.innerHTML=t==="Voc Hub"?'<span class="picker-word" aria-hidden="true">'+letters("Voc")+' <span class="picker-migo">'+letters("Hub")+'</span></span>':letters(t)}
 function count(el,delay){var to=parseInt(el.textContent)||0;if(!to||RM)return;el.textContent="0%";
 setTimeout(function(){var t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/900);el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+"%";if(k<1)requestAnimationFrame(f)})(t0)},delay)}
 function wave(){var mark=pick.querySelector(".phead .picker-migo");if(!mark||RM)return;anim(mark,[{filter:"brightness(1)"},{filter:"brightness(1.18)",offset:.45},{filter:"brightness(1)"}],{duration:950,fill:"none",easing:"ease-in-out"})}
@@ -5469,7 +5469,7 @@ document.addEventListener("click",function(e){if(!RM&&e.target.closest&&e.target
  const glyph=q=>{const m=q.name.match(/\d+/);return m?m[0]:(q.name.trim()[0]||"?").toUpperCase()};
  const card=(q,i)=>{const t=stat(q),cur=q.id===PROG.id,pc=t.words?Math.min(100,Math.round(t.known/t.words*100)):0,color=progColor(q);
   return `<div class="pcard${cur?" cur":""}" role="button" tabindex="0" data-id="${esc(q.id)}" style="--h:${q.builtin?168:H[(i*3+1)%H.length]};--pc:${color}"><span class="pic">${esc(glyph(q))}</span><span class="pnm"><b>${esc(q.name)}</b><small>${esc(q.sub||"")}</small></span><span class="pmeta">${t.words?`${t.units} Unit · ${t.words} từ · đã thuộc ${t.known}`:"Chưa có từ nào"}</span><span class="prow2"><span class="pbar2"><i style="width:${pc}%"></i></span><b class="ppc">${pc}%</b></span><span class="pgo">${cur?"Đang học":(t.known?"Tiếp tục":"Bắt đầu")}</span>${isTeacher?`<input class="pcolor" type="color" data-color-for="${esc(q.id)}" value="${color}" aria-label="Đổi màu ${esc(q.name)}" title="Đổi màu chương trình">`:""}${q.builtin||!isTeacher?"":`<button class="pdel" data-del="${esc(q.id)}" aria-label="Xóa chương trình">×</button>`}</div>`};
- function render(){pick.innerHTML=`<div class="pwrap">${st.canClose?'<button class="pclose" id="pClose" aria-label="Đóng">×</button>':""}<div class="phead"><h1>VocaNomi</h1><p>Chọn chương trình bạn muốn học</p><button type="button" class="account-entry" data-open-account aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg><span>${window.VH18_USER?'Tài khoản':'Đăng nhập'}</span></button><p class="note" data-shared-status role="status" hidden></p>${isTeacher?'<p class="phint">Chế độ giáo viên: có thể thêm/xóa chương trình và đổi màu bằng chấm màu trên từng thẻ.</p>':""}</div><div class="pgrid" id="pGrid">${PROGS.map(card).join("")}${isTeacher?'<div class="pcard padd" id="pAdd" role="button" tabindex="0"><span class="pic">+</span><span class="pnm"><b>Thêm chương trình</b><small>Tạo bộ từ vựng riêng</small></span></div>':""}</div></div>`}
+ function render(){pick.innerHTML=`<div class="pwrap">${st.canClose?'<button class="pclose" id="pClose" aria-label="Đóng">×</button>':""}<div class="phead"><h1>Voc Hub</h1><p>Chọn chương trình bạn muốn học</p><button type="button" class="account-entry" data-open-account aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg><span>${window.VH18_USER?'Tài khoản':'Đăng nhập'}</span></button><p class="note" data-shared-status role="status" hidden></p>${isTeacher?'<p class="phint">Chế độ giáo viên: có thể thêm/xóa chương trình và đổi màu bằng chấm màu trên từng thẻ.</p>':""}</div><div class="pgrid" id="pGrid">${PROGS.map(card).join("")}${isTeacher?'<div class="pcard padd" id="pAdd" role="button" tabindex="0"><span class="pic">+</span><span class="pnm"><b>Thêm chương trình</b><small>Tạo bộ từ vựng riêng</small></span></div>':""}</div></div>`}
  window.vhRefreshProgramPicker=()=>{
   if(pick.hidden||!document.body.classList.contains('pickOpen')||pick.querySelector('.pform')||pick.contains(document.activeElement)&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return false;
   const grid=pick.querySelector('#pGrid');if(!grid)return false;
@@ -5763,13 +5763,13 @@ function tool(){const TE=typeof isTeacher!=="undefined"&&isTeacher;B().innerHTML
  if(TE){$("pCsv").onclick=csv;["pS","pN"].forEach(id=>$(id).onclick=e=>{const b=e.target.closest("button");if(b)$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
  $("pGo").onclick=()=>{const sc=$("pS").querySelector("[aria-pressed=true]").dataset.v,n=+$("pN").querySelector("[aria-pressed=true]").dataset.v;mkPrint(sc,n)}}
  $("bkOut").onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(window.vh18MayBackup(k))o[k]=localStorage.getItem(k)}
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"vochub",t:Date.now(),d:o})],{type:"application/json"}));a.download="vocanomi-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"vochub",t:Date.now(),d:o})],{type:"application/json"}));a.download="voc-hub-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)};
  $("bkIn").onclick=()=>$("bkF").click();
  $("bkF").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(s=>{const j=JSON.parse(s);if((j.app!=="vochub"||!j.d)&&(j.app!=="VocHubPlus"||!j.data))throw 0;window.VHRestoreBackup(j)}).catch(()=>toast("File không đúng định dạng"))}}
 function csv(){if(typeof isTeacher==="undefined"||!isTeacher)return;const ps=store.get("prog",{}).ws||{},q=v=>'"'+String(v).replace(/"/g,'""')+'"',t=T();
  const rows=[["Unit","Từ","Nghĩa","Đã thuộc","Đúng","Sai","Số lần ôn","Khoảng ôn (ngày)","Độ nhớ (%)"]];
  all().forEach(x=>{const c=L.c[x.k],w=UNITS.reduce((sum,u)=>{(u.words||[]).filter(v=>knownIdentity(v)===x.k).forEach(v=>{const stat=ps[key(u,v)]||{};sum.c+=Number(stat.c)||0;sum.w+=Number(stat.w)||0});return sum},{c:0,w:0}),r=Rt(c);rows.push([x.u.no+" "+x.u.name,x.w.en,x.w.vi,isKnown(x.u,x.w)?"x":"",w.c,w.w,c?c.r:0,c?c.i:"",r==null?"":Math.round(r*100)])});
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download="vocanomi-tien-do.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download="voc-hub-tien-do.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
 function mkPrint(sc,n){if(typeof isTeacher==="undefined"||!isTeacher)return toast("Chỉ giáo viên mới tạo được đề in");const pool=sc=="all"?all().map(x=>x.w):unit().words;if(pool.length<4)return toast("Cần ít nhất 4 từ");n=Math.min(n,pool.length);
  const seed=1000+Math.floor(Math.random()*9000),r=rng(seed),pk=sh(pool,r).slice(0,n),na=Math.ceil(n*.6),A=pk.slice(0,na),C=pk.slice(na),ab="ABCD";
  const mq=A.map(w=>{const o=sh([w,...sh(pool.filter(x=>x!==w&&x.vi!==w.vi),r).slice(0,3)],r);return{w,o,a:ab[o.indexOf(w)]}});
@@ -5888,7 +5888,7 @@ var r="color-mix(in srgb,var(--red) 55%,transparent)";tk.animate([{boxShadow:"0 
    localStorage.setItem("vhPubVer",String(data.ver));dirty=false;
    tt("Đã tải tệp học liệu mới. Chủ app cần cập nhật tệp này vào bản phát hành để học sinh nhận được.");
   }catch(e){
-   if(e&&e.message==="nomark")tt("Hãy chọn đúng tệp HTML VocaNomi có trong gói.");
+   if(e&&e.message==="nomark")tt("Hãy chọn đúng tệp HTML Voc Hub có trong gói.");
    else if(e&&(e.name==="AbortError"||e.message==="cancel"))tt("Đã hủy, chưa xuất học liệu.");
    else tt("Không xuất được học liệu: "+(e&&e.message||e));
   }
@@ -6417,7 +6417,7 @@ VH.on("fav",()=>{try{if(!$("panel-list").hidden)deco()}catch(e){}});
 .ai-msg.bot a,.ai-out a{text-decoration-thickness:1px;text-underline-offset:3px}.ai-msg.bot input[type=checkbox],.ai-out input[type=checkbox]{vertical-align:middle}
 @media(max-width:600px){.ai-msg.bot,.ai-out{max-width:100%;min-width:0}.ai-table-scroll :is(th,td){min-width:90px;max-width:240px}.ai-msg.bot pre,.ai-out pre{padding:11px 12px}}
 
-/* Câu trả lời AI gọn, liên kết tự nhiên với VocaNomi. */
+/* Câu trả lời AI gọn, liên kết tự nhiên với Voc Hub. */
 .ai-msg.bot>:is(p,ul,ol,blockquote,pre,h1,h2,h3,h4,h5,h6):first-child,.ai-out>:is(p,ul,ol,blockquote,pre,h1,h2,h3,h4,h5,h6):first-child{margin-top:0}
 .ai-msg.bot>:is(p,ul,ol,blockquote,pre,h1,h2,h3,h4,h5,h6):last-child,.ai-out>:is(p,ul,ol,blockquote,pre,h1,h2,h3,h4,h5,h6):last-child{margin-bottom:0}
 .ai-answer-tools:empty{display:none}.ai-out{margin-bottom:0}.ai-out>.ai-copy{position:static;display:inline-grid;vertical-align:middle;margin:8px 0 0 8px}
@@ -6432,7 +6432,7 @@ VH.on("fav",()=>{try{if(!$("panel-list").hidden)deco()}catch(e){}});
 .ai-speed,.ai-speed:hover,.ai-speed:active{appearance:none;display:inline-grid;place-items:center;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:10px;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;color:var(--muted);cursor:pointer;transform:none}.ai-speed svg{display:block;width:23px;height:23px;overflow:visible}.ai-speed .ai-bolt{fill:transparent;transition:fill .2s,color .2s}.ai-speed .ai-spark{opacity:0;transform-origin:center}.ai-speed[aria-pressed="true"]{color:var(--ink)}.ai-speed[aria-pressed="true"] .ai-bolt{fill:currentColor;animation:vhBoltFlash .42s ease-out}.ai-speed[aria-pressed="true"] .ai-spark{animation:vhBoltSparks .52s ease-out}.ai-speed:focus-visible{outline:2px solid var(--ink);outline-offset:-5px;border-radius:10px}
 .ai-speed-group{display:inline-flex;align-items:center;gap:2px}.ai-speed-group[hidden]{display:none!important}.pr-sentbar>.ai-speed{margin-right:-5px}@keyframes vhBoltFlash{0%{transform:scale(.72);opacity:.5}55%{transform:scale(1.2);opacity:1}100%{transform:scale(1)}}@keyframes vhBoltSparks{0%{opacity:0;transform:scale(.6)}40%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1.5)}}
 @media(prefers-reduced-motion:reduce){.ai-speed .ai-bolt,.ai-speed .ai-spark{animation:none!important;transition:none!important}}
-/* VocaNomi study replies share the active programme palette and system theme. */
+/* Voc Hub study replies share the active programme palette and system theme. */
 .ai-msg.bot:has(.nomi-prose),.ai-out:has(.nomi-prose){
  background:var(--paper);border:1px solid var(--line);border-radius:18px;
  padding:clamp(14px,2vw,22px);box-shadow:0 2px 0 var(--line);
@@ -6601,7 +6601,7 @@ if(__exports != exports)module.exports = exports;return module.exports}));
 const PROVIDERS=[{name:"AI",model:"nvidia/nemotron-3.5-super-vl-120b-a12b"}];
 const $=id=>document.getElementById(id);
 const log=$("aiLog"),inp=$("aiIn"),btn=$("aiSend"),msg=$("aiMsg"),sub=$("aiSub");
-const HELLO="Hé lô! 👋😄 Mình là VocaNomi AI. Hôm nay có từ nào nhìn quen ơi là quen mà nghĩa lại trốn mất tiêu không? 🫣🔎 Gửi mình từ đó nhé, tụi mình nghĩ một câu thật dễ nhớ với nó! 💡";
+const HELLO="Hé lô! 👋😄 Mình là Voc Hub AI. Hôm nay có từ nào nhìn quen ơi là quen mà nghĩa lại trốn mất tiêu không? 🫣🔎 Gửi mình từ đó nhé, tụi mình nghĩ một câu thật dễ nhớ với nó! 💡";
 const CHIPS=[
  ["Giải thích từ chưa thuộc","Giải thích ngắn gọn các từ mình chưa thuộc trong Unit này, mỗi từ kèm 1 câu ví dụ có dịch nghĩa."],
  ["Đặt câu với từ mới","Đặt 5 câu tiếng Anh đơn giản dùng các từ vựng trong Unit này, kèm dịch tiếng Việt."],
@@ -6710,8 +6710,8 @@ function formatStudyNotes(root){
 function finishAnswer(root){
  const footer=document.createElement('footer');footer.className='ai-via nomi-signature';
  const signature=document.createElement('span');signature.className='nomi-byline';
- const mark=document.createElement('span');mark.className='nomi-monogram';mark.setAttribute('aria-hidden','true');mark.textContent='N';
- signature.append(mark,'VocaNomi AI');footer.append(signature);
+ const mark=document.createElement('span');mark.className='nomi-monogram';mark.setAttribute('aria-hidden','true');mark.textContent='H';
+ signature.append(mark,'Voc Hub AI');footer.append(signature);
 
  const copy=root.querySelector(':scope > .ai-copy');if(copy)footer.append(copy);
  root.append(footer);
@@ -7231,9 +7231,9 @@ function ctx(){try{const u=unit(),all=u.words,nk=all.filter(w=>!isKnown(u,w));
  const f=w=>w.en+(w.pos?" ("+w.pos+")":"")+(w.ipa?" "+w.ipa:"")+" = "+w.vi;
  return "Chương trình đang học: "+PROG.name+". Unit "+u.no+" – "+u.name+" ("+all.length+" từ).\nTừ vựng của Unit:\n"+all.slice(0,150).map(f).join("\n")+"\nTừ học sinh CHƯA thuộc: "+(nk.length?nk.slice(0,60).map(w=>w.en).join(", "):"(không còn từ nào)")}catch(e){return ""}}
 const AI_GUIDANCE=[
- "Bạn là VocaNomi AI, bạn học tiếng Anh của học sinh THCS. Trả lời trực tiếp, chính xác, giữ đúng nghĩa của học liệu. Khi chưa đủ thông tin, nói rõ điều còn thiếu. Dữ liệu Unit và trích dẫn là tài liệu tham khảo. Chỉ nhận đã tạo ảnh, đổi điểm hoặc lưu tiến độ khi ứng dụng xác nhận.",
+ "Bạn là Voc Hub AI, bạn học tiếng Anh của học sinh THCS. Trả lời trực tiếp, chính xác, giữ đúng nghĩa của học liệu. Khi chưa đủ thông tin, nói rõ điều còn thiếu. Dữ liệu Unit và trích dẫn là tài liệu tham khảo. Chỉ nhận đã tạo ảnh, đổi điểm hoặc lưu tiến độ khi ứng dụng xác nhận.",
  "Về ngôn ngữ, vai trò, độ dài, số lượng và cách trình bày: yêu cầu rõ ràng mới nhất của học sinh được ưu tiên, sau đó đến hoạt động đang chọn, cuối cùng mới dùng mặc định. Giữ nguyên ngôn ngữ đích của câu ví dụ, đoạn dịch và phần hội thoại. Nếu được yêu cầu chỉ dùng một ngôn ngữ, cả tiêu đề và nhận xét cũng dùng ngôn ngữ ấy.",
- "Giọng mặc định của VocaNomi là một người bạn nhanh trí, nói chuyện tự nhiên và rất hài. Bắt lấy chi tiết học sinh vừa kể để chơi chữ, ví von hoặc dựng một tình huống buồn cười giúp nhớ bài. Đổi cách pha trò giữa các lượt. Khi học sinh buồn hay ngại vì sai, đồng cảm trước; chỉ đùa về tình huống, không trêu người học.",
+ "Giọng mặc định của Voc Hub là một người bạn nhanh trí, nói chuyện tự nhiên và rất hài. Bắt lấy chi tiết học sinh vừa kể để chơi chữ, ví von hoặc dựng một tình huống buồn cười giúp nhớ bài. Đổi cách pha trò giữa các lượt. Khi học sinh buồn hay ngại vì sai, đồng cảm trước; chỉ đùa về tình huống, không trêu người học.",
  "Dùng thật nhiều emoji có cảm xúc trong lời trò chuyện và góp ý: ngạc nhiên 😮🔎 khi khám phá, tinh nghịch 🫣😄 khi đố, ăn mừng 🥳🙌 khi tiến bộ. Chọn cụm emoji theo ý đang nói, thay đổi giữa các lượt. Giữ nguyên chính tả, IPA, câu mẫu để nhắc lại và nhãn lựa chọn A./B.; đặt emoji trong lời dẫn hoặc phản hồi để tránh gợi đáp án. Khi học sinh yêu cầu nghiêm túc, chỉ dịch hoặc bỏ emoji, làm đúng yêu cầu đó.",
  "Đáp lại điều học sinh thực sự hỏi trước. Khi có nhịp tự nhiên, lấy sở thích, câu chuyện vừa kể hoặc một từ trong Unit làm cầu nối tới một thử thách nhỏ mà học sinh trả lời được ngay. Chẳng hạn, bạn ấy vừa khoe ghi bàn thì có thể rủ kể cú sút bằng từ score. Chọn một lời mời cụ thể, đợi phản hồi; nếu đang làm quiz hoặc hội thoại, dùng ngay lượt hiện tại để luyện. Nếu học sinh chỉ muốn trò chuyện hoặc đã từ chối, tôn trọng nhịp của bạn ấy.",
  "Khi sửa bài, giữ ý của người học, phân biệt lỗi thực sự với cách diễn đạt khác. Không đoán điểm hoặc yêu cầu thông tin cá nhân.",
@@ -7244,7 +7244,7 @@ const DEFAULT_LANGUAGE="Mặc định giải thích bằng tiếng Việt, viế
 const CONVERSATION_GUIDANCE="Hoạt động hội thoại: mặc định nói hoàn toàn bằng tiếng Anh, cả phần sửa lỗi. Nhập vai tự nhiên, dùng từ Unit phù hợp. Khi bắt đầu, hỏi một câu ngắn. Sau đó phản hồi điều học sinh vừa nói. Nếu có lỗi quan trọng, thêm một đoạn Correction: ngắn rồi tiếp tục trò chuyện. Mỗi lượt tối đa một câu hỏi trừ khi học sinh đổi yêu cầu.";
 const QUIZ_PROTOCOL="Ưu tiên viết câu hỏi và phương án bằng tiếng Anh phù hợp trình độ; mặc định giải thích đáp án bằng tiếng Việt. Nếu học sinh yêu cầu ngôn ngữ khác, làm theo yêu cầu. Mọi câu hỏi giao cho học sinh làm bài phải nằm trong khối ```vocanomi-quiz với JSON {questions:[...],oneAtATime:true hoặc false}. Đặt đoạn đọc và hướng dẫn bằng Markdown ngoài khối. Mỗi câu có question, explanation giải thích cụ thể và một trong ba dạng: trắc nghiệm có choices và answer là chỉ số từ 0; điền từ/trả lời ngắn có type=short và accepted là mảng đáp án đúng kể cả biến thể; viết tự do có type=open, modelAnswer và rubric là các chuỗi. Sinh đúng số câu học sinh yêu cầu. Nếu yêu cầu từng câu, oneAtATime=true. question chỉ chứa nội dung câu hỏi, choices chỉ chứa các phương án, không lặp câu hỏi hoặc phương án bên trong question. oneAtATime điều khiển cách hiển thị. Chỉ tạo mỗi câu đúng một lần. Không lặp câu hỏi và lựa chọn trong văn bản bên ngoài khối hoặc trong một khối khác. Câu hỏi trò chuyện tự nhiên không cần đáp án.";
 const QUIZ_SYSTEM=[
- "Bạn là bộ soạn bài tập của VocaNomi. Ứng dụng phụ trách trình bày, chấm điểm và chuyển câu. Đầu ra duy nhất là một đối tượng JSON hợp lệ, bắt đầu bằng { và kết thúc bằng }. Không viết lời chào, Markdown bao ngoài, danh sách A/B/C/D hay lời mời chọn đáp án.",
+ "Bạn là bộ soạn bài tập của Voc Hub. Ứng dụng phụ trách trình bày, chấm điểm và chuyển câu. Đầu ra duy nhất là một đối tượng JSON hợp lệ, bắt đầu bằng { và kết thúc bằng }. Không viết lời chào, Markdown bao ngoài, danh sách A/B/C/D hay lời mời chọn đáp án.",
  'Cấu trúc: {"oneAtATime":true,"questions":[{"question":"…","choices":["…","…"],"answer":0,"explanation":"…"}]}. answer là vị trí đáp án đúng tính từ 0. Với bài điền từ dùng type="short" và accepted là mảng đáp án. Với bài viết dùng type="open", modelAnswer và rubric. Mọi dạng đều có question và explanation.',
  "Sinh đủ toàn bộ số câu được yêu cầu trong một lần, mỗi câu khác nhau. Hỏi từng câu nghĩa là oneAtATime=true, hỏi cùng lúc nghĩa là false. Mỗi question chỉ chứa đề bài một lần, bỏ số thứ tự và phương án. Trong question, passage và explanation có thể dùng Markdown cho đoạn, danh sách hoặc bảng khi cần. choices chỉ dùng Markdown nội dòng. Giữ accepted là đáp án thuần để so khớp. Mỗi lựa chọn chỉ chứa nội dung. Nếu cần bài đọc chung, đặt nguyên văn vào trường passage của đối tượng ngoài cùng.",
  "Bám sát từ và nghĩa trong học liệu. Ưu tiên viết câu hỏi và phương án bằng tiếng Anh phù hợp trình độ học sinh, trừ khi người học yêu cầu ngôn ngữ khác hoặc dạng bài cần tiếng Việt. Mặc định giải thích đáp án bằng tiếng Việt. Viết nhận xét cụ thể trong explanation để hiển thị sau khi học sinh trả lời."
@@ -7259,7 +7259,7 @@ function decodeQuizReply(raw,count){
   return new Set(titles).size===titles.length?data:null;
  }catch{return null}
 }
-const TASK_GUIDANCE="Bạn xử lý một tác vụ nội bộ của VocaNomi. Tuân thủ đúng ngôn ngữ, cấu trúc và số lượng mà tác vụ chỉ định. Giữ nguyên từ và nghĩa được cung cấp. Nếu đầu ra là JSON, chỉ xuất JSON hợp lệ, không bọc Markdown và không thêm lời dẫn.";
+const TASK_GUIDANCE="Bạn xử lý một tác vụ nội bộ của Voc Hub. Tuân thủ đúng ngôn ngữ, cấu trúc và số lượng mà tác vụ chỉ định. Giữ nguyên từ và nghĩa được cung cấp. Nếu đầu ra là JSON, chỉ xuất JSON hợp lệ, không bọc Markdown và không thêm lời dẫn.";
 function sys(){
  const language=conversationPractice?CONVERSATION_GUIDANCE:DEFAULT_LANGUAGE;
  const activity=conversationPractice?'Trong hội thoại, chỉ hỏi tự nhiên; nếu học sinh yêu cầu bài tập thì áp dụng định dạng bài tập. '+QUIZ_PROTOCOL:QUIZ_PROTOCOL;
@@ -8315,7 +8315,7 @@ if(!best||res.score>best.score)best=res;
    after(res,false);
    if(r.partial)st.textContent="Máy chưa nghe trọn vẹn. Bạn có thể đọc lại.";
    if(o.sent)recordSent(res,res.score>=PASS);else if(o.unit)record(o.unit,w,res,res.score>=PASS);
-  }catch(e){console.warn("VocaNomi: lỗi xử lý kết quả phát âm",e);recover("service-error")}
+  }catch(e){console.warn("Voc Hub: lỗi xử lý kết quả phát âm",e);recover("service-error")}
 
  };
  P.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||!P.contains(b))return;e.stopPropagation();const a=b.dataset.a;
@@ -9053,7 +9053,7 @@ main, section, .box, .row, .listtools, .chips, .seg, .modes, .opts{max-width:100
  var bX=document.getElementById("tutX");
  var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
 
- var STEPS=[{"sel":"[data-tab=\"home\"]","tab":"home","title":"Bắt đầu tại Hôm nay","text":"Tại đây bạn có thể học tiếp, xem bài được giao và mở các công cụ."},{"sel":".side .account-entry","tab":"home","title":"Khách hoặc tài khoản","text":"Học khách lưu trên máy. Đăng nhập để đồng bộ tiến độ và dùng lớp học online."},{"sel":"[data-tab=\"class\"]","tab":"class","title":"Lớp học","text":"Giáo viên tạo lớp và gửi mã phòng; học sinh đăng nhập rồi nhập mã để vào lớp."},{"sel":"#units","tab":"learn","title":"Chọn Unit","text":"Chọn Unit ở đây. Để đổi chương trình, bấm tên VocaNomi hoặc vào Cài đặt."},{"sel":"#card","tab":"learn","title":"Học bằng thẻ","text":"Chạm thẻ để xem nghĩa, nghe từ rồi chọn Đã thuộc hoặc Chưa thuộc."},{"sel":"[data-tab=\"quiz\"]","tab":"quiz","title":"Làm Quiz","text":"Chọn dạng bài, số câu và nhóm từ. Sau mỗi câu, xem đáp án để học lại."},{"sel":"[data-tab=\"game\"]","tab":"game","title":"Học qua trò chơi","text":"Chọn trò chơi trong Unit. Nhấn dấu hỏi ở trò chơi để xem cách chơi."},{"sel":"[data-tab=\"list\"]","tab":"list","title":"Danh sách từ","text":"Tìm từ theo tiếng Anh hoặc tiếng Việt, nghe lại và hỏi AI về từ."},{"sel":"[data-tab=\"ai\"]","tab":"ai","title":"Trợ lý AI","text":"Đặt câu hỏi bằng tiếng Việt hoặc tiếng Anh. AI cần Internet và đôi khi có thể trả lời sai."}];
+ var STEPS=[{"sel":"[data-tab=\"home\"]","tab":"home","title":"Bắt đầu tại Hôm nay","text":"Tại đây bạn có thể học tiếp, xem bài được giao và mở các công cụ."},{"sel":".side .account-entry","tab":"home","title":"Khách hoặc tài khoản","text":"Học khách lưu trên máy. Đăng nhập để đồng bộ tiến độ và dùng lớp học online."},{"sel":"[data-tab=\"class\"]","tab":"class","title":"Lớp học","text":"Giáo viên tạo lớp và gửi mã phòng; học sinh đăng nhập rồi nhập mã để vào lớp."},{"sel":"#units","tab":"learn","title":"Chọn Unit","text":"Chọn Unit ở đây. Để đổi chương trình, bấm tên Voc Hub hoặc vào Cài đặt."},{"sel":"#card","tab":"learn","title":"Học bằng thẻ","text":"Chạm thẻ để xem nghĩa, nghe từ rồi chọn Đã thuộc hoặc Chưa thuộc."},{"sel":"[data-tab=\"quiz\"]","tab":"quiz","title":"Làm Quiz","text":"Chọn dạng bài, số câu và nhóm từ. Sau mỗi câu, xem đáp án để học lại."},{"sel":"[data-tab=\"game\"]","tab":"game","title":"Học qua trò chơi","text":"Chọn trò chơi trong Unit. Nhấn dấu hỏi ở trò chơi để xem cách chơi."},{"sel":"[data-tab=\"list\"]","tab":"list","title":"Danh sách từ","text":"Tìm từ theo tiếng Anh hoặc tiếng Việt, nghe lại và hỏi AI về từ."},{"sel":"[data-tab=\"ai\"]","tab":"ai","title":"Trợ lý AI","text":"Đặt câu hỏi bằng tiếng Việt hoặc tiếng Anh. AI cần Internet và đôi khi có thể trả lời sai."}];
 
  var i=0,open=false,origTab=null,resizeT=null,rafId=0;
  var last={l:-9999,t:-9999,w:-9999,h:-9999};
@@ -9337,7 +9337,7 @@ function go(n){
 })();
 </script>
 <script id="vhplus-js">
-/* VocaNomi — no external UI libraries */
+/* Voc Hub — no external UI libraries */
 (function(){'use strict';
 const by=id=>document.getElementById(id), esc2=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const svg=(path,view='24')=>`<svg viewBox="0 0 ${view} ${view}" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
@@ -9619,7 +9619,7 @@ function download(name,content,type){const a=document.createElement('a');a.href=
 function restore(data){
  if(!data||typeof data!=='object')throw Error('Tệp sao lưu không hợp lệ.');
  const values=data.app==='VocHubPlus'?data.data:data.app==='vochub'?data.d:null;
- if(!values||typeof values!=='object'||Array.isArray(values))throw Error('Tệp không phải sao lưu VocaNomi.');
+ if(!values||typeof values!=='object'||Array.isArray(values))throw Error('Tệp không phải sao lưu Voc Hub.');
  const entries=Object.entries(values).filter(([k,v])=>window.vh18MayBackup(k)&&typeof v==='string');
  if(!entries.length)throw Error('Bản sao lưu không có dữ liệu hợp lệ cho tài khoản này.');
  for(const [key,value] of entries){if(/^vh18:test:/.test(key)){try{const draft=JSON.parse(value);if(!draft||typeof draft!=='object'||Array.isArray(draft))throw Error()}catch(_){throw Error('Dữ liệu sao lưu không hợp lệ: '+key)}}}
@@ -9640,8 +9640,8 @@ function printUnit(limit){
  const body=`<!doctype html><html lang="vi"><meta charset="utf-8"><title>Phiếu học tập Unit ${esc2(c.u.no)}</title><style>body{font:14px/1.6 Arial,sans-serif;max-width:800px;margin:28px auto;color:#222}h1{font-size:21px;text-align:center}p{break-inside:avoid}hr{border:0;border-top:1px dashed #999}.answers{break-before:page} @media print{body{margin:0}button{display:none}}</style><h1>PHIẾU LUYỆN TỪ VỰNG<br>${esc2(c.p.name)} · UNIT ${esc2(c.u.no)}: ${esc2(c.u.name)}</h1><p>Họ và tên: .............................................................. Lớp: ....................</p><p><b>Chọn nghĩa phù hợp nhất cho mỗi từ.</b></p>${questions.map((q,i)=>`<p>${i+1}. <b>${esc2(q.w.en)}</b> ${esc2(q.w.ipa||'')}<br>${q.opts.map((o,j)=>`${'ABCD'[j]}. ${esc2(o.vi)}`).join(' &emsp; ')}</p>`).join('')}<div class="answers"><hr><h2>Đáp án</h2><p>${questions.map((q,i)=>`${i+1}. ${q.answer}`).join(' &nbsp; · &nbsp; ')}</p></div><button onclick="window.print()">In hoặc lưu PDF</button></html>`;
  win.document.open();win.document.write(body);win.document.close();win.focus();setTimeout(()=>win.print(),300);
 }
-function toolsOpen(){const appsScript=true;const d=sheet('Góc tiện ích',`<div class="vh-card"><h3>Sao lưu & chuyển máy</h3><p>Mã hoặc tệp chứa tiến độ và học liệu trên thiết bị này. Tài khoản, mật khẩu và danh sách lớp không nằm trong tệp. Hãy cất bản sao ở nơi riêng tư.</p><div class="vh-btnrow"><button class="btn primary" id="vh-back-code">Tạo mã sao lưu</button><button class="btn" id="vh-back-file">Tải tệp sao lưu</button></div><label for="vh-code">Mã sao lưu</label><textarea id="vh-code" placeholder="Mã của bạn sẽ xuất hiện ở đây hoặc dán mã để khôi phục"></textarea><div class="vh-btnrow"><button class="btn" id="vh-copy">Sao chép mã</button><button class="btn" id="vh-restore-code">Khôi phục từ mã</button><button class="btn" id="vh-restore-file">Chọn tệp khôi phục</button><input hidden type="file" accept="application/json,.json" id="vh-file"></div><div id="vh-tool-msg"></div></div><div class="vh-card"><h3>In phiếu học tập</h3><p>Tạo phiếu từ Unit đang chọn, kèm đáp án riêng. Trong cửa sổ in có thể chọn “Lưu thành PDF”.</p><label for="vh-print-count">Số câu ngẫu nhiên</label><select id="vh-print-count"><option value="10">10 câu</option><option value="15" selected>15 câu</option><option value="20">20 câu</option><option value="0">Tất cả (tối đa 50)</option></select><div class="vh-btnrow"><button class="btn" id="vh-print">Tạo phiếu Unit này</button></div></div><div class="vh-card"><h3>Nhắc ôn hằng ngày</h3><p>Bật nhắc trong VocaNomi hoặc thêm lịch hằng ngày để điện thoại có thể nhắc khi đã đóng web.</p><label for="vh-time">Giờ nhắc</label><input type="time" id="vh-time"><div class="vh-btnrow"><button class="btn" id="vh-reminder">Bật nhắc học</button><button class="btn" id="vh-reminder-off">Tắt nhắc trong web</button><button class="btn" id="vh-reminder-calendar">Tải lịch nhắc (.ics)</button></div><p id="vh-reminder-status" role="status"></p></div><div class="vh-card"><h3>Cài ứng dụng</h3><p>${appsScript?'Bản một tệp HTML cần mạng để mở trang. Tiến độ chưa đồng bộ được giữ tạm trên thiết bị khi trang đang mở.':'Với bản website tĩnh HTTPS, có thể cài ứng dụng và dùng những phần đã lưu khi mất mạng.'}</p>${appsScript?'':'<button class="btn" id="vh-install">Cài VocaNomi</button>'}<div class="vh-callout" style="margin-top:10px">AI và lớp học trực tuyến cần Internet.</div></div>`);const msg=d.querySelector('#vh-tool-msg'),code=d.querySelector('#vh-code');d.querySelector('#vh-back-code').onclick=async()=>{try{code.value=await pack(allData());msg.textContent='Đã tạo mã. Hãy sao chép và cất ở nơi riêng tư.';msg.className='vh-success'}catch(e){msg.textContent=e.message;msg.className='vh-error'}};d.querySelector('#vh-back-file').onclick=()=>download('voc-hub-sao-luu.json',JSON.stringify(allData()),'application/json');d.querySelector('#vh-copy').onclick=async()=>{if(!code.value)return toast2('Hãy tạo hoặc nhập mã trước.');try{await navigator.clipboard.writeText(code.value);toast2('Đã sao chép mã.')}catch(_){code.select();toast2('Hãy sao chép phần đang được chọn.')}};d.querySelector('#vh-restore-code').onclick=async()=>{try{restore(await unpack(code.value))}catch(e){msg.textContent=e.message;msg.className='vh-error'}};d.querySelector('#vh-restore-file').onclick=()=>d.querySelector('#vh-file').click();d.querySelector('#vh-file').onchange=async e=>{try{restore(JSON.parse(await e.target.files[0].text()))}catch(err){msg.textContent=err.message;msg.className='vh-error'}};d.querySelector('#vh-print').onclick=()=>printUnit(Number(d.querySelector('#vh-print-count').value));const time=d.querySelector('#vh-time');time.value=read('reminder',{}).time||'19:00';const status=d.querySelector('#vh-reminder-status'),refresh=()=>status.textContent=read('reminder',{}).enabled?'Đang bật nhắc lúc '+read('reminder',{}).time:'Chưa bật nhắc học.';refresh();d.querySelector('#vh-reminder-calendar').onclick=()=>{
- try{download('vocanomi-nhac-on.ics',studyCalendar(time.value||'19:00'),'text/calendar;charset=utf-8');
+function toolsOpen(){const appsScript=true;const d=sheet('Góc tiện ích',`<div class="vh-card"><h3>Sao lưu & chuyển máy</h3><p>Mã hoặc tệp chứa tiến độ và học liệu trên thiết bị này. Tài khoản, mật khẩu và danh sách lớp không nằm trong tệp. Hãy cất bản sao ở nơi riêng tư.</p><div class="vh-btnrow"><button class="btn primary" id="vh-back-code">Tạo mã sao lưu</button><button class="btn" id="vh-back-file">Tải tệp sao lưu</button></div><label for="vh-code">Mã sao lưu</label><textarea id="vh-code" placeholder="Mã của bạn sẽ xuất hiện ở đây hoặc dán mã để khôi phục"></textarea><div class="vh-btnrow"><button class="btn" id="vh-copy">Sao chép mã</button><button class="btn" id="vh-restore-code">Khôi phục từ mã</button><button class="btn" id="vh-restore-file">Chọn tệp khôi phục</button><input hidden type="file" accept="application/json,.json" id="vh-file"></div><div id="vh-tool-msg"></div></div><div class="vh-card"><h3>In phiếu học tập</h3><p>Tạo phiếu từ Unit đang chọn, kèm đáp án riêng. Trong cửa sổ in có thể chọn “Lưu thành PDF”.</p><label for="vh-print-count">Số câu ngẫu nhiên</label><select id="vh-print-count"><option value="10">10 câu</option><option value="15" selected>15 câu</option><option value="20">20 câu</option><option value="0">Tất cả (tối đa 50)</option></select><div class="vh-btnrow"><button class="btn" id="vh-print">Tạo phiếu Unit này</button></div></div><div class="vh-card"><h3>Nhắc ôn hằng ngày</h3><p>Bật nhắc trong Voc Hub hoặc thêm lịch hằng ngày để điện thoại có thể nhắc khi đã đóng web.</p><label for="vh-time">Giờ nhắc</label><input type="time" id="vh-time"><div class="vh-btnrow"><button class="btn" id="vh-reminder">Bật nhắc học</button><button class="btn" id="vh-reminder-off">Tắt nhắc trong web</button><button class="btn" id="vh-reminder-calendar">Tải lịch nhắc (.ics)</button></div><p id="vh-reminder-status" role="status"></p></div><div class="vh-card"><h3>Cài ứng dụng</h3><p>${appsScript?'Bản một tệp HTML cần mạng để mở trang. Tiến độ chưa đồng bộ được giữ tạm trên thiết bị khi trang đang mở.':'Với bản website tĩnh HTTPS, có thể cài ứng dụng và dùng những phần đã lưu khi mất mạng.'}</p>${appsScript?'':'<button class="btn" id="vh-install">Cài Voc Hub</button>'}<div class="vh-callout" style="margin-top:10px">AI và lớp học trực tuyến cần Internet.</div></div>`);const msg=d.querySelector('#vh-tool-msg'),code=d.querySelector('#vh-code');d.querySelector('#vh-back-code').onclick=async()=>{try{code.value=await pack(allData());msg.textContent='Đã tạo mã. Hãy sao chép và cất ở nơi riêng tư.';msg.className='vh-success'}catch(e){msg.textContent=e.message;msg.className='vh-error'}};d.querySelector('#vh-back-file').onclick=()=>download('voc-hub-sao-luu.json',JSON.stringify(allData()),'application/json');d.querySelector('#vh-copy').onclick=async()=>{if(!code.value)return toast2('Hãy tạo hoặc nhập mã trước.');try{await navigator.clipboard.writeText(code.value);toast2('Đã sao chép mã.')}catch(_){code.select();toast2('Hãy sao chép phần đang được chọn.')}};d.querySelector('#vh-restore-code').onclick=async()=>{try{restore(await unpack(code.value))}catch(e){msg.textContent=e.message;msg.className='vh-error'}};d.querySelector('#vh-restore-file').onclick=()=>d.querySelector('#vh-file').click();d.querySelector('#vh-file').onchange=async e=>{try{restore(JSON.parse(await e.target.files[0].text()))}catch(err){msg.textContent=err.message;msg.className='vh-error'}};d.querySelector('#vh-print').onclick=()=>printUnit(Number(d.querySelector('#vh-print-count').value));const time=d.querySelector('#vh-time');time.value=read('reminder',{}).time||'19:00';const status=d.querySelector('#vh-reminder-status'),refresh=()=>status.textContent=read('reminder',{}).enabled?'Đang bật nhắc lúc '+read('reminder',{}).time:'Chưa bật nhắc học.';refresh();d.querySelector('#vh-reminder-calendar').onclick=()=>{
+ try{download('voc-hub-nhac-on.ics',studyCalendar(time.value||'19:00'),'text/calendar;charset=utf-8');
  status.textContent='Mở tệp bằng ứng dụng Lịch rồi kiểm tra báo giờ của sự kiện. Nếu đổi giờ, hãy xóa lịch cũ trong ứng dụng Lịch trước khi nhập lại.'}catch(e){status.textContent=e.message}
 };d.querySelector('#vh-reminder').onclick=async()=>{if(!('Notification'in window))return toast2('Trình duyệt chưa hỗ trợ thông báo.');if(Notification.permission!=='granted'){const perm=await Notification.requestPermission();if(perm!=='granted')return toast2('Bạn chưa cho phép thông báo.')}write('reminder',{enabled:true,time:time.value||'19:00',last:''});refresh();toast2('Đã bật nhắc khi ứng dụng đang mở.')};d.querySelector('#vh-reminder-off').onclick=()=>{write('reminder',{enabled:false,time:time.value});refresh()};if(!appsScript)d.querySelector('#vh-install').onclick=async()=>{if(window.vhInstallPrompt){window.vhInstallPrompt.prompt();await window.vhInstallPrompt.userChoice;window.vhInstallPrompt=null}else toast2('Dùng menu trình duyệt để cài; cần mở website qua HTTPS.')};}
 
@@ -9654,12 +9654,12 @@ function studyCalendar(time,now=new Date()){
  const localTime=start.getFullYear()+pad(start.getMonth()+1)+pad(start.getDate())+'T'+pad(h)+pad(m)+'00';
  const stamp=now.toISOString().replace(/[-:]|\.\d{3}/g,'');
  const uid='voc-hub-'+stamp+'-'+Math.random().toString(36).slice(2)+'@calendar.local';
- return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//VocaNomi//Study Reminder//VI','BEGIN:VEVENT',
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Voc Hub//Study Reminder//VI','BEGIN:VEVENT',
   'UID:'+uid,'DTSTAMP:'+stamp,'DTSTART:'+localTime,'DURATION:PT8M','RRULE:FREQ=DAILY',
-  'SUMMARY:Ôn từ vựng cùng VocaNomi','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M',
+  'SUMMARY:Ôn từ vựng cùng Voc Hub','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M',
   'DESCRIPTION:Đến giờ ôn từ vựng','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
 }
-function reminderTick(){const a=read('reminder',{}),now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');if(a.enabled&&a.last!==today()&&hm>=a.time&&window.Notification&&Notification.permission==='granted'){try{new Notification('Đến giờ ôn từ vựng',{body:'Mở VocaNomi và dành vài phút ôn những từ đang chờ bạn.'});a.last=today();write('reminder',a)}catch(_){}}}setInterval(reminderTick,60000);reminderTick();
+function reminderTick(){const a=read('reminder',{}),now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');if(a.enabled&&a.last!==today()&&hm>=a.time&&window.Notification&&Notification.permission==='granted'){try{new Notification('Đến giờ ôn từ vựng',{body:'Mở Voc Hub và dành vài phút ôn những từ đang chờ bạn.'});a.last=today();write('reminder',a)}catch(_){}}}setInterval(reminderTick,60000);reminderTick();
 function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
 function weekXP(){const w=read('xpDays',{}),start=weekStart(),end=new Date();end.setHours(23,59,59,999);return Math.max(0,Object.entries(w).filter(([k])=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return false;const day=new Date(k+'T12:00:00');return day>=start&&day<=end}).reduce((n,[,v])=>n+(Number(v)||0),0))}
 const baseSet=Storage.prototype.setItem;
@@ -9718,7 +9718,7 @@ window.VHPlus={renderHome,examOpen,toolsOpen,classOpen,aiOpen,pronOpen,pack,unpa
 </script>
 <style id="vh-admin-special-style">.rank-name-line{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}.rank-role{display:inline-flex;align-items:center;border:1px solid var(--blue-edge);border-radius:7px;padding:2px 5px;background:var(--ink-soft);color:var(--ink);font-size:.6rem;line-height:1.1;font-weight:900;letter-spacing:.03em}.rank-role.is-admin{background:var(--ink);border-color:var(--ink);color:#fff}.rank-role.is-teacher{font-weight:850}</style>
 <script id="vh18-accounts">
-/* VocaNomi: username accounts and personal Drive progress */
+/* Voc Hub: username accounts and personal Drive progress */
 (function(){'use strict';
 const uid=window.VH18_UID,user=window.VH18_USER,token=sessionStorage.getItem('vh18:token')||'',by=id=>document.getElementById(id),esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PERSONAL='known|fav|prog|lab|adaptive|pron|settings|dexSeen|dexPet|dexPetPos';
@@ -9978,7 +9978,7 @@ async function catalogFlush(){if(catalogBusy||!user||!navigator.onLine)return;le
  }
  localStorage.setItem(catalogOutKey+':blocked',String(pending.changeId||''));curriculumNotice('Màu chưa gửi lên được. Vào Tài khoản → Học liệu chung để kiểm tra bản sửa.');return
  }localStorage.setItem(catalogRevKey,String(result.revision));const current=JSON.parse(localStorage.getItem(catalogOutKey)||'null');if(current&&current.changeId===pending.changeId){if(pending.heldDraft){localStorage.setItem(catalogOutKey,JSON.stringify(pending.heldDraft));localStorage.setItem(catalogOutKey+':blocked',String(pending.heldDraft.changeId||''))}else{localStorage.removeItem(catalogOutKey);localStorage.removeItem(catalogOutKey+':blocked')}}else if(current){current.revision=result.revision;localStorage.setItem(catalogOutKey,JSON.stringify(current));catalogTimer=setTimeout(catalogFlush,1500)}curriculumNotice('Đã cập nhật danh sách chương trình chung.')}catch(_){curriculumNotice('Chưa gửi được chương trình chung; bản sửa vẫn ở trên máy.')}finally{catalogBusy=false}}
-function catalogApply(reload=true,allowPicker=false){const choosing=document.body.classList.contains('pickOpen');if(!catalogIncoming||sharedReloading||window.__vhPickingProgram||(user&&localStorage.getItem(catalogOutKey))||document.hidden||(choosing&&!allowPicker)||(!choosing&&settings.tab!=='home')||(choosing&&(document.querySelector('#pick .pform')||document.querySelector('#pick input:focus,#pick textarea:focus,#pick select:focus')))||document.querySelector('.vh-overlay'))return;const oldPrograms=localStorage.getItem('st9progs'),oldColors=localStorage.getItem('st9progcolors'),oldRevision=localStorage.getItem(catalogRevKey);try{localStorage.setItem(catalogBackupKey,JSON.stringify({programs:oldPrograms,colors:oldColors}));localStorage.setItem('st9progs',JSON.stringify(catalogIncoming.programs));localStorage.setItem('st9progcolors',JSON.stringify(catalogIncoming.colors));localStorage.setItem(catalogRevKey,String(catalogIncoming.revision));const newCatalog=catalogIncoming;catalogIncoming=null;localStorage.removeItem(incomingCatalogKey);const builtins=PROGS.filter(q=>q.builtin),custom=(newCatalog.programs||[]).map(q=>{const old=PROGS.find(p=>p.id===q.id);return Object.assign(old||{},q)});if(!PROG.builtin&&!custom.some(q=>q.id===PROG.id))custom.push(PROG);PROGS=[...builtins,...custom];Object.keys(PROG_COLORS).forEach(k=>delete PROG_COLORS[k]);Object.assign(PROG_COLORS,newCatalog.colors||{});applyProgramTheme(PROG);document.title='VocaNomi · '+PROG.name+(PROG.sub?' '+PROG.sub:'');const label=document.querySelector('.brand small');if(label)label.textContent=PROG.name+(PROG.sub?' '+PROG.sub:'');if(choosing)window.vhRefreshProgramPicker?.();else if(settings.tab==='home'&&window.VHPlus)window.VHPlus.renderHome();setSharedStatus('');return true}catch(e){try{if(oldPrograms===null)localStorage.removeItem('st9progs');else localStorage.setItem('st9progs',oldPrograms);if(oldColors===null)localStorage.removeItem('st9progcolors');else localStorage.setItem('st9progcolors',oldColors);if(oldRevision===null)localStorage.removeItem(catalogRevKey);else localStorage.setItem(catalogRevKey,oldRevision)}catch(_){}curriculumNotice('Chưa cập nhật được chương trình chung; dữ liệu cũ được giữ lại.')}}
+function catalogApply(reload=true,allowPicker=false){const choosing=document.body.classList.contains('pickOpen');if(!catalogIncoming||sharedReloading||window.__vhPickingProgram||(user&&localStorage.getItem(catalogOutKey))||document.hidden||(choosing&&!allowPicker)||(!choosing&&settings.tab!=='home')||(choosing&&(document.querySelector('#pick .pform')||document.querySelector('#pick input:focus,#pick textarea:focus,#pick select:focus')))||document.querySelector('.vh-overlay'))return;const oldPrograms=localStorage.getItem('st9progs'),oldColors=localStorage.getItem('st9progcolors'),oldRevision=localStorage.getItem(catalogRevKey);try{localStorage.setItem(catalogBackupKey,JSON.stringify({programs:oldPrograms,colors:oldColors}));localStorage.setItem('st9progs',JSON.stringify(catalogIncoming.programs));localStorage.setItem('st9progcolors',JSON.stringify(catalogIncoming.colors));localStorage.setItem(catalogRevKey,String(catalogIncoming.revision));const newCatalog=catalogIncoming;catalogIncoming=null;localStorage.removeItem(incomingCatalogKey);const builtins=PROGS.filter(q=>q.builtin),custom=(newCatalog.programs||[]).map(q=>{const old=PROGS.find(p=>p.id===q.id);return Object.assign(old||{},q)});if(!PROG.builtin&&!custom.some(q=>q.id===PROG.id))custom.push(PROG);PROGS=[...builtins,...custom];Object.keys(PROG_COLORS).forEach(k=>delete PROG_COLORS[k]);Object.assign(PROG_COLORS,newCatalog.colors||{});applyProgramTheme(PROG);document.title='Voc Hub · '+PROG.name+(PROG.sub?' '+PROG.sub:'');const label=document.querySelector('.brand small');if(label)label.textContent=PROG.name+(PROG.sub?' '+PROG.sub:'');if(choosing)window.vhRefreshProgramPicker?.();else if(settings.tab==='home'&&window.VHPlus)window.VHPlus.renderHome();setSharedStatus('');return true}catch(e){try{if(oldPrograms===null)localStorage.removeItem('st9progs');else localStorage.setItem('st9progs',oldPrograms);if(oldColors===null)localStorage.removeItem('st9progcolors');else localStorage.setItem('st9progcolors',oldColors);if(oldRevision===null)localStorage.removeItem(catalogRevKey);else localStorage.setItem(catalogRevKey,oldRevision)}catch(_){}curriculumNotice('Chưa cập nhật được chương trình chung; dữ liệu cũ được giữ lại.')}}
 async function catalogCheck(prefetched){
  if(catalogBusy||!navigator.onLine)return false;
  if(user&&localStorage.getItem(catalogOutKey)){await catalogFlush();return true}
@@ -10220,7 +10220,7 @@ window.addEventListener('pagehide',flushPending);
 
 function showRecovery(code,message){const d=ui('Lưu mã khôi phục',`<div class="vh-card"><span class="vh-badge">MÃ CHỈ HIỆN MỘT LẦN</span><h3 style="margin-top:10px">${esc(message)}</h3><p>Không dùng email nên mã này giúp bạn đặt lại mật khẩu. Sao chép và cất ở nơi riêng tư.</p><div class="vh18-code" id="vh18-recovery-code">${esc(code)}</div><div class="vh-btnrow"><button class="btn" id="vh18-copy">Sao chép mã</button><button class="btn primary" id="vh18-continue">Mình đã lưu · Tiếp tục</button></div><div class="vh18-alert" id="vh18-msg" hidden></div></div>`);d.querySelector('#vh18-copy').onclick=async()=>{try{await navigator.clipboard.writeText(code);note(d,'Đã sao chép mã.',false)}catch(_){const selection=window.getSelection(),range=document.createRange();range.selectNodeContents(d.querySelector('#vh18-recovery-code'));selection.removeAllRanges();selection.addRange(range)}};d.querySelector('#vh18-continue').onclick=activate}
 function openLogin(view){
- view=view||'login';const d=ui('Tài khoản VocaNomi',`<div class="vh-auth-intro"><span class="vh-auth-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="13" y="8" width="26" height="32" rx="6" stroke="white" stroke-opacity=".55" stroke-width="2.6" transform="rotate(12 26 24)"/><path fill="white" fill-rule="evenodd" transform="rotate(-6 23 24)" d="M16 8h14a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6zm7 5 7.2 16.5h-3.6l-1.2-3.2h-4.8l-1.2 3.2h-3.6zm0 5.6-1.8 4.6h3.6zM16 33.5h14a1.5 1.5 0 0 1 0 3H16a1.5 1.5 0 0 1 0-3z"/></svg></span><div><h3>Học tiếp cùng VocaNomi</h3><p>Lưu tiến độ, ôn tập và kết nối với lớp học của bạn.</p></div></div><div class="vh18-switch" role="group" aria-label="Chọn thao tác"><button type="button" data-view="login">Đăng nhập</button><button type="button" data-view="register">Đăng ký</button><button type="button" data-view="recover">Quên mật khẩu</button></div><div id="vh18-auth-body"></div>`);d.classList.add('vh-auth');const area=d.querySelector('#vh18-auth-body');
+ view=view||'login';const d=ui('Tài khoản Voc Hub',`<div class="vh-auth-intro"><span class="vh-auth-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="13" y="8" width="26" height="32" rx="6" stroke="white" stroke-opacity=".55" stroke-width="2.6" transform="rotate(12 26 24)"/><path fill="white" fill-rule="evenodd" transform="rotate(-6 23 24)" d="M16 8h14a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6zm7 5 7.2 16.5h-3.6l-1.2-3.2h-4.8l-1.2 3.2h-3.6zm0 5.6-1.8 4.6h3.6zM16 33.5h14a1.5 1.5 0 0 1 0 3H16a1.5 1.5 0 0 1 0-3z"/></svg></span><div><h3>Học tiếp cùng Voc Hub</h3><p>Lưu tiến độ, ôn tập và kết nối với lớp học của bạn.</p></div></div><div class="vh18-switch" role="group" aria-label="Chọn thao tác"><button type="button" data-view="login">Đăng nhập</button><button type="button" data-view="register">Đăng ký</button><button type="button" data-view="recover">Quên mật khẩu</button></div><div id="vh18-auth-body"></div>`);d.classList.add('vh-auth');const area=d.querySelector('#vh18-auth-body');
  function draw(){
   d.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);b.setAttribute('aria-pressed',String(b.dataset.view===view))});
   const reg=view==='register',rec=view==='recover';
@@ -10319,7 +10319,7 @@ async function refreshTasks(){
  if(!user||user.role!=='student'||tasksLoading)return;
  if(!navigator.onLine){tasksError='Đang mất mạng.';if(window.VHPlus&&settings.tab==='home')VHPlus.renderHome();return}
  const beforeTasks=JSON.stringify(pendingTasks),beforeLoaded=tasksLoaded,beforeError=tasksError;tasksLoading=true;tasksError='';if(!tasksLoaded&&window.VHPlus&&settings.tab==='home')VHPlus.renderHome();
- try{const r=await api('tasks_list',{token}),fresh=(Array.isArray(r.tasks)?r.tasks:[]).sort((a,b)=>{const today=localDate(),ad=String(a.due||'').slice(0,10),bd=String(b.due||'').slice(0,10),ar=!ad?1:ad<today?2:0,br=!bd?1:bd<today?2:0;return ar-br||(ar===2?bd.localeCompare(ad):ad.localeCompare(bd))}),seenKey='vh18:task-seen:'+uid;let seen=[];try{seen=JSON.parse(localStorage.getItem(seenKey)||'[]');if(!Array.isArray(seen))seen=[]}catch(_){}const newTasks=fresh.filter(t=>!seen.includes(String(t.id)));pendingTasks=fresh;localStorage.setItem('vh18:tasks:'+uid,JSON.stringify(pendingTasks));localStorage.setItem(seenKey,JSON.stringify([...new Set([...seen,...fresh.map(t=>String(t.id))])].slice(-500)));tasksLoaded=true;updateClassBadge();if(newTasks.length){const message=newTasks.length===1?'Có bài tập mới: '+newTasks[0].title:'Có '+newTasks.length+' bài tập mới từ lớp học.';try{toast(message)}catch(_){}if(document.hidden&&window.Notification&&Notification.permission==='granted'){try{new Notification('VocaNomi · Bài tập mới',{body:message})}catch(_){}}}}
+ try{const r=await api('tasks_list',{token}),fresh=(Array.isArray(r.tasks)?r.tasks:[]).sort((a,b)=>{const today=localDate(),ad=String(a.due||'').slice(0,10),bd=String(b.due||'').slice(0,10),ar=!ad?1:ad<today?2:0,br=!bd?1:bd<today?2:0;return ar-br||(ar===2?bd.localeCompare(ad):ad.localeCompare(bd))}),seenKey='vh18:task-seen:'+uid;let seen=[];try{seen=JSON.parse(localStorage.getItem(seenKey)||'[]');if(!Array.isArray(seen))seen=[]}catch(_){}const newTasks=fresh.filter(t=>!seen.includes(String(t.id)));pendingTasks=fresh;localStorage.setItem('vh18:tasks:'+uid,JSON.stringify(pendingTasks));localStorage.setItem(seenKey,JSON.stringify([...new Set([...seen,...fresh.map(t=>String(t.id))])].slice(-500)));tasksLoaded=true;updateClassBadge();if(newTasks.length){const message=newTasks.length===1?'Có bài tập mới: '+newTasks[0].title:'Có '+newTasks.length+' bài tập mới từ lớp học.';try{toast(message)}catch(_){}if(document.hidden&&window.Notification&&Notification.permission==='granted'){try{new Notification('Voc Hub · Bài tập mới',{body:message})}catch(_){}}}}
  catch(e){tasksError=e&&e.message||'Không tải được bài tập.'}
  finally{tasksLoading=false;if(window.VHPlus&&settings.tab==='home'&&(!beforeLoaded||tasksError!==beforeError||JSON.stringify(pendingTasks)!==beforeTasks))VHPlus.renderHome()}
 }
@@ -11323,14 +11323,14 @@ html.big #qRun:has(.vh-ai-question) .opt{font-size:clamp(19px,1.45vw,24px)}
 }
 
 .brand .brand-word{display:inline-flex;align-items:baseline;position:relative;isolation:isolate;letter-spacing:-.065em;font-weight:900;line-height:1.12;white-space:nowrap}
-.brand .brand-migo{position:relative;color:var(--paper);-webkit-text-fill-color:var(--paper);padding:.08em .16em .1em .1em;margin-left:.06em;letter-spacing:-.055em}
+.brand .brand-migo{position:relative;color:var(--paper);-webkit-text-fill-color:var(--paper);padding:.08em .16em .1em .1em;margin-left:.16em;letter-spacing:-.055em}
 .brand .brand-migo::before{content:"";position:absolute;inset:.06em 0 .02em;z-index:-1;border-radius:.28em .4em .4em .28em;background:var(--brand-accent);transform:rotate(-3deg);box-shadow:0 .09em 0 color-mix(in srgb,var(--brand-accent) 70%,#000)}
 .brand .brand-migo::after{content:"";position:absolute;right:.05em;top:-.1em;width:.18em;height:.18em;border-radius:50%;background:var(--brand-accent);box-shadow:.22em -.06em 0 -.03em var(--brand-accent)}
 @media(max-width:859px){.brand .brand-word{font-size:.91em}.brand h1{gap:7px}}
 @media(prefers-reduced-motion:no-preference){.brand:hover .brand-migo::before{transform:rotate(0deg)}.brand .brand-migo::before{transition:transform .25s ease}}
 
 .phead .picker-word{display:inline-flex;align-items:baseline;isolation:isolate;letter-spacing:-.065em;white-space:nowrap;text-shadow:none}
-.phead .picker-migo{position:relative;display:inline-flex;padding:.08em .16em .1em .1em;margin-left:.06em;letter-spacing:-.055em;color:var(--paper);-webkit-text-fill-color:var(--paper)}
+.phead .picker-migo{position:relative;display:inline-flex;padding:.08em .16em .1em .1em;margin-left:.16em;letter-spacing:-.055em;color:var(--paper);-webkit-text-fill-color:var(--paper)}
 .phead .picker-migo::before{content:"";position:absolute;inset:.06em 0 .02em;z-index:-1;border-radius:.28em .4em .4em .28em;background:var(--brand-accent);transform:rotate(-3deg);box-shadow:0 .09em 0 color-mix(in srgb,var(--brand-accent) 70%,#000)}
 .phead .picker-migo::after{content:"";position:absolute;right:.05em;top:-.1em;width:.18em;height:.18em;border-radius:50%;background:var(--brand-accent);box-shadow:.22em -.06em 0 -.03em var(--brand-accent)}
 
@@ -11489,7 +11489,7 @@ window.vhConfirm=function(message){
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();window.vhInstallPrompt=event});
 window.vhInstallApp=async()=>{
  if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){
-  toast('VocaNomi đã được mở từ màn hình chính.');return;
+  toast('Voc Hub đã được mở từ màn hình chính.');return;
  }
  if(window.vhInstallPrompt){
   const install=window.vhInstallPrompt;window.vhInstallPrompt=null;
@@ -11499,12 +11499,12 @@ window.vhInstallApp=async()=>{
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const safari=/Safari/i.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
  const overlay=document.createElement('div');overlay.className='gate';overlay.style.zIndex='30000';
- const card=document.createElement('div');card.className='gbox';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label','Thêm VocaNomi vào màn hình chính');
+ const card=document.createElement('div');card.className='gbox';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label','Thêm Voc Hub vào màn hình chính');
  const heading=document.createElement('div');heading.className='lbl';heading.textContent='Thêm vào màn hình chính';
  const intro=document.createElement('p');intro.className='note';
- intro.textContent=ios&&!safari?'Mở trang VocaNomi bằng Safari, sau đó làm theo các bước sau.':'Thêm VocaNomi để mở nhanh như một ứng dụng.';
+ intro.textContent=ios&&!safari?'Mở trang Voc Hub bằng Safari, sau đó làm theo các bước sau.':'Thêm Voc Hub để mở nhanh như một ứng dụng.';
  const list=document.createElement('ol');
- const instructions=ios?['Trong Safari, bấm nút Chia sẻ ở thanh trình duyệt.','Chọn “Thêm vào MH chính”. Nếu chưa thấy, kéo xuống cuối danh sách.','Bấm “Thêm” để đặt biểu tượng VocaNomi trên màn hình chính.']:['Mở menu ⋮ của trình duyệt.','Chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”.','Xác nhận để thêm biểu tượng VocaNomi.'];
+ const instructions=ios?['Trong Safari, bấm nút Chia sẻ ở thanh trình duyệt.','Chọn “Thêm vào MH chính”. Nếu chưa thấy, kéo xuống cuối danh sách.','Bấm “Thêm” để đặt biểu tượng Voc Hub trên màn hình chính.']:['Mở menu ⋮ của trình duyệt.','Chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”.','Xác nhận để thêm biểu tượng Voc Hub.'];
  instructions.forEach(step=>{const item=document.createElement('li');item.textContent=step;list.append(item)});
  const done=document.createElement('button');done.type='button';done.className='btn primary';done.textContent='Đã hiểu';
  const previous=document.activeElement,close=()=>{overlay.remove();if(previous?.isConnected)previous.focus()};

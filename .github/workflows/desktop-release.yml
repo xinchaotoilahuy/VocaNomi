@@ -1,4 +1,4 @@
-name: VocaNomi desktop
+name: Voc Hub desktop
 on:
   push:
     branches: [main]
@@ -75,13 +75,13 @@ jobs:
           set -euo pipefail
           rustup target add aarch64-apple-darwin --toolchain "$RUSTUP_TOOLCHAIN"
           cargo build --release --locked --target aarch64-apple-darwin
-      - name: Test and compile VocaNomi desktop
+      - name: Test and compile Voc Hub desktop
         if: matrix.os != 'mac' || matrix.arch != 'arm64'
         working-directory: native
         run: |
           cargo test --locked
           cargo build --release --locked
-      - name: Package VocaNomi
+      - name: Package Voc Hub
         shell: bash
         run: bash native/package.sh ${{ matrix.os }} ${{ matrix.arch }}
       - uses: actions/upload-artifact@v6
@@ -121,7 +121,7 @@ jobs:
             cp "desktop-assets/$file" installers/
             sha256sum "installers/$file" | cut -d' ' -f1 > "installers/$file.sha256"
           done
-          gh release create "$tag" installers/* --target "$COMMIT" --title "VocaNomi $tag" --notes "Bản dựng tự động từ mã nguồn $COMMIT." --draft
+          gh release create "$tag" installers/* --target "$COMMIT" --title "Voc Hub $tag" --notes "Bản dựng tự động từ mã nguồn $COMMIT." --draft
           expected=$(find installers -maxdepth 1 -type f | wc -l | tr -d ' ')
           uploaded=$(gh release view "$tag" --json assets --jq '[.assets[] | select(.state == "uploaded")] | length')
           test "$expected" = "$uploaded" || { echo "::error::Upload incomplete"; exit 1; }

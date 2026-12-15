@@ -37,7 +37,7 @@ async function deviceInfo(){
 async function openCenter(){
  const overlay=document.createElement('div');overlay.className='gate';overlay.style.zIndex='30000';
  const card=document.createElement('div');card.className='gbox';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label','Tải và cập nhật');
- const title=document.createElement('div');title.className='lbl';title.textContent='Tải và cập nhật VocaNomi';
+ const title=document.createElement('div');title.className='lbl';title.textContent='Tải và cập nhật Voc Hub';
  const status=document.createElement('p');status.className='note';status.textContent='Đang kiểm tra bản mới…';
  const content=document.createElement('div');content.className='row';content.style.flexDirection='column';content.style.alignItems='stretch';
  const close=document.createElement('button');close.type='button';close.className='btn';close.textContent='Đóng';close.onclick=()=>overlay.remove();

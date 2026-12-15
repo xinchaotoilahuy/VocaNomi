@@ -65,7 +65,7 @@ fn target() -> io::Result<PathBuf> {
         || app.to_string_lossy().contains("/AppTranslocation/")
     {
         return Err(io::Error::other(
-            "Mở VocaNomi đã cài trong Applications.",
+            "Mở Voc Hub đã cài trong Applications.",
         ));
     }
     validate_mac(app, crate::services::VERSION)?;
