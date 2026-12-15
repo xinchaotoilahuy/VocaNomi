@@ -36,7 +36,8 @@ jobs:
           - {runner: windows-2025, os: win, arch: x64}
           - {runner: windows-11-arm, os: win, arch: arm64}
           - {runner: macos-15-intel, os: mac, arch: x64}
-          - {runner: macos-15, os: mac, arch: arm64}
+          # Cross-compile Apple Silicon without waiting for an ARM hosted runner.
+          - {runner: macos-15-intel, os: mac, arch: arm64}
           - {runner: ubuntu-24.04, os: linux, arch: x64}
           - {runner: ubuntu-24.04-arm, os: linux, arch: arm64}
     runs-on: ${{ matrix.runner }}
@@ -59,14 +60,23 @@ jobs:
           set -euo pipefail
           case "${{ matrix.arch }}" in arm64) cpu=aarch64;; x64) cpu=x86_64;; esac
           case "${{ matrix.os }}" in
-            mac) target="$cpu-apple-darwin" ;;
+            mac) target=x86_64-apple-darwin ;;
             linux) target="$cpu-unknown-linux-gnu" ;;
             win) target="$cpu-pc-windows-msvc" ;;
           esac
           rustup toolchain install "stable-$target" --profile minimal
           echo "RUSTUP_TOOLCHAIN=stable-$target" >> "$GITHUB_ENV"
           rustup run "stable-$target" rustc -vV | grep -F "host: $target"
+      - name: Cross-compile for Apple Silicon
+        if: matrix.os == 'mac' && matrix.arch == 'arm64'
+        working-directory: native
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup target add aarch64-apple-darwin --toolchain "$RUSTUP_TOOLCHAIN"
+          cargo build --release --locked --target aarch64-apple-darwin
       - name: Test and compile standalone native desktop
+        if: matrix.os != 'mac' || matrix.arch != 'arm64'
         working-directory: native
         run: |
           cargo test --locked
@@ -81,7 +91,6 @@ jobs:
           if-no-files-found: error
   publish:
     needs: [plan, native]
-    if: ${{ always() && !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -104,13 +113,12 @@ jobs:
           mkdir -p installers
           tag="v$VERSION"
           if gh release view "$tag" >/dev/null 2>&1; then echo "::error::Release already exists"; exit 1; fi
-          shopt -s nullglob
-          for app in native-assets/VocaNomi-Native-"$VERSION"-*; do
-            test -s "$app"
-            cp "$app" installers/
-            sha256sum "$app" | cut -d' ' -f1 > "installers/$(basename "$app").sha256"
+          for suffix in win-{x64,arm64}.exe mac-{x64,arm64}.dmg linux-{x64,arm64}.tar.gz; do
+            file="VocaNomi-Native-$VERSION-$suffix"
+            test -s "native-assets/$file" || { echo "::error::Missing installer: $file"; exit 1; }
+            cp "native-assets/$file" installers/
+            sha256sum "installers/$file" | cut -d' ' -f1 > "installers/$file.sha256"
           done
-          test -n "$(find installers -maxdepth 1 -type f -print -quit)" || { echo "::error::No installers built"; exit 1; }
           gh release create "$tag" installers/* --target "$COMMIT" --title "VocaNomi $tag" --notes "Bản dựng tự động từ mã nguồn $COMMIT." --draft
           expected=$(find installers -maxdepth 1 -type f | wc -l | tr -d ' ')
           uploaded=$(gh release view "$tag" --json assets --jq '[.assets[] | select(.state == "uploaded")] | length')

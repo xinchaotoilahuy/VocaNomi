@@ -26,7 +26,13 @@ case "$os" in
     stage="$work/volume"
     app="$stage/VocaNomi Native.app"
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-    install -m 755 target/release/vocanomi "$app/Contents/MacOS/VocaNomi"
+    case "$arch" in
+      x64) binary=target/release/vocanomi; cpu=x86_64 ;;
+      arm64) binary=target/aarch64-apple-darwin/release/vocanomi; cpu=arm64 ;;
+      *) exit 1 ;;
+    esac
+    lipo "$binary" -verify_arch "$cpu"
+    install -m 755 "$binary" "$app/Contents/MacOS/VocaNomi"
     phase="Create app icon"
     # Modern macOS reads PNG-backed ICNS chunks directly, including Retina sizes.
     node - "$app/Contents/Resources/Icon.icns" <<'NODE'
