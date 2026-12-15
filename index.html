@@ -1804,7 +1804,35 @@ body:has(#panel-home:not([hidden])) .units{opacity:.92}@media(min-width:1180px){
 /* Keep the vector artwork stable while its parent moves. */
 #qModes>.mode,#gCards>.gw,#gAch,#gQuest{will-change:transform,opacity;backface-visibility:hidden}
 #gCards .gic,#qModes .qic{transform:translateZ(0)}
-</style></head><body id="vnApp" class="pickOpen">
+</style><style>
+/* VocaNomi: a book opens and the earned stars rise above it. */
+.vn-medals{display:grid;justify-items:center;gap:4px;margin:0 auto 14px;pointer-events:none;max-width:100%;text-align:center}
+.vn-stage{position:relative;width:min(100%,260px);height:96px;isolation:isolate;display:flex;align-items:flex-end;justify-content:center}
+.vn-stage>svg{width:100%;height:100%;position:absolute;inset:0;color:var(--brand-accent,#ac642c);z-index:-1}
+.vn-stage .vn-sky{transform-origin:130px 81px}
+.vn-stage .vn-book{transform-origin:130px 92px}
+.vn-medals .vn-stars{display:flex;align-items:center;justify-content:center;gap:5px;padding-bottom:34px}
+.vn-medals .vn-stars svg{display:block;max-width:16vw}
+.vn-medals .vn-caption{border-radius:18px;padding:6px 15px;background:#ffefb6;color:#793e08;box-shadow:0 3px #efc75c;font-size:.92rem;line-height:1.3}
+.vn-progress-note{display:block;color:var(--ink);font-size:.86rem;font-weight:700;line-height:1.4}
+@media(max-height:560px){.vn-stage{height:68px}.vn-medals .vn-stars{padding-bottom:23px}.vn-medals .vn-stars svg{width:38px}}
+@media(prefers-reduced-motion:no-preference){
+ .vn-sky{animation:vnDawn .75s ease-out both}
+ .vn-book{animation:vnOpen .48s cubic-bezier(.22,1.45,.4,1) both}
+ .vn-flares{animation:vnSpark .8s .36s ease-out both;transform-origin:130px 57px}
+ .vn-progress-note{animation:vnNudge .42s ease-out both}
+}
+@keyframes vnDawn{from{opacity:0;transform:scale(.12)}to{opacity:1;transform:scale(1)}}
+@keyframes vnOpen{from{opacity:0;transform:scale(.3,.1)}to{opacity:1;transform:scale(1)}}
+@keyframes vnSpark{0%{opacity:0;transform:scale(.38)}55%{opacity:1;transform:scale(1.07)}100%{opacity:1;transform:scale(1)}}
+@keyframes vnNudge{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .vn-combo-flash{position:relative}
+ .vn-combo-flash::after{content:"";position:absolute;inset:-4px -6px;border:3px solid #ffb312;border-radius:24px;pointer-events:none;animation:vnCombo .5s ease-out both}
+ @keyframes vnCombo{from{transform:scale(.8);opacity:1}to{transform:scale(1.27,1.65);opacity:0}}
+}
+</style>
+</head><body id="vnApp" class="pickOpen">
 <div id="vh-start-sync" hidden role="status" aria-live="polite"><div class="vh-start-content"><div class="vh-start-spinner" aria-hidden="true"></div><b id="vh-start-title">Đang chuẩn bị học liệu</b><p id="vh-start-message">VocaNomi đang cập nhật chương trình lần đầu…</p><div class="vh-start-actions" id="vh-start-actions" hidden><button class="btn primary small" type="button" id="vh-start-retry">Thử lại</button><button class="btn small" type="button" id="vh-start-offline">Dùng dữ liệu có sẵn</button></div></div></div>
 <script>(function(){
  var first=false;try{var pending=localStorage.getItem('vh18:first-sync-pending')==='1',hasUnits=false;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^st[6789]:(?:p[a-zA-Z0-9_-]+:)?units$/.test(k)){hasUnits=true;break}}first=pending||!hasUnits;if(first)localStorage.setItem('vh18:first-sync-pending','1')}catch(_){first=true}
@@ -3230,8 +3258,14 @@ function renderLearn(){
  $("lBar").style.width=k/Math.max(1,total)*100+"%";
  const done=pos>=deck.length;
  $("scene").hidden=done;$("lActions").hidden=done;$("lDone").hidden=!done;
- if(done){$("lCount").textContent=`Unit ${u.no}: đã thuộc ${k}/${total} từ`;
+ if(done){
+  const finish=$('lDone');
+  if(total&&k===total&&deck.length&&pos>=deck.length){
+   if(!finish.querySelector('.vn-medals'))window.vhCelebrate(finish,'Đã thuộc toàn bộ Unit '+u.no+'!',3);
+  }else finish.querySelector('.vn-medals')?.remove();
+  $("lCount").textContent=`Unit ${u.no}: đã thuộc ${k}/${total} từ`;
   $("lDoneText").textContent=(deck.length===0&&$("lOnlyFav")&&$("lOnlyFav").checked)?"Unit này chưa có từ yêu thích. Bấm ngôi sao trên thẻ hoặc trong Danh sách để thêm.":k===total?`Bạn đã thuộc cả ${total} từ của Unit ${u.no}. Làm bài kiểm tra để chắc chắn nhé.`:`Còn ${total-k} từ chưa thuộc. Bật “Chỉ học từ chưa thuộc” để ôn tiếp.`;enter($("lDone"));return}
+ $('lDone').querySelector('.vn-medals')?.remove();
  const w=deck[pos];vhPrefetchWordImages(deck.slice(pos+1,pos+4));$("scene").dataset.left=Math.max(0,Math.min(2,deck.length-pos-1));
  $("lCount").textContent=`Thẻ ${pos+1}/${deck.length} · đã thuộc ${k}/${total}`;
  $("cTag").textContent=`Unit ${u.no} · ${u.name}`;
@@ -3394,6 +3428,16 @@ function swap(dir,change,kind,from){
 }
 function mark(yes,from){const u=unit(),w=deck[pos];if(!w||busy)return;const _k=key(u,w),_was=isKnown(u,w),kid=knownIdentity(w);yes?known.add(kid):known.delete(kid);saveKnown();VH.emit("learn",{u,w,k:_k,yes,was:_was});
  if(from){try{const f=SFX[yes?"known":"unlearn"];f&&f()}catch(_){}}
+ if(yes&&!_was){
+  const words=uniqueWords(u.words),count=words.filter(item=>isKnown(u,item)).length;
+  if(count===words.length||count===1||count%5===0){
+   const bar=$('lBar'),r=bar.parentElement.getBoundingClientRect();
+   if(r.width&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    bar.parentElement.animate?.([{transform:'scaleY(1)'},{transform:'scaleY(1.45)'},{transform:'scaleY(1)'}],{duration:440});
+    burst('ok',r.left+r.width*count/words.length,r.top,12);
+   }
+  }
+ }
  swap(yes?1:-1,()=>{if(!yes&&!deck.slice(pos+1).some(item=>knownIdentity(item)===kid))deck.push(w);pos++},yes?"ok":"no",from);renderUnits()}
 $("lYes").onclick=()=>mark(true);$("lNo").onclick=()=>mark(false);
 $("lPrev").onclick=()=>{if(pos>0)swap(1,()=>pos--,"prev")};$("lNext").onclick=()=>{if(pos<deck.length)swap(-1,()=>pos++,"next")};
@@ -3896,26 +3940,43 @@ window.vhCelebrate=function(root,label,level=1){
  root.querySelector('.vn-medals')?.remove();
  const badge=document.createElement('div');
  badge.className='vn-medals';badge.setAttribute('role','status');
- badge.style.cssText='display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 auto 14px;pointer-events:none';
- const row=document.createElement('div');
- row.style.cssText='display:flex;align-items:center;justify-content:center;gap:6px';
+ const stage=document.createElement('div');
+ stage.className='vn-stage';stage.setAttribute('aria-hidden','true');
+ stage.innerHTML=`<svg viewBox="0 0 260 96" fill="none">
+ <g class="vn-sky"><path d="M47 82a83 76 0 0 1 166 0Z" fill="currentColor" opacity=".09"/>
+ <path d="M74 79a56 54 0 0 1 112 0Z" fill="#ffcb36" opacity=".2"/></g>
+ <g class="vn-flares" stroke-linecap="round" stroke-width="4">
+ <path d="M40 53l-13-7M220 53l13-7M55 30l-7-12M205 30l7-12" stroke="#ffad20"/>
+ <path d="M33 70l-10 2M227 70l10 2" stroke="currentColor"/>
+ <path fill="#ffc329" d="m71 54 3 9 9 3-9 3-3 9-3-9-9-3 9-3zm118 0 3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/>
+ <circle cx="24" cy="24" r="3" fill="#28bcab"/><circle cx="236" cy="24" r="3" fill="#ec7190"/></g>
+ <g class="vn-book" stroke-linejoin="round"><path d="M83 68Q108 62 130 77Q152 62 177 68V89Q151 86 130 94Q109 86 83 89Z" fill="currentColor" stroke="currentColor" stroke-width="4"/>
+ <path d="M88 63Q113 60 130 73Q147 60 172 63V84Q149 81 130 90Q111 81 88 84Z" fill="#fff8df" stroke="#e9ae53" stroke-width="2"/>
+ <path d="M130 73v16M96 70q14 0 26 6M164 70q-14 0-26 6M96 76q13 0 20 4M164 76q-13 0-20 4" stroke="#eab96f" stroke-width="2" stroke-linecap="round"/></g></svg>`;
+ const row=document.createElement('div');row.className='vn-stars';stage.append(row);
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!!badge.animate;
  for(let i=0;i<level;i++){
   const star=document.createElement('span'),middle=i===(level-1)/2;
   star.style.cssText='display:block;line-height:0;transform:rotate('+((i-(level-1)/2)*12)+'deg)';
   star.innerHTML='<svg aria-hidden="true" width="'+(middle?58:42)+'" viewBox="0 0 48 48"><path fill="#df8413" d="M24 4 31 17 46 20 35 32 37 46 24 39 11 46 13 32 2 20 17 17Z" stroke="#df8413" stroke-width="3" stroke-linejoin="round"/><path fill="#ffd33c" stroke="#ffb411" stroke-width="3" stroke-linejoin="round" d="M24 2 31 15 46 18 35 29 37 43 24 36 11 43 13 29 2 18 17 15Z"/><path d="m11 21 9-2 4-8" stroke="#fff7bf" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M18 26q6 8 12 0" fill="none" stroke="#9d5815" stroke-width="3" stroke-linecap="round"/></svg>';
   row.append(star);
-  if(motion)star.animate([{opacity:0,transform:'translateY(18px) scale(.25) rotate(-35deg)'},{opacity:1,transform:'translateY(-4px) scale(1.18)'},{opacity:1,transform:star.style.transform}],{duration:480,delay:100+i*135,fill:'backwards',easing:'ease-out'});
+  if(motion)star.animate([{opacity:0,transform:'translateY(40px) scale(.12) rotate(-35deg)'},{opacity:1,transform:'translateY(-4px) scale(1.18)'},{opacity:1,transform:star.style.transform}],{duration:480,delay:100+i*135,fill:'backwards',easing:'ease-out'});
  }
  const ribbon=document.createElement('b');ribbon.textContent=label;
- ribbon.style.cssText='border-radius:18px;padding:6px 15px;background:#ffefb6;color:#854310;box-shadow:0 3px #efc75c;text-align:center;font-size:.92rem';
- badge.append(row,ribbon);root.prepend(badge);
+ ribbon.className='vn-caption';badge.append(stage,ribbon);root.prepend(badge);
  if(!motion)return;
  ribbon.animate([{opacity:0,transform:'scale(.78)'},{opacity:1,transform:'scale(1)'}],{duration:320,delay:240,fill:'backwards'});
 };
 window.vhStreak=function(el,n){
+ if(el?.id==='qScoreLive' && (n===3 || n>0 && n%5===0)){
+  const verdict=$('qFb').querySelector('.res.ok');
+  if(verdict)verdict.append(' · '+n+' câu đúng liên tiếp!');
+ }
  if(!el||!(n===3||n%5===0&&n>0)||!el.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- el.animate([{transform:'scale(1)'},{transform:'scale(1.16)',color:'#ff9600'},{transform:'scale(1)'}],{duration:520});
+ el.classList.add('vn-combo-flash');
+ const reset=()=>el.classList.remove('vn-combo-flash');
+ const pop=el.animate([{transform:'scale(1)'},{transform:'scale(1.16)',color:'#ff9600'},{transform:'scale(1)'}],{duration:520});
+ pop.onfinish=pop.oncancel=reset;
  const r=el.getBoundingClientRect();
  if(r.width)burst('ok',r.x+r.width/2,r.bottom,10);
 };
@@ -8183,6 +8244,13 @@ function pad(box,w,o){
   return ok};
  const after=(res,self)=>{n++;latest=res;const ok=show(res,self);
   if(!self&&res.phoneme){
+   const gain=best?.phoneme?res.score-best.score:0;
+   const verdict=R.querySelector('.pr-verd');
+   if(verdict&&(gain>0||ok)){
+    const note=document.createElement('span');note.className='vn-progress-note';
+    note.textContent=gain>0?'Tăng '+gain+' điểm so với lần tốt nhất trước đó!':res.score===100?'Trọn 100 điểm!':'Đã đạt mục tiêu '+PASS+' điểm!';
+    verdict.append(note);
+   }
    const focus=Study.coach(res.phoneme,true);
    if(focus){
     const note=document.createElement('div');note.className='note';
