@@ -6,7 +6,7 @@ os=$1
 arch=$2
 version=${VOCANOMI_VERSION:?}
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-name="VocaNomi-Native-$version-$os-$arch"
+name="VocaNomi-$os-$arch-$version"
 mkdir -p dist
 case "$os" in
   win)
@@ -24,7 +24,7 @@ case "$os" in
     work=$(mktemp -d "${TMPDIR:-/tmp}/vocanomi.XXXXXXXX")
     trap 'rm -rf -- "$work"' EXIT
     stage="$work/volume"
-    app="$stage/VocaNomi Native.app"
+    app="$stage/VocaNomi.app"
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
     case "$arch" in
       x64) binary=target/release/vocanomi; cpu=x86_64 ;;
@@ -51,7 +51,8 @@ NODE
     cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>VocaNomi Native</string>
+<key>CFBundleDisplayName</key><string>VocaNomi</string>
+<key>CFBundleName</key><string>VocaNomi</string>
 <key>CFBundleIdentifier</key><string>com.vocanomi.native</string>
 <key>CFBundleExecutable</key><string>VocaNomi</string>
 <key>CFBundlePackageType</key><string>APPL</string>
@@ -68,21 +69,30 @@ PLIST
     codesign --force --sign - --timestamp=none "$app"
     codesign --verify --strict --verbose=2 "$app"
     ln -s /Applications "$stage/Applications"
-    phase="Create disk image"
-    dmg="$work/$name.dmg"
-    for attempt in 1 2 3; do
-      if hdiutil create -fs HFS+ -volname 'VocaNomi Native' -srcfolder "$stage" -ov -format UDZO "$dmg"; then
-        break
-      fi
-      if [ "$attempt" = 3 ]; then
-        echo "::error::mac-$arch / hdiutil create failed after three attempts"
-        exit 1
-      fi
-      sleep "$((attempt*3))"
-    done
-    phase="Verify disk image"
-    hdiutil verify "$dmg"
-    mv "$dmg" "dist/$name.dmg"
+    make_image() {
+      local name="$1"
+      phase="Create disk image"
+      dmg="$work/$name.dmg"
+      for attempt in 1 2 3; do
+        if hdiutil create -fs HFS+ -volname 'VocaNomi' -srcfolder "$stage" -ov -format UDZO "$dmg"; then
+          break
+        fi
+        if [ "$attempt" = 3 ]; then
+          echo "::error::mac-$arch / hdiutil create failed after three attempts"
+          exit 1
+        fi
+        sleep "$((attempt*3))"
+      done
+      phase="Verify disk image"
+      hdiutil verify "$dmg"
+      mv "$dmg" "dist/$name.dmg"
+    }
+    make_image "$name"
+    # Old macOS updaters look for this exact bundle path inside the image.
+    if [[ ${VN_BRIDGE:-false} == true ]]; then
+      mv "$app" "$stage/VocaNomi Native.app"
+      make_image "VocaNomi-Native-$version-$os-$arch"
+    fi
     ;;
   *) exit 1 ;;
 esac

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"><head>
-<meta name="vocanomi-build" content="20261215.1">
+<meta name="vocanomi-build" content="20261215.3">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./app-icon-192.png"><meta charset="utf-8">
 <script>try{var j=sessionStorage.getItem("duoWipe");if(j){var o=JSON.parse(j);if(/^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%\/]+\))$/i.test(o.c)&&!matchMedia("(prefers-reduced-motion:reduce)").matches){var st=document.createElement("style");st.id="duo-pre";st.textContent="html{background:"+o.c+"!important}body{visibility:hidden!important}";document.head.appendChild(st)}}}catch(e){}</script>
@@ -2851,21 +2851,56 @@ function spring(k,c,x0,vel){
  const a=c/2,w0=Math.sqrt(k),z=Math.min(.98,a/w0),wd=w0*Math.sqrt(1-z*z),T=Math.min(2.4,Math.log(1/.004)/a);
  const X=t=>Math.exp(-a*t)*(x0*Math.cos(wd*t)+((vel+a*x0)/wd)*Math.sin(wd*t));
  const N=Math.max(28,Math.round(T*48)),v=[];for(let i=0;i<=N;i++)v.push(+(1-X(T*i/N)/x0).toFixed(4));v[N]=1;
- if(x0!==1||vel!==0)return {e:LIN?`linear(${v.join(",")})`:EASE.spring,d:Math.round(T*1000)};
- return _spc[key]={e:LIN?`linear(${v.join(",")})`:EASE.spring,d:Math.round(T*1000)};
+ const curve={samples:v,e:LIN?`linear(${v.join(",")})`:EASE.spring,d:Math.round(T*1000)};
+ if(x0===1&&vel===0)_spc[key]=curve;
+ return curve;
 }
 const SP={pop:spring(420,22),soft:spring(190,17),bounce:spring(300,12),tight:spring(560,32)};
 if(LIN)document.documentElement.style.setProperty("--spring",spring(230,17).e);
-const sp=(el,kf,P,o)=>an(el,kf,Object.assign({duration:P.d,easing:P.e},o));
+// Keep WebKit's fallback on the same spring samples as the web for every scene.
+// Velocity-dependent curves are weak keys, so a swipe never pins its frames.
+const springSamples=new WeakMap();
+function sp(el,kf,curve,options){
+ const original=()=>an(el,kf,{duration:curve.d,easing:curve.e,...options});
+ if(LIN||RM||!curve.samples||kf.length!==2||options?.easing)return original();
+ const [from,to]=kf;
+ let cache=springSamples.get(curve);
+ if(!cache){cache=new Map();springSamples.set(curve,cache)}
+ const key=JSON.stringify(kf);
+ let frames=cache.get(key);
+ if(!frames){
+  const channels=[];
+  for(const prop of Object.keys(from)){
+   if(!['opacity','scale','rotate','translate','transform'].includes(prop)||!(prop in to))return original();
+   // Only interpolate numbers with matching units or a unitless zero.
+   const re=/-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi;
+   const src=String(from[prop]),dst=String(to[prop]);
+   const start=src.match(re)?.map(Number),end=dst.match(re)?.map(Number);
+   if(!start||start.length!==end?.length)return original();
+   if(prop==='transform'&&src.replace(re,'#')!==dst.replace(re,'#'))return original();
+   channels.push([prop,t=>{
+    const value=i=>start[i]+(end[i]-start[i])*t;
+    if(typeof from[prop]==='number')return value(0);
+    if(prop==='translate')return start.map((_,i)=>value(i).toFixed(6)+'px').join(' ');
+    let i=0;return src.replace(re,()=>value(i++).toFixed(6));
+   }]);
+  }
+  frames=curve.samples.map(t=>Object.fromEntries(channels.map(([name,at])=>[name,at(t)])));
+  if(cache.size>=96)cache.clear();
+  cache.set(key,frames);
+ }
+ return an(el,frames,{duration:curve.d,easing:'linear',...options});
+}
+const entranceSpring=(el,from,to,curve,opts)=>sp(el,[from,to],curve,opts);
 const OUT="cubic-bezier(.2,.8,.3,1)";
 /* mỗi phần tử: opacity (nhanh) + translate (lò xo cứng) + scale (lò xo mềm, trễ hơn) => 3 lớp chồng nhau, hiệu ứng "follow-through" */
 function stagger(list,from,step,dur,o){
  o=o||{};const y=o.y==null?24:o.y,tilt=o.tilt==null?1.3:o.tilt;
  [...list].forEach((el,i)=>{const d=from+step*(Math.min(i,4)+Math.max(0,i-4)*.55);
   an(el,[{opacity:0},{opacity:.7,offset:.4},{opacity:1}],{duration:300,delay:d,easing:OUT});            /* 1 hiện dần (nhanh) */
-  sp(el,[{translate:`0 ${y}px`},{translate:"0 0"}],SP.pop,{delay:d});                                  /* 2 trồi lên (lò xo cứng) */
-  sp(el,[{scale:.9},{scale:1}],SP.soft,{delay:d+45});                                                  /* 3 nở ra (lò xo mềm, trễ hơn) */
-  if(tilt&&el instanceof HTMLElement)sp(el,[{rotate:`${i%2?-tilt:tilt}deg`},{rotate:"0deg"}],SP.bounce,{delay:d+30});         /* 5 lắc nhẹ rồi vào vị trí */
+  entranceSpring(el,{translate:`0 ${y}px`},{translate:"0 0"},SP.pop,{delay:d});                                  /* 2 trồi lên (lò xo cứng) */
+  entranceSpring(el,{scale:.9},{scale:1},SP.soft,{delay:d+45});                                                  /* 3 nở ra (lò xo mềm, trễ hơn) */
+  if(tilt&&el instanceof HTMLElement)entranceSpring(el,{rotate:`${i%2?-tilt:tilt}deg`},{rotate:"0deg"},SP.bounce,{delay:d+30});         /* 5 lắc nhẹ rồi vào vị trí */
  })}
 /* rung tắt dần (dao động giảm chấn) */
 function shake(el,amp,o){const n=16,kf=[];for(let i=0;i<=n;i++){const t=i/n,e=Math.exp(-4.4*t)*Math.sin(t*Math.PI*2*3.3);kf.push({translate:`${(amp*e).toFixed(2)}px 0`,rotate:`${(amp*.13*e).toFixed(2)}deg`,offset:t})}
@@ -2873,8 +2908,8 @@ function shake(el,amp,o){const n=16,kf=[];for(let i=0;i<=n;i++){const t=i/n,e=Ma
 function enter(el,dir){
  const x=dir?dir*44:0,y=dir?0:26;
  an(el,[{opacity:0},{opacity:1}],{duration:240,easing:OUT});
- sp(el,[{translate:`${x}px ${y}px`},{translate:"0 0"}],SP.soft);
- sp(el,[{scale:.96},{scale:1}],SP.pop,{delay:30});
+ entranceSpring(el,{translate:`${x}px ${y}px`},{translate:"0 0"},SP.soft);
+ entranceSpring(el,{scale:.96},{scale:1},SP.pop,{delay:30});
  try{cascade(el)}catch(_){}
 }
 /* ===== Dây chuyền chồng lớp: các khối con của màn hình vào lần lượt, khối sau bắt đầu khi khối trước chưa dừng ===== */
@@ -3112,7 +3147,7 @@ function showTab(t,keep){
  if(t==="ranking"&&window.VHAccounts)window.VHAccounts.openRanking();if(t==="class"&&window.VHAccounts)window.VHAccounts.renderClass();if(t==="home"&&window.VHPlus)window.VHPlus.renderHome();if(t==="home"&&window.VHCurriculum){window.VHCurriculum.applyPending();window.VHCurriculum.applyCatalog()}if(t==="learn"){if(deckRev!==learnRev&&($("lOnlyNew").checked||$("lOnlyFav").checked))resetLearn();renderLearn()}if(t==="quiz")quizSetupView();if(t==="list")renderList(old!==t);if(t==="ai"&&window.VHAI)VHAI.show();
  const dir=(!keep&&old!==t&&TABS.includes(old)&&TABS.includes(t))?Math.sign(TABS.indexOf(t)-TABS.indexOf(old)):0;
  if(changed)enter($("panel-"+t),dir);
- if(changed&&!keep){const ic=document.querySelector(`.tabs button[data-tab="${t}"] svg`);if(ic){sp(ic,[{scale:.5,rotate:"-16deg"},{scale:1,rotate:"0deg"}],SP.bounce,{fill:"none"})}}
+ if(changed&&!keep){const ic=document.querySelector(`.tabs button[data-tab="${t}"] svg`);if(ic){entranceSpring(ic,{scale:.5,rotate:"-16deg"},{scale:1,rotate:"0deg"},SP.bounce,{fill:"none"})}}
 }
 document.querySelectorAll(".tabs button[data-tab]").forEach(b=>b.onclick=()=>{
  const t=b.dataset.tab;if(t===settings.tab)return;
@@ -5299,7 +5334,7 @@ document.addEventListener("click",function(e){if(!RM&&e.target.closest&&e.target
  function build(){document.body.classList.remove("pickOpen");
   try{unitsFirst=true;renderUnits()}catch(e){}
   try{enter($("panel-"+settings.tab))}catch(e){}
-  try{const ic=document.querySelector('.tabs button[data-tab="'+settings.tab+'"] svg');if(ic)sp(ic,[{scale:.5,rotate:"-16deg"},{scale:1,rotate:"0deg"}],SP.bounce,{fill:"none",delay:520})}catch(e){}
+  try{const ic=document.querySelector('.tabs button[data-tab="'+settings.tab+'"] svg');if(ic)entranceSpring(ic,{scale:.5,rotate:"-16deg"},{scale:1,rotate:"0deg"},SP.bounce,{fill:"none",delay:520})}catch(e){}
   emptyFlow();
   // Khi chọn xong chương trình, áp dụng ngay học liệu đã tải trong lúc màn chọn đang mở.
   if(window.VHCurriculum){window.VHCurriculum.applyCatalog();window.VHCurriculum.applyPending();window.VHCurriculum.refreshSelected()}

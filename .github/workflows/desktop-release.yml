@@ -13,6 +13,7 @@ jobs:
     if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-24.04
     outputs:
+      bridge: ${{ steps.version.outputs.bridge }}
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v5
@@ -23,8 +24,14 @@ jobs:
           node --check pronunciada/score-worker.js
           node desktop/web-regression.cjs
       - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
+          assets=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" --jq '[.[] | select(.draft == false and .prerelease == false)][0].assets[]?.name')
+          bridge=false
+          if grep -q '^VocaNomi-Native-' <<< "$assets" && ! grep -Eq '^VocaNomi-(win|mac|linux)-' <<< "$assets"; then bridge=true; fi
+          echo "bridge=$bridge" >> "$GITHUB_OUTPUT"
           version=$(node -e 'const p=require("./package.json").version.split(".").map(Number);if(p.length!==3||p.some(n=>!Number.isSafeInteger(n)||n<0))throw Error("Invalid version");p[2]+=Number(process.env.GITHUB_RUN_NUMBER);console.log(p.join("."))')
           echo "version=$version" >> "$GITHUB_OUTPUT"
   native:
@@ -43,6 +50,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 55
     env:
+      VN_BRIDGE: ${{ needs.plan.outputs.bridge }}
       VOCANOMI_VERSION: ${{ needs.plan.outputs.version }}
     steps:
       - uses: actions/checkout@v5
@@ -86,8 +94,8 @@ jobs:
         run: bash native/package.sh ${{ matrix.os }} ${{ matrix.arch }}
       - uses: actions/upload-artifact@v6
         with:
-          name: VocaNomi-Native-${{ matrix.os }}-${{ matrix.arch }}
-          path: native/dist/VocaNomi-Native-*
+          name: VocaNomi-${{ matrix.os }}-${{ matrix.arch }}
+          path: native/dist/VocaNomi-*
           if-no-files-found: error
   publish:
     needs: [plan, native]
@@ -98,7 +106,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v7
         with:
-          pattern: VocaNomi-Native-*
+          pattern: VocaNomi-*
           path: native-assets
           merge-multiple: true
       - name: Publish completed builds
@@ -106,6 +114,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          VN_BRIDGE: ${{ needs.plan.outputs.bridge }}
           VERSION: ${{ needs.plan.outputs.version }}
           COMMIT: ${{ github.sha }}
         run: |
@@ -114,10 +123,21 @@ jobs:
           tag="v$VERSION"
           if gh release view "$tag" >/dev/null 2>&1; then echo "::error::Release already exists"; exit 1; fi
           for suffix in win-{x64,arm64}.exe mac-{x64,arm64}.dmg linux-{x64,arm64}.tar.gz; do
-            file="VocaNomi-Native-$VERSION-$suffix"
+            target=${suffix%%.*}
+            ext=${suffix#*.}
+            file="VocaNomi-$target-$VERSION.$ext"
             test -s "native-assets/$file" || { echo "::error::Missing installer: $file"; exit 1; }
             cp "native-assets/$file" installers/
             sha256sum "installers/$file" | cut -d' ' -f1 > "installers/$file.sha256"
+            if [[ "$VN_BRIDGE" == true ]]; then
+              legacy="VocaNomi-Native-$VERSION-$suffix"
+              if [[ "$target" == mac-* ]]; then
+                test -s "native-assets/$legacy"
+                cp "native-assets/$legacy" installers/
+              else
+                cp "installers/$file" "installers/$legacy"
+              fi
+            fi
           done
           gh release create "$tag" installers/* --target "$COMMIT" --title "VocaNomi $tag" --notes "Bản dựng tự động từ mã nguồn $COMMIT." --draft
           expected=$(find installers -maxdepth 1 -type f | wc -l | tr -d ' ')

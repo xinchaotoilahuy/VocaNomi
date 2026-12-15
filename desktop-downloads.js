@@ -97,10 +97,13 @@ async function openCenter(){
   const targets=[['win','x64','exe','Windows Intel / AMD 64-bit'],['win','arm64','exe','Windows ARM64'],['mac','arm64','dmg','macOS Apple Silicon'],['mac','x64','dmg','macOS Intel'],['linux','x64','tar.gz','Linux Intel / AMD 64-bit'],['linux','arm64','tar.gz','Linux ARM64']];
   const available=[];
   for(const [platform,arch,ext,label] of targets){
-   const name='VocaNomi-Native-'+release.tag_name.slice(1)+'-'+platform+'-'+arch+'.'+ext;
-   const url=new URL('https://github.com/'+repo+'/releases/download/'+release.tag_name+'/'+name);
-   if(!release.assets.some(item=>item.name===name&&item.state==='uploaded'&&item.browser_download_url===url.href))continue;
-   available.push({platform,arch,label,url:url.href});
+   const version=release.tag_name.slice(1),target=platform+'-'+arch;
+   for(const name of ['VocaNomi-'+target+'-'+version+'.'+ext,'VocaNomi-Native-'+version+'-'+target+'.'+ext]){
+    const url=new URL('https://github.com/'+repo+'/releases/download/'+release.tag_name+'/'+name);
+    if(!release.assets.some(item=>item.name===name&&item.state==='uploaded'&&item.browser_download_url===url.href))continue;
+    available.push({platform,arch,label,url:url.href});
+    break;
+   }
   }
   const os={win32:'win',darwin:'mac',linux:'linux'}[device.platform];
   const recommended=available.find(item=>item.platform===os&&item.arch===device.arch);

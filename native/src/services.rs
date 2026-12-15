@@ -15,7 +15,7 @@ fn agent(seconds: u64) -> ureq::Agent {
     ureq::Agent::config_builder()
         .https_only(true)
         .timeout_global(Some(Duration::from_secs(seconds)))
-        .user_agent("VocaNomi-Native")
+        .user_agent("VocaNomi")
         .build()
         .into()
 }
@@ -57,7 +57,7 @@ fn select(releases: &Value, repo: &str) -> Reply {
         if parts <= newest {
             continue;
         }
-        let name = format!("VocaNomi-Native-{v}-{os}-{arch}.{ext}");
+        let name = format!("VocaNomi-{os}-{arch}-{v}.{ext}");
         let url = format!("https://github.com/{repo}/releases/download/v{v}/{name}");
         for a in r["assets"].as_array().into_iter().flatten() {
             let Some(digest) = a["digest"].as_str().and_then(|s| s.strip_prefix("sha256:")) else {
@@ -136,7 +136,7 @@ mod tests {
     #[test]
     fn native_only() {
         let (os, arch, ext) = platform();
-        let n = format!("VocaNomi-Native-99.0.2-{os}-{arch}.{ext}");
+        let n = format!("VocaNomi-{os}-{arch}-99.0.2.{ext}");
         let mut releases = json!([{"tag_name":"v99.0.2","assets":[{"name":n,"browser_download_url":format!("https://github.com/x/y/releases/download/v99.0.2/{n}"),"state":"uploaded","digest":format!("sha256:{}","a".repeat(64))}]}]);
         assert_eq!(select(&releases, "x/y").unwrap()["version"], "99.0.2");
         assert!(select(&releases, "x/z").unwrap().is_null());
@@ -147,7 +147,7 @@ mod tests {
     fn skip_incompatible_release() {
         let (os, arch, ext) = platform();
         let release = |version: &str, cpu: &str| {
-            let name = format!("VocaNomi-Native-{version}-{os}-{cpu}.{ext}");
+            let name = format!("VocaNomi-{os}-{cpu}-{version}.{ext}");
             json!({"tag_name":format!("v{version}"), "assets":[{
                 "name": name, "state":"uploaded","size":55,
                 "browser_download_url":format!("https://github.com/x/y/releases/download/v{version}/{name}"),

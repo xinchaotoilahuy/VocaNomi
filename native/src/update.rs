@@ -65,7 +65,7 @@ fn target() -> io::Result<PathBuf> {
         || app.to_string_lossy().contains("/AppTranslocation/")
     {
         return Err(io::Error::other(
-            "Mở VocaNomi Native đã cài trong Applications.",
+            "Mở VocaNomi đã cài trong Applications.",
         ));
     }
     validate_mac(app, crate::services::VERSION)?;
@@ -105,7 +105,7 @@ fn prepare(source: &Path, asset: &Value) -> io::Result<(tempfile::TempDir, PathB
             .arg(&input))?;
         let next = stage.path().join("next.app");
         let result = run(Command::new("/usr/bin/ditto")
-            .arg(mount.join("VocaNomi Native.app"))
+            .arg(mount.join("VocaNomi.app"))
             .arg(&next));
         run(Command::new("/usr/bin/hdiutil").arg("detach").arg(&mount))?;
         result?;

@@ -85,7 +85,50 @@ function localExercises(){
  }
  assert.equal(questions('tiles',words)[0].parts.join(' '),'art gallery');
 }
+function checkEntrances(){
+ const code=extract('const EASE={spring:', '/* ===== Dây chuyền');
+ const capture=linear=>{
+  const calls=[];
+  class Element{animate(frames,opts){calls.push({frames,opts})}}
+  const context={window:{},HTMLElement:Element,RM:false,CSS:{supports:()=>linear},KeyframeEffect:class{},document:{documentElement:{style:{setProperty(){}}}},cascade(){}};
+  vm.runInNewContext(code+`
+   for(const [count,start,step] of [[18,60,70],[9,40,60]]){
+    enter(new HTMLElement(),1);
+    stagger(Array.from({length:count},()=>new HTMLElement()),start,step);
+   }
+   for(const pair of [
+    [{scale:"1 2.1"},{scale:"1 1"}],
+    [{opacity:0,scale:.6},{opacity:1,scale:1}],
+    [{translate:"-48px 2px",rotate:"-10deg"},{translate:"0 0",rotate:"0deg"}],
+    [{transform:"perspective(1200px) rotateX(-14deg)"},{transform:"perspective(1200px) rotateX(0deg)"}]
+   ])sp(new HTMLElement(),pair,SP.soft,{delay:7});
+   sp(new HTMLElement(),[{translate:"-83px 4px"},{translate:"0 0"}],spring(240,20,-83,300),{fill:'none'});
+  `,context);
+  return calls;
+ };
+ const web=capture(true),fallback=capture(false);
+ assert.equal(web.length,119);
+ assert.equal(web.length,fallback.length);
+ const nums=v=>String(v).match(/-?\d*\.?\d+/g).map(Number);
+ web.forEach(({frames,opts},i)=>{
+  const other=fallback[i];
+  for(const k of ['duration','delay','fill'])assert.equal(other.opts[k],opts[k]);
+  if(!opts.easing.startsWith('linear(')){
+   assert.equal(JSON.stringify(other),JSON.stringify(web[i]));return;
+  }
+  const samples=opts.easing.slice(7,-1).split(',').map(Number);
+  assert.equal(other.opts.easing,'linear');
+  assert.equal(other.frames.length,samples.length);
+  samples.forEach((t,j)=>{
+   for(const key of Object.keys(frames[0])){
+    const actual=nums(other.frames[j][key]),end=nums(frames[1][key]);
+    nums(frames[0][key]).forEach((start,k)=>assert.ok(Math.abs(actual[k]-(start+(end[k]-start)*t))<1e-6,key));
+   }
+  });
+ });
+}
 (async()=>{
+ checkEntrances();
  localExercises();
  for(const [,attr,js] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
   if(js.trim()&&!/json|module|text\/plain/i.test(attr))new vm.Script(js);
