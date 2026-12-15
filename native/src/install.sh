@@ -21,9 +21,12 @@ start() {
 cd "$(dirname "$app")"
 mv "$app" "$prev" || { start; exit 1; }
 original=$app
-if [ "${app##*/}" = "VocaNomi Native.app" ] && [ ! -e "$PWD/VocaNomi.app" ] && [ ! -L "$PWD/VocaNomi.app" ]; then
-  app="$PWD/VocaNomi.app"
-fi
+case "${app##*/}" in
+  "VocaNomi Native.app"|"VocaNomi.app")
+    if [ ! -e "$PWD/Voc Hub.app" ] && [ ! -L "$PWD/Voc Hub.app" ]; then
+      app="$PWD/Voc Hub.app"
+    fi ;;
+esac
 mv "$next" "$app" || { app=$original; mv "$prev" "$app"; start; exit 1; }
 start &
 child=$!

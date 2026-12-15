@@ -24,7 +24,7 @@ case "$os" in
     work=$(mktemp -d "${TMPDIR:-/tmp}/vocanomi.XXXXXXXX")
     trap 'rm -rf -- "$work"' EXIT
     stage="$work/volume"
-    app="$stage/VocaNomi.app"
+    app="$stage/Voc Hub.app"
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
     case "$arch" in
       x64) binary=target/release/vocanomi; cpu=x86_64 ;;
@@ -69,6 +69,9 @@ PLIST
     codesign --force --sign - --timestamp=none "$app"
     codesign --verify --strict --verbose=2 "$app"
     ln -s /Applications "$stage/Applications"
+    # Older updaters use ditto with this exact path.
+    ln -s "Voc Hub.app" "$stage/VocaNomi.app"
+    chflags -h hidden "$stage/VocaNomi.app"
     make_image() {
       local name="$1"
       phase="Create disk image"

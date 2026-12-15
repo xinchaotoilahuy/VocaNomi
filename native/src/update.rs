@@ -104,8 +104,14 @@ fn prepare(source: &Path, asset: &Value) -> io::Result<(tempfile::TempDir, PathB
             .arg(&mount)
             .arg(&input))?;
         let next = stage.path().join("next.app");
+        let bundle = mount.join("Voc Hub.app");
+        let bundle = if bundle.is_dir() {
+            bundle
+        } else {
+            mount.join("VocaNomi.app")
+        };
         let result = run(Command::new("/usr/bin/ditto")
-            .arg(mount.join("VocaNomi.app"))
+            .arg(bundle)
             .arg(&next));
         run(Command::new("/usr/bin/hdiutil").arg("detach").arg(&mount))?;
         result?;
