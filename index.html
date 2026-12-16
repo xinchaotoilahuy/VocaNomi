@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"><head>
-<meta name="vocanomi-build" content="20261216.2">
+<meta name="vocanomi-build" content="20261216.3">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./app-icon-192.png"><meta charset="utf-8">
 <script>try{var j=sessionStorage.getItem("duoWipe");if(j){var o=JSON.parse(j);if(/^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%\/]+\))$/i.test(o.c)&&!matchMedia("(prefers-reduced-motion:reduce)").matches){var st=document.createElement("style");st.id="duo-pre";st.textContent="html{background:"+o.c+"!important}body{visibility:hidden!important}";document.head.appendChild(st)}}}catch(e){}</script>
@@ -11727,6 +11727,94 @@ if ('serviceWorker' in navigator && !window.VocaNomiDesktop && /^https?:$/.test(
  #panel-list .wrow.has-image .wthumb{width:58px;height:58px}
  #panel-list .listtools .btn{font-size:.74rem;padding-inline:6px}
  #panel-ai .ai-in #aiSend{padding-inline:12px;letter-spacing:0}
+}
+</style>
+<style id="teacher-layout-spacing">
+/* Keep teacher controls inside the available card width. */
+#vh18-dialog :is(#vh-report-list,#vh-curr-status){
+ display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;overflow-wrap:anywhere
+}
+#vh18-dialog :is(#vh-report-list,#vh-curr-status)>.vh-card{min-width:0;margin:0}
+#vh18-dialog :is(#vh-report-list,#vh-curr-status) .vh-btnrow>.btn,
+#vh18-dialog:has(#vh-feedback-text,#ass-edit-title) .btn,
+body:has(#tBar:not([hidden])) .vh-image-sheet:has([data-action=apply]) .vh-btnrow>.btn{min-width:0;max-width:100%;white-space:normal;text-wrap:balance}
+#vh18-dialog:has(#vh-feedback-text,#ass-edit-title) .vh-card{overflow-wrap:anywhere;min-width:0}
+#ass-edit-questions [data-edit-question]{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:14px 0}
+#ass-edit-questions [data-edit-question]>label{min-width:0;margin:0}
+#ass-edit-questions [data-edit-question] :is(input:not([type=checkbox]),select){width:100%;min-width:0}
+#vh18-class-root .vh-card:has(>#vh18-copy-class){display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#vh18-class-root .vh-card:has(>#vh18-copy-class)>:is(.vh-btnrow,h3,p){flex:1 0 100%;min-width:0;margin:0!important}
+#vh18-class-root .vh-card:has(>#vh18-copy-class)>.btn{margin:0;white-space:normal;text-wrap:balance;flex:1 1 165px;min-width:0}
+#vh18-class-root:has(#vh-pupil-back) .vh-btnrow:first-child{margin:0 0 16px}
+#vh18-class-root:has(#vh-pupil-back) :is(.vh-item,p,[data-history-output],details){overflow-wrap:anywhere;min-width:0}
+#vh18-class-root:has(#vh-pupil-back) .vh-item+.vh-item{margin-top:12px}
+#vh18-class-root:has(#vh18-ass-title) :is(.vh-radar-row,.vh-audience,.vh-ass-types){overflow-wrap:anywhere}
+#vh18-class-root .vh-draft-question{grid-template-columns:minmax(0,1fr)}
+#vh18-class-root .vh-draft-question :is(input:not([type=checkbox]),.vh-select-wrap){width:100%;min-width:0}
+#vh18-class-root .vh-draft-question>label{margin:0}
+#vh-ass-preview,#ass-edit-questions{container-type:inline-size}
+@container (min-width:500px){
+ :is(#vh18-class-root .vh-draft-question,#ass-edit-questions [data-edit-question]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ :is(#vh18-class-root .vh-draft-question,#ass-edit-questions [data-edit-question])>:not(label:has([data-choice])){grid-column:1/-1}
+}
+#panel-list:has(#tBar:not([hidden])) #list .wrow:has(.wimg-edit){container-type:inline-size;grid-template-areas:"main" "actions"}
+#panel-list:has(#tBar:not([hidden])) #list .wrow.has-image:has(.wimg-edit){grid-template-areas:"thumb main" "actions actions"}
+#panel-list #list .wrow .wactions:has(.wimg-edit){width:100%;gap:9px 5px}
+@container (max-width:340px){
+ #panel-list #list .wrow .wactions:has(.wimg-edit){justify-content:space-between;column-gap:2px}
+}
+@container (max-width:320px){
+ #panel-list #list .wrow .wactions:has(.wimg-edit){justify-content:center;justify-self:center;max-width:224px;column-gap:10px}
+}
+@media(max-width:859px){
+ body:has(#panel-class:not([hidden]) #vh-pupil-back) :is(#dexFab,#labFab,.pet){display:none}
+ #panel-list:has(#tBar:not([hidden])){padding-bottom:140px}
+ #vh18-dialog:has(#ass-edit-title,#vh-feedback-text) :is(input,textarea,select){font-size:16px}
+}
+@media(max-width:520px){
+ #vh18-dialog:has(#ass-edit-title) .vh-body{padding:12px}
+ #vh18-dialog:has(#ass-edit-title) .vh-card{padding:12px}
+ #vh18-dialog:has(#ass-edit-title) fieldset[data-edit-question]{padding:10px;margin-inline:0}
+ #vh18-class-root :is(.vh-btnrow:has(#vh18-ass-preview),.vh-btnrow:has(#vh18-class-back),.vh-btnrow:has([data-sub-history])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}
+ #vh18-class-root .vh-btnrow:has(#vh18-ass-preview)>.btn:last-child:nth-child(odd),
+ #vh18-class-root .vh-btnrow:has([data-sub-history])>.btn:last-child:nth-child(odd){grid-column:1/-1}
+ #vh18-class-root:has(#vh18-ass-title,#vh-pupil-back) .vh-btnrow>.btn{min-width:0;text-wrap:balance}
+ #vh18-class-root .vh-card:has(>#vh18-copy-class)>.btn{flex-basis:100%}
+ #vh18-dialog :is(#vh-curr-status,#vh-report-list) .vh-btnrow>.btn{flex:1 1 100%}
+}
+#vh18-dialog .vh-shared-history :is(.vh-shared-history-row,.vh-history-preview,.vh-history-preview li){min-width:0;overflow-wrap:anywhere}
+#vh18-dialog .vh-shared-history .btn{white-space:normal;max-width:100%;text-wrap:balance}
+#pGrid:has(#pAdd) .pcard .pnm{min-width:0;overflow-wrap:anywhere}
+#pForm :is(.pcolor-area,.pswatches,.prow){min-width:0;flex-wrap:wrap}
+#pForm .pswatches{row-gap:8px}
+#pForm .prow .btn{min-width:0}
+#editForm .vhed-file-item>span{min-width:0;overflow-wrap:anywhere}
+#editForm .vhed-file-item input[type=checkbox]{flex:none}
+#pGrid .pcard:has(>.pcolor){
+ grid-template-areas:"ic nm controls" "ic meta go" "bar bar bar";
+ grid-template-columns:auto minmax(0,1fr) auto;gap:9px 12px
+}
+#pGrid .pcard>.pcolor,#pGrid .pcard>.pdel{
+ position:static;grid-area:controls;align-self:center;justify-self:end;margin:0
+}
+#pGrid .pcard:has(>.pdel)>.pcolor{justify-self:start}
+#pGrid .pcard:has(>.pdel)>.pgo{min-width:90px}
+#pGrid .pcard:has(>.pcolor) .pmeta{min-width:0;align-self:center;overflow-wrap:anywhere}
+#pGrid .pcard:has(>.pcolor) .pnm{align-self:center}
+#vh18-dialog .vh-btnrow:has(#vh18-curriculum){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 9px}
+#vh18-dialog #vh18-curriculum{grid-column:1/-1}
+#vh18-dialog .vh-btnrow:has(#vh18-curriculum)>.btn{min-width:0;white-space:normal;text-wrap:balance}
+@media(max-width:380px){
+ #pGrid .pcard:has(>.pcolor){grid-template-areas:"ic nm controls" "meta meta go" "bar bar bar";gap:9px 6px;padding-inline:10px}
+ #pGrid .pcard:has(>.pcolor) .pgo{padding-inline:8px}
+ #vh18-dialog .vh-btnrow:has(#vh18-curriculum){grid-template-columns:minmax(0,1fr)}
+}
+.pwrap:has(#pAdd)>#pClose{position:absolute;inset-inline-end:0}
+#pGrid .pcard>.pdel{width:44px;height:44px;min-width:44px;display:grid;place-items:center;padding:0}
+#vh18-class-root .vh-card:has(>#vh-ass-preview)>.btn{white-space:normal;max-width:100%;margin:4px 8px 8px 0}
+@media(max-width:520px){
+ #vh18-class-root .vh-card:has(>#vh-ass-preview)>.btn{width:100%;margin-inline:0}
+ #eLocalDraft:not([hidden])>.btn{flex:1 1 110px}
 }
 </style>
 </body>
