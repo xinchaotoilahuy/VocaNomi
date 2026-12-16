@@ -1,0 +1,1 @@
+{"pyodide": "314.0.8", "shared": {"files": ["pyodide/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl", "pyodide/pyodide-lock.json", "pyodide/pyodide.asm.mjs", "pyodide/pyodide.asm.wasm", "pyodide/pyodide.mjs", "pyodide/python_stdlib.zip", "core.zip"], "bytes": 16901855}, "languages": {"en": {"files": ["data-en.zip"], "bytes": 971104, "packages": ["numpy"]}}}

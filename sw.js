@@ -1,6 +1,19 @@
-const SHELL_CACHE='vocanomi-shell-v11';
+const SHELL_CACHE='vocanomi-shell-v13';
 const ASSET_CACHE='vocanomi-assets-v1';
-const SHELL=['./index.html','./manifest.webmanifest','./app-icon-192.png','./app-icon-512.png','./desktop-downloads.js','./pronunciada/engine.html','./pronunciada/score-worker.js','./pronunciada/pronunciada.js','./pronunciada/pronunciada-wasm-main.js','./pronunciada/pronunciada-wasm-main.wasm'];
+const READER=[
+  "./pronunciada/text-worker.js",
+  "./pronunciada/text-engine.mjs",
+  "./pronunciada/text/core.zip",
+  "./pronunciada/text/data-en.zip",
+  "./pronunciada/text/manifest.json",
+  "./pronunciada/text/pyodide/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+  "./pronunciada/text/pyodide/pyodide-lock.json",
+  "./pronunciada/text/pyodide/pyodide.asm.mjs",
+  "./pronunciada/text/pyodide/pyodide.asm.wasm",
+  "./pronunciada/text/pyodide/pyodide.mjs",
+  "./pronunciada/text/pyodide/python_stdlib.zip"
+];
+const SHELL=[...READER,'./index.html','./manifest.webmanifest','./app-icon-192.png','./app-icon-512.png','./desktop-downloads.js','./pronunciada/engine.html','./pronunciada/score-worker.js','./pronunciada/pronunciada.js','./pronunciada/pronunciada-wasm-main.js','./pronunciada/pronunciada-wasm-main.wasm'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(SHELL_CACHE).then(cache=>cache.addAll(SHELL.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting()));
 });

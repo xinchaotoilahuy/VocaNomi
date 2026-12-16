@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"><head>
-<meta name="vocanomi-build" content="20261215.4">
+<meta name="vocanomi-build" content="20261216.2">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./app-icon-192.png"><meta charset="utf-8">
 <script>try{var j=sessionStorage.getItem("duoWipe");if(j){var o=JSON.parse(j);if(/^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%\/]+\))$/i.test(o.c)&&!matchMedia("(prefers-reduced-motion:reduce)").matches){var st=document.createElement("style");st.id="duo-pre";st.textContent="html{background:"+o.c+"!important}body{visibility:hidden!important}";document.head.appendChild(st)}}}catch(e){}</script>
@@ -7804,7 +7804,40 @@ addWelcome();show();
    if(job){jobs.delete(d.id);clearTimeout(job.timer);d.error?job.reject(Error(d.error)):job.resolve(d.result)}
   }
  });
- async function target(text){if(!targets.has(text)){const p=(async()=>{for(let n=0;n<80&&!window.VHAccounts?.requestPronTarget;n++)await new Promise(r=>setTimeout(r,100));if(!window.VHAccounts?.requestPronTarget)throw Error('Dịch vụ âm chuẩn chưa sẵn sàng');return VHAccounts.requestPronTarget({text})})();targets.set(text,p);p.catch(()=>targets.delete(text))}return targets.get(text)}
+ // Pronunciada generates English targets locally, including offline.
+ let reader,readerId=0;
+ const pendingTargets=new Map();
+ function stopReader(error){
+  reader?.terminate();reader=null;
+  for(const task of pendingTargets.values()){clearTimeout(task.timer);task.reject(error)}
+  pendingTargets.clear();
+ }
+ function target(text){
+  text=String(text||'').trim();
+  if(!text||text.length>200)return Promise.reject(Error('Hãy chọn từ hoặc câu dài tối đa 200 ký tự.'));
+  if(targets.has(text))return targets.get(text);
+  const p=new Promise((resolve,reject)=>{
+   if(!reader){
+    reader=new Worker('pronunciada/text-worker.js',{type:'module'});
+    reader.onerror=e=>stopReader(Error(e.message||'Không mở được bộ đọc tiếng Anh.'));
+    reader.onmessage=({data})=>{
+     const task=pendingTargets.get(data.id);if(!task)return;
+     clearTimeout(task.timer);pendingTargets.delete(data.id);
+     if(data.status===200&&data.body?.words?.length)task.resolve(data.body);
+     else if(data.error){
+      const error=Error('Không mở được bộ đọc tiếng Anh. Hãy thử lại.');
+      task.reject(error);stopReader(error);
+     }
+     else task.reject(Error('Không xác định được âm chuẩn. Hãy thử một từ tiếng Anh khác.'));
+    };
+   }
+   const id=++readerId;
+   reader.postMessage({id,text,lang:'en'});
+   pendingTargets.set(id,{resolve,reject,timer:setTimeout(()=>stopReader(Error('Bộ đọc tiếng Anh không phản hồi.')),45000)});
+  });
+  if(targets.size>=256)targets.delete(targets.keys().next().value);
+  targets.set(text,p);p.catch(()=>{if(targets.get(text)===p)targets.delete(text)});return p;
+ }
  async function score(blob,text){
   const current=start();
   const [t,a]=await Promise.all([target(text),blob.arrayBuffer(),current]);
@@ -8302,7 +8335,7 @@ if(!best||res.score>best.score)best=res;
     if(!phones.length||!Number.isFinite(raw.prob))throw Error('Không phân tích được âm trong bản ghi.');
     const res={score:Math.round(Math.max(0,Math.min(1,raw.prob))*100),phoneme:phones,analysis:raw,errs:[],pairs:[],blob:true};after(res,false);
     if(o.sent)recordSent(res,res.score>=PASS);else if(o.unit)record(o.unit,w,res,res.score>=PASS);
-   }catch(e){if(disposed||!P.isConnected)return;st.textContent='Chưa chấm được từng âm. Hãy kiểm tra kết nối và thử lại.';R.innerHTML='<div class="pr-err warn">'+esc(st.textContent)+'</div><div class="pr-act"><button class="btn primary small" data-a="retry">Thử lại</button><button class="btn small" data-a="say">Nghe mẫu</button></div>';R.hidden=false;window.vhRevealResult(R)}finally{busy=false;if(!done&&P.isConnected)mic.disabled=false}return;
+   }catch(e){if(disposed||!P.isConnected)return;st.textContent=/^(Không xác định được âm chuẩn|Không mở được bộ đọc|Bộ đọc tiếng Anh|Hãy chọn từ|Không phân tích được âm)/.test(e?.message)?e.message:'Chưa chấm được bản ghi. Hãy thử đọc lại.';R.innerHTML='<div class="pr-err warn">'+esc(st.textContent)+'</div><div class="pr-act"><button class="btn primary small" data-a="retry">Thử lại</button><button class="btn small" data-a="say">Nghe mẫu</button></div>';R.hidden=false;window.vhRevealResult(R)}finally{busy=false;if(!done&&P.isConnected)mic.disabled=false}return;
   }
   if(r.err==="nosr"){
    if(blob){st.textContent="Đã ghi âm. Hãy nghe lại trước khi tự đánh giá.";selfRate()}

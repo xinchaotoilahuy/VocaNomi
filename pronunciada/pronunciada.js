@@ -17,9 +17,16 @@
 //   const result = await scorer.score(float32Samples, 16000, targetJsonText, 0.5);
 
 function createPronunciationScorer(Module, modelBytes, bundleBytes, numThreads) {
+  // memory of the module; a failed allocation is an Error, not a write at address 0
+  function alloc(bytes) {
+    const p = Module._malloc(bytes);
+    if (!p) throw new Error('out of memory');
+    return p;
+  }
+
   function withString(text, fn) {
     const n = Module.lengthBytesUTF8(text) + 1;
-    const p = Module._malloc(n);
+    const p = alloc(n);
     Module.stringToUTF8(text, p, n);
     try {
       return fn(p);
@@ -29,8 +36,7 @@ function createPronunciationScorer(Module, modelBytes, bundleBytes, numThreads) 
   }
 
   function copyIn(bytes) {
-    const p = Module._malloc(bytes.length);
-    if (!p) throw new Error('out of memory');
+    const p = alloc(bytes.length);
     Module.HEAPU8.set(bytes, p);
     return p;
   }
@@ -57,7 +63,7 @@ function createPronunciationScorer(Module, modelBytes, bundleBytes, numThreads) 
     // or {error: "..."}.
     score(samples, sampleRate, target, strictness) {
       const text = typeof target === 'string' ? target : JSON.stringify(target);
-      const p = Module._malloc(samples.length * 4);
+      const p = alloc(samples.length * 4);
       Module.HEAPF32.set(samples, p / 4);
       try {
         const out = withString(text, (t) => Module._PronunciadaWasmScore(handle, p, samples.length, sampleRate, t, strictness === undefined ? 0.5 : strictness));
@@ -76,9 +82,16 @@ function createPronunciationScorer(Module, modelBytes, bundleBytes, numThreads) 
 }
 
 function createThreadedPronunciationScorer(Module, ort, session, bundleBytes) {
+  // memory of the module; a failed allocation is an Error, not a write at address 0
+  function alloc(bytes) {
+    const p = Module._malloc(bytes);
+    if (!p) throw new Error('out of memory');
+    return p;
+  }
+
   function withString(text, fn) {
     const n = Module.lengthBytesUTF8(text) + 1;
-    const p = Module._malloc(n);
+    const p = alloc(n);
     Module.stringToUTF8(text, p, n);
     try {
       return fn(p);
@@ -92,8 +105,7 @@ function createThreadedPronunciationScorer(Module, ort, session, bundleBytes) {
     return s;
   }
 
-  const pb = Module._malloc(bundleBytes.length);
-  if (!pb) throw new Error('out of memory');
+  const pb = alloc(bundleBytes.length);
   Module.HEAPU8.set(bundleBytes, pb);
   let handle;
   try {
@@ -107,7 +119,7 @@ function createThreadedPronunciationScorer(Module, ort, session, bundleBytes) {
   function setOutput(k, name, tensor, frames) {
     const dim = tensor.dims[tensor.dims.length - 1];
     const data = tensor.data;
-    const p = Module._malloc(frames * dim * 4);
+    const p = alloc(frames * dim * 4);
     Module.HEAPF32.set(data.subarray(0, frames * dim), p / 4);
     try {
       withString(name, (pn) => Module._PronunciadaWasmSetOutput(handle, k, pn, p, frames, dim));
@@ -123,7 +135,7 @@ function createThreadedPronunciationScorer(Module, ort, session, bundleBytes) {
     // as score() of createPronunciationScorer, but returns a Promise
     async score(samples, sampleRate, target, strictness) {
       const text = typeof target === 'string' ? target : JSON.stringify(target);
-      const ps = Module._malloc(samples.length * 4);
+      const ps = alloc(samples.length * 4);
       Module.HEAPF32.set(samples, ps / 4);
       let runs;
       try {
@@ -171,24 +183,29 @@ async function requestTarget(url, text, lang, {onSlow, slowMs = 1500, timeoutMs 
   const slow = onSlow ? setTimeout(onSlow, slowMs) : null;
   const stop = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
   let resp;
-  try {
-    resp = await fetch(url, {
-      method: 'POST', mode: 'cors', credentials: 'omit',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({text, lang}),
-      signal: ctrl ? ctrl.signal : undefined,
-    });
-  } catch (e) {
-    throw e && e.name === 'AbortError' ? fail('timeout', 'no answer from the server') : fail('network', 'the server could not be reached');
-  } finally {
-    if (slow) clearTimeout(slow);
-    if (stop) clearTimeout(stop);
-  }
   let body = null;
   try {
-    body = await resp.json();
-  } catch (e) {
-    body = null;
+    try {
+      resp = await fetch(url, {
+        method: 'POST', mode: 'cors', credentials: 'omit',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({text, lang}),
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+    } catch (e) {
+      throw e && e.name === 'AbortError' ? fail('timeout', 'no answer from the server') : fail('network', 'the server could not be reached');
+    } finally {
+      if (slow) clearTimeout(slow);
+    }
+    // the time limit also covers reading the answer
+    try {
+      body = await resp.json();
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw fail('timeout', 'no answer from the server');
+      body = null;
+    }
+  } finally {
+    if (stop) clearTimeout(stop);
   }
   if (resp.status >= 400 && resp.status < 500) throw fail('rejected', (body && body.error) || 'the server did not accept the text');
   if (!resp.ok || !body || !Array.isArray(body.words)) throw fail('server', (body && body.error) || 'the server failed');

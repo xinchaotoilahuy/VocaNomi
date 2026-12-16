@@ -16,12 +16,25 @@ async function phoneme(){
   document:{dispatchEvent(){},getElementById(){},body:{appendChild(f){frame=f}},
     createElement(){return {remove(){},contentWindow:{postMessage(m){this.sent=m}}}}},
   addEventListener(k,f){handlers[k]=f},setTimeout(fn){timers.add(fn);return fn},clearTimeout(fn){timers.delete(fn)},
-  VHAccounts:{requestPronTarget:async()=>({})}
+  Worker:class{
+   constructor(url,options){assert.equal(url,'pronunciada/text-worker.js');assert.equal(options.type,'module')}
+   postMessage({id,text,lang}){
+    assert.equal(lang,'en');
+    queueMicrotask(()=>this.onmessage({data:{id,status:200,body:{words:[text]}}}));
+   }
+   terminate(){}
+  }
  };
  ctx.window=ctx;
  vm.runInNewContext(extract('<script id="vh-phoneme-loader">','</script>').split('>').slice(1).join('>'),ctx);
  const engine=ctx.VHPhoneme;
  const send=(type,extra={},source=frame.contentWindow)=>handlers.message({source,origin:ctx.location.origin,data:{source:'vh-phoneme-engine',type,...extra}});
+ const a=engine.target('hello');
+ assert.equal(a,engine.target('hello'));
+ const b=engine.target('world');
+ assert.equal((await b).words[0],'world');
+ assert.equal((await a).words[0],'hello');
+ await assert.rejects(engine.target('  '),/200/);
  const old=frame;
  send('ready');
  const audio={arrayBuffer:async()=>new ArrayBuffer(4)};

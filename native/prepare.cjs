@@ -6,7 +6,9 @@ for(const f of ['index.html','manifest.webmanifest','app-icon-192.png','app-icon
  console.log('cargo:rerun-if-changed=../'+f);
  fs.cpSync('../'+f,out+'/'+f,{recursive:true,filter:p=>!p.endsWith('.DS_Store')});
 }
-for (const path of ['index.html','desktop-downloads.js','pronunciada/engine.html','pronunciada/models/model.onnx','pronunciada/models/pronunciada-en.bin']) {
+const reader=require('../pronunciada/text/manifest.json');
+const readerFiles=[...reader.shared.files,...reader.languages.en.files].map(f=>'pronunciada/text/'+f);
+for (const path of [...readerFiles,'pronunciada/pronunciada.js','pronunciada/pronunciada-wasm-main.js','pronunciada/pronunciada-wasm-main.wasm','pronunciada/score-worker.js','pronunciada/text-worker.js','pronunciada/text-engine.mjs','index.html','desktop-downloads.js','pronunciada/engine.html','pronunciada/models/model.onnx','pronunciada/models/pronunciada-en.bin']) {
  const packaged=fs.readFileSync(out+'/'+path);
  if(!packaged.equals(fs.readFileSync('../'+path)) || (path.includes('/models/') && packaged.length<1000000))throw Error('Incomplete desktop asset: '+path);
 }

@@ -2,10 +2,40 @@
 'use strict';
 const send=(type,data={})=>parent.postMessage({source:'vh-phoneme-engine',type,...data},location.origin);
 let lastProgress=-1;
-const totals={'models/model.onnx':52323977,'models/pronunciada-en.bin':9003544};let counts={'models/model.onnx':[0,52323977],'models/pronunciada-en.bin':[0,9003544]};let scorer;
+const totals={'models/model.onnx':52323977,'models/pronunciada-en.bin':9588704};let counts={'models/model.onnx':[0,52323977],'models/pronunciada-en.bin':[0,9588704]};let scorer;
 async function getFile(path){
- const url=new URL(path,location.href).href;let cache;if(location.protocol==='tauri:'||location.hostname==='tauri.localhost'){const r=await fetch(url);if(!r.ok)throw Error('Không mở được mô hình');const b=await r.arrayBuffer();counts[path]=[b.byteLength,b.byteLength];progress();return new Uint8Array(b)}try{cache=await caches.open('vh-pronunciada-v1');const hit=await cache.match(url);if(hit){const b=await hit.arrayBuffer();counts[path]=[b.byteLength,b.byteLength];progress();return new Uint8Array(b)}}catch(_){}
- const r=await fetch(url);if(!r.ok)throw Error('Không tải được '+path);const size=Number(r.headers.get('Content-Length'))||totals[path]||0;counts[path]=[0,size];if(!r.body||typeof r.body.getReader!=='function'){const bytes=new Uint8Array(await r.arrayBuffer());counts[path]=[bytes.byteLength,bytes.byteLength];progress();if(cache)try{await cache.put(url,new Response(bytes.slice()))}catch(_){}return bytes}const reader=r.body.getReader(),parts=[];let n=0;while(true){const {done,value}=await reader.read();if(done)break;parts.push(value);n+=value.byteLength;counts[path]=[n,size];progress()}const bytes=new Uint8Array(n);let at=0;for(const p of parts){bytes.set(p,at);at+=p.length}counts[path]=[n,n];progress();if(cache)try{await cache.put(url,new Response(bytes.slice()))}catch(_){}return bytes;
+ const url=new URL(path,location.href).href;
+ const native=location.protocol==='tauri:'||location.hostname==='tauri.localhost';
+ const expected=totals[path];
+ let cache;
+ if(!native)try{
+  cache=await caches.open('vh-pronunciada-v1');
+  const hit=await cache.match(url);
+  if(hit){
+   const bytes=new Uint8Array(await hit.arrayBuffer());
+   if(bytes.length===expected){counts[path]=[expected,expected];progress();return bytes}
+  }
+ }catch(_){}
+ const r=await fetch(url,native?{}:{cache:'reload'});
+ if(!r.ok)throw Error('Không tải được '+path);
+ const bytes=new Uint8Array(expected);
+ let n=0;
+ if(r.body?.getReader){
+  const reader=r.body.getReader();
+  while(true){
+   const {done,value}=await reader.read();
+   if(done)break;
+   if(n+value.length>expected){await reader.cancel();throw Error('Sai phiên bản bộ chấm.')}
+   bytes.set(value,n);n+=value.length;counts[path]=[n,expected];progress();
+  }
+ }else{
+  const b=await r.arrayBuffer();n=b.byteLength;
+  if(n===expected)bytes.set(new Uint8Array(b));
+ }
+ if(n!==expected)throw Error('Tệp bộ chấm không đầy đủ. Hãy tải lại.');
+ counts[path]=[n,n];progress();
+ if(cache)try{await cache.put(url,new Response(bytes))}catch(_){}
+ return bytes;
 }
 function progress(){const a=Object.values(counts);let size=a.reduce((s,v)=>s+v[1],0),got=a.reduce((s,v)=>s+v[0],0);if(a.length<2||!size)return;const percent=Math.min(99,Math.floor(got/size*100));if(percent!==lastProgress){lastProgress=percent;send('progress',{percent})}}
 let worker;
