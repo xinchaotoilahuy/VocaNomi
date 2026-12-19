@@ -4711,17 +4711,221 @@ function askAssignedGame(g,res){
 }
 function nq(sec,res,say){if(G.over)return;unsheet();if(G.assignment){askAssignedGame(G,res);return}let w=pick(1)[0];if(w===G.last&&unit().words.length>1)w=pick(1)[0];G.last=w;G.paused=false;G.tmax=G.left=sec;G.cur=ask($("gQ"),w,ok=>{G.cur=null;res(ok)},say)}
 /* xếp chữ: dùng cho cả Quiz và Word Scramble */
+function valleyProps(){return `    <g id="td-tree"><ellipse rx="33" ry="12" fill="#428643" opacity=".48"/><path d="M-6-25H6V0H-6Z" fill="#925738"/><path fill="#197950" d="M0-81Q39-33 34-20Q30-8 0-8T-34-20Q-39-33 0-81Z"/><path fill="#26a958" d="M-31-30Q-30-47 0-84Q27-51 30-35Q16-19 5-27Q-11-15-31-30"/><path fill="#65cb47" d="M-26-41Q-25-57 0-85Q24-57 26-44Q19-38 9-43Q0-32-7-42Q-13-35-26-41"/><path fill="#a5e34e" d="M-16-58Q-10-73 0-85L13-63Q7-57 2-61Q-5-52-16-58"/></g>
+    <g id="td-bush"><ellipse rx="34" ry="12" fill="#479345" opacity=".6"/><path fill="#268e4d" d="M-34-13Q-41-37-18-41Q-8-69 15-49Q37-48 29-29Q52-3 11 0Q-27 4-34-13"/><circle cx="1" cy="-39" r="23" fill="#65bf35"/><circle cx="-19" cy="-25" r="19" fill="#74cc3c"/><circle cx="18" cy="-26" r="16" fill="#53b235"/><path fill="none" stroke-width="7" stroke="#b9ed4b" d="M-31-26q0-10 11-10m7-11q5-10 15-8"/></g>
+    <g id="td-flower"><path d="M0-5V5M-5 0H5" stroke="#fff9e3" stroke-width="7"/><circle r="4" fill="#ffb413"/></g>
+    <g id="td-grass"><path d="M-6 0-12-10-2-5 0-15 3-5 12-10 7 0Z" fill="#6ab73b"/></g>
+    <g id="td-stone"><path d="M-14 0-18-10-8-20 5-22 17-10 15 1Z" fill="#758782"/><path d="M-18-10-8-20 5-22 13-14 0-6Z" fill="#d2d9bc"/><path d="M-17-10-1-6 0-1-14-1Z" fill="#b0bea5"/></g>
+    <g id="td-fence"><path d="M0-22H90M0-10H90" stroke="#985b35" stroke-width="8"/><path d="M0-24H90M0-12H90" stroke="#efae5a" stroke-width="4"/>${[0,45,90].map(x=>`<path transform="translate(${x})" d="M-6 0V-31L0-37 6-31V0Z" fill="#cd813f" stroke="#9e5e3a" stroke-width="2"/><circle cx="${x}" cy="-22" r="2" fill="#6f4438"/>`).join("")}</g>
+    <g id="td-spire"><rect x="-18" y="-50" width="36" height="64" rx="6" fill="#fff9df" stroke="#6a5881" stroke-width="4"/><path d="M7-42H16V10H7" fill="#c1c3db"/><path d="M-25-42 0-85 25-42Z" fill="#319cff" stroke="#3450a4" stroke-width="4"/><path d="M-17-46 0-80-7-46Z" fill="#8ee7ff"/><path d="M0-26v9" stroke="#544670" stroke-width="8"/><circle cy="-85" r="5" fill="#ffe442"/></g>
+`}
+const memoryChest=`<svg class="coffer" viewBox="0 0 144 128" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+ <ellipse class="footprint" cx="72" cy="107" rx="56" ry="10" fill="#063b38" opacity=".5"/>
+ <g class="coffer-body" stroke="#472839" stroke-width="4">
+  <path fill="#8e4026" d="M20 64L46 51 124 58V94L102 108 20 101Z"/>
+  <path fill="#c75e2e" d="M20 64L102 70V108L20 101Z"/>
+  <path stroke="#85391f" stroke-width="3" d="M23 84L100 90 121 79"/>
+  <path stroke="#f49145" stroke-width="2" d="M28 87L94 92M34 76L85 80"/>
+  <path fill="#46253b" d="M20 64L44 51 124 58 102 72Z"/>
+  <path fill="#ffdd6c" stroke="#773c22" stroke-width="2" d="M30 65L51 55 114 59 98 69Z"/>
+  <g class="loot" stroke="none"><path fill="#ffdd59" d="M26 63L19 35 56 50 70 14 82 48 119 28 108 64Z"/><path fill="#fffbb2" d="M37 63L35 47 63 56 69 37 77 55 101 47 94 66Z"/></g>
+  <path fill="#ffc348" stroke-width="3" d="M20 67L31 68V102L20 101ZM90 72L102 72V108L90 107Z"/>
+  <path fill="#c78128" stroke-width="3" d="M102 72L110 67V102L102 108ZM118 62L124 58V94L118 98Z"/>
+  <g class="coffer-lid">
+   <path fill="#f18b36" d="M17 63V53Q18 29 43 29L105 34Q127 35 127 59L103 73Z"/>
+   <path fill="#9b4426" d="M102 71V60Q102 41 91 35L105 34Q127 35 127 59Z"/>
+   <path fill="none" stroke="#ffbc61" stroke-width="6" d="M37 37L87 41"/>
+   <path fill="none" stroke="#ba5027" stroke-width="3" d="M22 50L98 56"/>
+   <path fill="#ffca52" stroke-width="3" d="M17 63V52Q18 28 43 29L53 30Q30 33 30 54V64ZM90 69V55Q90 39 75 32L89 33Q103 39 103 58V72Z"/>
+   <path fill="#fff09f" stroke="none" d="M21 48Q22 34 39 32Q30 36 27 49ZM84 35L90 36Q98 40 99 49L94 48Z"/>
+   <path fill="#ffca52" stroke-width="3" d="M16 57L103 64 127 51V61L103 75 16 67Z"/>
+   <path fill="#b97122" stroke="none" d="M104 65L125 54V60L104 72Z"/>
+   <path fill="#ffdc68" stroke-width="3" d="M46 57L58 54 71 59V78L58 85 46 77Z"/>
+   <path fill="#502940" stroke="none" d="M56 70a4.5 4.5 0 1 1 5 0L63 76H54Z"/>
+  </g>
+  <g fill="#804128" stroke="none"><circle cx="25" cy="95" r="2.3"/><circle cx="96" cy="100" r="2.3"/></g>
+ </g>
+</svg>`;
+function memoryValley(n){
+ const use=(k,x,y,z=1)=>`<use href="#td-${k}" transform="translate(${x} ${y}) scale(${z})"/>`;
+ const side=flip=>`<g transform="${flip?'translate(800 0) scale(-1 1)':''}">
+ ${use('tree',15,108,1.45)}${use('tree',69,97,1.13)}${use('bush',100,111,.84)}${use('fence',133,86,1.3)}${use('tree',285,83,.8)}
+ ${use('stone',327,92)}${use('bush',17,159)}${use('flower',36,132)}${use('flower',74,155,.7)}${use('grass',298,159)}${use('grass',148,42)}
+ </g>`;
+ return `<svg class="vault" viewBox="0 0 800 176" aria-hidden="true" stroke-linejoin="round">
+ <defs><clipPath id="vault-edge"><rect width="800" height="176" rx="26"/></clipPath>${valleyProps()}
+ <g id="vault-stone"><path d="M-24-7-13-23H13L24-7 0 22Z" fill="#35dcfb" stroke="#135682" stroke-width="4"/>
+ <path d="M-21-7-12-21H12L21-7Z" fill="#a4ffff"/><path fill="#128ce7" d="M-20-6H20L0 19Z"/>
+ <path fill="#57eaff" d="M-10-7H10L0 19Z"/><path fill="white" d="M-10-7 0-21 10-7Z"/></g></defs>
+ <g clip-path="url(#vault-edge)"><path fill="#90def8" d="M0 0H800V176H0Z"/>
+ <path fill="#64be89" d="M0 64Q54-18 148 40Q210-32 329 60L510 63Q575-28 681 40Q733-8 800 39V176H0Z"/>
+ <path fill="#a5de51" d="M0 72Q224 22 400 71Q590 24 800 72V176H0Z"/>
+ <path fill="#ffda89" stroke="#d79c5d" stroke-width="5" d="M372 103H428L476 185H324Z"/>
+ ${side(false)}${side(true)}
+ <g transform="translate(400 126)">
+ <ellipse rx="92" ry="21" fill="#73582f" opacity=".28"/>
+ <g class="vault-flag"><path d="M0-75V-120" stroke="#634164" stroke-width="5"/><path fill="#ff4059" d="M0-119L44-114 34-105 44-99H0Z"/></g>
+ ${use('spire',0,-15,1.04)}${use('spire',-52,0,.94)}${use('spire',52,0,.94)}
+ <path fill="#fff3d6" stroke="#665878" stroke-width="5" d="M-38 14V-52H-23V-39H-9V-52H9V-39H23V-52H38V14Z"/>
+ <path fill="#51364e" d="M-19 14V-5a19 19 0 0 1 38 0V14Z"/>
+ <path class="vault-door" fill="#b65b32" stroke="#653e44" stroke-width="4" d="M-17 14V-5a17 17 0 0 1 34 0V14Z M0-22V14M-17 1H17"/>
+ <path fill="#ffd849" stroke="#ae6923" stroke-width="2" d="M0-47 10-35 0-24-10-35Z"/></g>
+ ${Array.from({length:n},(_,i)=>{
+ const count=Math.ceil(n/2),j=i%count;
+ return `<g transform="translate(${i<count?290-89*j:510+89*j} 113)">
+ <ellipse cy="24" rx="32" ry="9" fill="#4e8138"/>
+ <rect x="-31" y="-31" width="62" height="60" rx="18" stroke="#8e673e" stroke-width="4" fill="#ffdf91"/>
+ <path fill="#684741" d="M-24-7-13-23H13L24-7 0 22Z"/>
+ <g class="vault-gem"><use href="#vault-stone"/></g></g>`;
+ }).join('')}</svg>`;
+}
+function deliverGem(box,index,source,last){
+ const scene=box.querySelector('.vault'),gem=scene.querySelectorAll('.vault-gem')[index];
+ const finish=()=>{
+  if(!scene.isConnected)return;
+  gem.classList.add('lit');
+  if(last){
+   scene.classList.add('unlocked');
+   if(!RM)for(const x of [.33,.5,.67]){
+    const rect=scene.getBoundingClientRect();
+    burst("ok",rect.left+rect.width*x,rect.top+rect.height*.48,17);
+   }
+  }
+ };
+ if(RM||!gem.animate){finish();return}
+ const a=source.getBoundingClientRect(),b=gem.getBoundingClientRect(),scale=800/scene.getBoundingClientRect().width;
+ const dx=(a.left+a.width/2-b.left-b.width/2)*scale,dy=(a.top+a.height/2-b.top-b.height/2)*scale;
+ gem.animate([{opacity:1,transform:"translate("+dx+"px,"+dy+"px) scale(1.4)"},{opacity:1,transform:"translate("+dx*.4+"px,-22px) scale(1.65)",offset:.73},{opacity:1,transform:"none"}],{duration:450,easing:"ease-out"}).onfinish=finish;
+}
+
+function riverCrossing(box,n){
+ const prop=(k,x,y,z=1)=>`<use href="#td-${k}" transform="translate(${x} ${y}) scale(${z})"/>`;
+ const bank="M-10-20H226Q250 16 203 60T183 136Q214 172 167 222T206 336H-10Z";
+ const shore=(right)=>`<g transform="${right?'translate(800 0) scale(-1 1)':''}">
+ <path d="${bank}" fill="#abfff6" stroke="#a0f6ec" stroke-width="18"/>
+ <path d="${bank}" fill="#96633f" transform="translate(0 12)"/>
+ <path d="${bank}" fill="#63ac3b" stroke="#538c36" stroke-width="4"/>
+ <path d="${bank}" fill="#a5dd50" transform="translate(-6 -10)"/>
+ <path d="M-15 191Q75 172 173 188" stroke="#e7ac55" stroke-width="70" fill="none"/>
+ <path d="M-15 187Q75 168 173 184" stroke="#ffe095" stroke-width="57" fill="none"/>
+ ${prop('fence',37,140,.91)}${prop('tree',13,99,1.48)}${prop('tree',77,80,1.3)}${prop('bush',140,54,1.15)}
+ ${prop('stone',169,98)}${prop('grass',120,95)}${prop('flower',122,111,.7)}${prop('flower',145,107)}
+ ${prop('bush',18,143)}${prop('stone',135,242)}${prop('grass',93,229)}${prop('tree',38,332,1.65)}${prop('tree',95,312,1.15)}${prop('bush',151,339,1.3)}${prop('flower',54,243)}
+ </g>`;
+ const count=n,step=440/count;
+ box.insertAdjacentHTML('afterbegin',`<svg class="word-river" viewBox="0 0 800 320" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+ <defs>${valleyProps()}<linearGradient id="wc-river" x2="0" y2="1"><stop stop-color="#1898d2"/><stop offset="1" stop-color="#4ae5dc"/></linearGradient></defs>
+ <path fill="url(#wc-river)" d="M0 0H800V320H0Z"/>
+ <path fill="#89f6fc" opacity=".24" d="M265 0Q183 110 255 178T231 320H315Q370 244 308 177T342 0ZM492 0Q569 73 508 155T477 320H553Q497 245 561 164T544 0Z"/>
+ <g class="ripples" fill="none" stroke="#b5ffff" stroke-width="5" opacity=".69"><path d="M278 19h39m8 0h7M422 76h40m9 0h12M258 88h23M334 236h63m11 0h12M436 278h35M542 220h19M224 276h31M530 21h32"/></g>
+ ${[ [344,96,1],[485,239,-.8],[514,53,.68] ].map(([x,y,z])=>`<g transform="translate(${x} ${y}) scale(${z} .9)"><g class="river-fish"><path fill="#0879ac" opacity=".5" d="M-15 0Q1-17 22 0Q1 17-15 0L-27 9V-9Z"/></g></g>`).join('')}
+ ${shore(false)}${shore(true)}
+ <g transform="translate(708 182) scale(1.12)">
+ <ellipse rx="73" ry="20" fill="#875233" opacity=".35"/><path stroke="#75455b" stroke-width="5" d="M0-79V-139"/><path fill="#ff4559" d="M0-140L39-132 26-124 38-116H0Z"/>
+ ${prop('spire',0,-26,1.13)}${prop('spire',-43,-3)}${prop('spire',43,-3)}
+ <path fill="#fff4d8" stroke="#75648e" stroke-width="4" d="M-29 16V-41H-15V-31H-7V-41H7V-31H15V-41H29V16Z"/>
+ <path fill="#593950" stroke="#c39783" stroke-width="4" d="M-16 14V-1a16 16 0 0 1 32 0V14Z"/></g>
+ <path fill="none" stroke="#765039" stroke-width="7" d="M165 148Q400 160 635 148M165 209Q400 221 635 209"/>
+ ${Array.from({length:count},(_,i)=>`<g transform="translate(${180+i*step} 0)"><g class="plank">
+ <rect y="141" width="${step}" height="88" rx="6" fill="#874224"/>
+ <rect y="134" width="${step}" height="86" rx="6" fill="${i%2?'#f7b05b':'#ffca73'}" stroke="#994a2c" stroke-width="4"/>
+ <path d="M6 141H${step-6}" stroke="#ffe29a" stroke-width="5"/><circle cx="${step/2}" cy="207" r="4" fill="#945533"/><text x="${step/2}" y="186" text-anchor="middle" font-weight="900" font-size="${Math.min(34,step*.72)}" fill="#7c401d"></text></g></g>`).join('')}
+ ${[166,634].map(x=>[145,218].map(y=>`<g transform="translate(${x} ${y})"><rect x="-10" y="-29" width="20" height="39" rx="5" fill="#975339"/><ellipse cy="-28" rx="10" ry="6" fill="#ffd491"/><path stroke="#ffcf79" stroke-width="5" d="M-10-15H10M-10-8H10"/></g>`).join('')).join('')}
+ <g class="courier"><ellipse cy="190" rx="38" ry="11" fill="#512738" opacity=".29"/>
+ <g class="knight" stroke="#433754" stroke-width="4">
+ <path fill="#ef4055" d="M0 140Q-32 134-55 173L-34 168-34 180 3 163Z"/>
+ <path fill="#544460" d="M-19 163H17L25 185H6L0 174-7 185H-26Z"/>
+ <rect x="-20" y="130" width="41" height="40" rx="11" fill="#5d83be"/>
+ <path fill="#f43d51" d="M9 94Q-6 47-46 83L-32 85-39 96Q-13 79 0 103Z"/>
+ <path fill="#b8dcf4" d="M-33 131V113A33 32 0 0 1 33 113V136L0 145Z"/>
+ <path stroke="#fff" stroke-width="7" d="M-24 106Q-19 94-7 92"/>
+ <rect x="-12" y="108" width="47" height="23" rx="10" fill="#342c50"/>
+ <path stroke="#ffec7c" stroke-width="6" d="M3 116V122M22 116V122"/>
+ <path fill="#ffbf39" d="M-33 143L-14 138 4 143Q5 170-14 177Q-34 169-33 143Z"/>
+ <path fill="#fff8ca" stroke="none" d="M-14 145L-6 155-14 166-22 155Z"/></g></g></svg>`);
+ const scene=box.firstElementChild,planks=scene.querySelectorAll('.plank'),hero=scene.querySelector('.courier');
+ const anim=(el,frames,duration,delay=0)=>el.animate(frames,{duration,delay,fill:"forwards",easing:"ease-out"});
+ function spray(x,y,delay,water){
+  const group=document.createElementNS(scene.namespaceURI,"g");
+  group.setAttribute("transform","translate("+x+" "+y+")");
+  scene.append(group);
+  const colors=water?["#fff","#9bfcff","#56e7ff"]:["#ffce38","#fff4aa","#ff5981","#a277ff","#fff"];
+  for(let i=0;i<16;i++){
+   const a=Math.PI*(water?1+i/15:2*i/16),r=50+(i%3)*16,dx=Math.cos(a)*r,dy=Math.sin(a)*r;
+   const dot=document.createElementNS(scene.namespaceURI,water?"ellipse":"path");
+   if(water){dot.setAttribute("rx",5);dot.setAttribute("ry",9)}
+   else dot.setAttribute("d",i%3?"M-4-8H4V8H-4Z":"M0-13 4-4 12 0 4 4 0 13-4 4-12 0-4-4Z");
+   dot.setAttribute("fill",colors[i%colors.length]);group.append(dot);
+   anim(dot,[{opacity:0,transform:"scale(.1)"},{opacity:1,offset:.12},{transform:"translate("+dx+"px,"+dy+"px) rotate(120deg)",opacity:1,offset:.6},{transform:"translate("+dx*1.25+"px,"+(dy+68)+"px) rotate(260deg)",opacity:0}],640,delay);
+  }
+  if(water){
+   const ring=document.createElementNS(scene.namespaceURI,"ellipse");
+   for(const [k,v] of Object.entries({rx:65,ry:17,stroke:"#ecffff","stroke-width":6,fill:"none"}))ring.setAttribute(k,v);
+   group.append(ring);anim(ring,[{opacity:1,transform:"scale(.15)"},{opacity:0,transform:"scale(1.4)"}],530,delay);
+  }
+  setTimeout(()=>group.remove(),delay+700);
+ }
+ function collapse(){
+  const knight=hero.lastElementChild;
+  const pieces=Array.from(planks,(p,i)=>{
+   p.style.transformOrigin="center";p.style.transformBox="fill-box";
+   return anim(p,[{opacity:1,transform:"translateY(0)"},{transform:"translateY(-9px)",offset:.18},{opacity:0,transform:"translateY(104px) rotate("+(i%2?66:-57)+"deg)"}],390,145+(n-i)*19);
+  });
+  anim(hero.firstElementChild,[{opacity:1},{opacity:0}],130,180);
+  knight.style.transformBox="fill-box";knight.style.transformOrigin="center";
+  anim(knight,[{transform:"translateY(0)"},{transform:"translateY(-30px) rotate(-18deg)",offset:.28},{transform:"translateY(100px) rotate(-65deg) scale(.55)",opacity:1,offset:.87},{transform:"translateY(113px) scale(0)",opacity:0}],460,145);
+  spray(550,231,493,true);
+  setTimeout(()=>{
+   if(!scene.isConnected)return;
+   hero.style.transition="none";hero.style.transform="translateX(110px)";
+   for(const el of hero.children)el.getAnimations().forEach(a=>a.cancel());
+   planks.forEach((p,i)=>{p.classList.remove("built");pieces[i].cancel()});
+   anim(knight,[{opacity:0,transform:"translateY(-45px)"},{opacity:1,transform:"translateY(0)",offset:.75},{transform:"translateY(-6px)"},{transform:"translateY(0)"}],260);
+   requestAnimationFrame(()=>requestAnimationFrame(()=>hero.style.transition=""));
+  },890);
+ }
+ return (letters,state)=>{
+  const k=letters.length;
+  const progress=state==='wrong'?0:k/n;
+  planks.forEach((p,i)=>{p.classList.toggle('built',i<k&&state!=='wrong');p.lastElementChild.textContent=letters[i]||''});
+  hero.style.transform='translateX('+(110+progress*(state==='right'?590:440))+'px) translateY('+(k&&state!=='right'?-36:0)+'px)';
+  if(!RM&&hero.animate&&state==='fall'){collapse();return}
+  if(!RM&&hero.animate&&state==='right'){
+   spray(633,85,215,false);spray(739,92,395,false);
+   anim(hero.lastElementChild,[{transform:"translateY(0)"},{transform:"translateY(-34px)"},{transform:"translateY(0)"},{transform:"translateY(-20px)"},{transform:"translateY(0)"}],620,265);
+   return;
+  }
+  if(k&&!RM&&hero.animate)hero.lastElementChild.animate([{transform:'translateY(0)'},{transform:'translateY(-18px)'},{transform:'translateY(0)'}],{duration:260});
+ };
+}
+
 function scr(box,w,done){const L=[...w.en.toLowerCase()].filter(c=>/[a-z0-9]/.test(c));let tl=shuffle(L.map((_,i)=>i)),ans=[],h=0,fin=false;if(L.length>1&&tl.every((t,i)=>L[t]===L[i]))tl.reverse();
  box.innerHTML=`<div class="qcenter"><div class="qprompt vi">${esc(w.vi)}</div></div><div class="slots"></div><div class="tiles"></div><div class="row" style="justify-content:center"><button class="btn small" data-sfx="none" data-a="b">Xóa</button><button class="btn small" data-sfx="none" data-a="h">Gợi ý</button><button class="btn small no" data-sfx="none" data-a="k">Bỏ qua</button></div>`;
- if(box.id==="gBody"&&box.dataset.world==="scramble")box.insertAdjacentHTML("afterbegin",skyRun());
  const S=box.querySelector(".slots"),T=box.querySelector(".tiles"),ok0=()=>ans.every((t,i)=>L[t]===L[i]);
- const draw=st=>{const ship=box.querySelector(".arc-ship");if(ship)ship.style.left=(7+86*ans.length/L.length)+"%";let k=0;S.innerHTML=[...w.en].map(c=>{if(/[a-z0-9]/i.test(c)){const v=ans[k]!=null?L[ans[k]]:"";k++;return`<span class="sl ${st||""}">${v}</span>`}return c===" "?'<i class="gap"></i>':`<i class="gap">${esc(c)}</i>`}).join("");
+ const bridge=box.id==="gBody"&&box.dataset.world==="scramble"?riverCrossing(box,L.length):null;
+ const draw=st=>{bridge?.(ans.map(i=>L[i].toUpperCase()),st);let k=0;S.innerHTML=[...w.en].map(c=>{if(/[a-z0-9]/i.test(c)){const v=ans[k]!=null?L[ans[k]]:"";k++;return`<span class="sl ${st||""}">${v}</span>`}return c===" "?'<i class="gap"></i>':`<i class="gap">${esc(c)}</i>`}).join("");
   T.innerHTML=tl.map(t=>`<button class="tile" data-sfx="none" data-t="${t}"${ans.includes(t)||fin?" disabled":""}>${L[t]}</button>`).join("")};
  const end=ok=>{if(fin)return;fin=true;draw(ok?"right":"wrong");if(!ok)S.insertAdjacentHTML("beforeend",`<div class="note" style="width:100%;text-align:center">Đáp án: <b>${esc(w.en)}</b></div>`);box.querySelectorAll(".btn").forEach(x=>x.disabled=true);done(ok,h,S)};
- const chk=()=>{if(ans.length<L.length)return;if(ok0())end(true);else{SFX.answer(false);shake(S,12);setTimeout(()=>{if(!fin){ans=[];draw()}},500)}};
- T.onclick=e=>{const b=e.target.closest(".tile");if(!b||b.disabled||fin)return;ans.push(+b.dataset.t);box.dataset.world==="scramble"?SFX.arcade("tile",ans.length):SFX.tap();draw();chk()};
- box.querySelector('[data-a="b"]').onclick=()=>{if(!fin){if(ans.length&&box.dataset.world==="scramble")SFX.arcade("undo");ans.pop();draw()}};
- box.querySelector('[data-a="h"]').onclick=()=>{if(fin)return;if(!ok0())ans=[];const t=tl.find(t=>!ans.includes(t)&&L[t]===L[ans.length]);if(t!=null){ans.push(t);h++;box.dataset.world==="scramble"?SFX.arcade("hint"):SFX.tap();draw();chk()}};
+ let falling=false;
+ const chk=()=>{
+  if(ans.length<L.length)return;
+  if(ok0()){end(true);return}
+  SFX.answer(false);shake(S,12);
+  if(bridge){
+   falling=true;
+   bridge(ans.map(i=>L[i].toUpperCase()),"fall");
+   box.querySelectorAll(".btn").forEach(x=>x.disabled=true);
+   S.querySelectorAll(".sl").forEach(el=>el.classList.add("wrong"));
+  }
+  setTimeout(()=>{
+   if(fin||!S.isConnected)return;
+   if(bridge){falling=false;box.querySelectorAll(".btn").forEach(x=>x.disabled=false)}
+   ans=[];draw();
+  },bridge&&!RM?1160:500);
+ };
+ T.onclick=e=>{const b=e.target.closest(".tile");if(!b||b.disabled||fin||falling)return;ans.push(+b.dataset.t);box.dataset.world==="scramble"?SFX.arcade("tile",ans.length):SFX.tap();draw();chk()};
+ box.querySelector('[data-a="b"]').onclick=()=>{if(!fin&&!falling){if(ans.length&&box.dataset.world==="scramble")SFX.arcade("undo");ans.pop();draw()}};
+ box.querySelector('[data-a="h"]').onclick=()=>{if(fin||falling)return;if(!ok0())ans=[];const t=tl.find(t=>!ans.includes(t)&&L[t]===L[ans.length]);if(t!=null){ans.push(t);h++;box.dataset.world==="scramble"?SFX.arcade("hint"):SFX.tap();draw();chk()}};
  box.querySelector('[data-a="k"]').onclick=()=>end(false);draw()}
 /* Tower Defense — shared artwork for the menu badge, fortress and build controls. */
 IC.tower=`<g stroke-linejoin="round">
@@ -4971,13 +5175,7 @@ function runTowerDefense(body){
   return `<svg class="td-field" viewBox="0 0 800 472" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
    <defs>
     <linearGradient id="td-lawn" x2="0" y2="1"><stop stop-color="${map.land[0]}"/><stop offset=".5" stop-color="${map.land[1]}"/><stop offset="1" stop-color="${map.land[2]}"/></linearGradient>
-    <g id="td-tree"><ellipse rx="33" ry="12" fill="#428643" opacity=".48"/><path d="M-6-25H6V0H-6Z" fill="#925738"/><path fill="#197950" d="M0-81Q39-33 34-20Q30-8 0-8T-34-20Q-39-33 0-81Z"/><path fill="#26a958" d="M-31-30Q-30-47 0-84Q27-51 30-35Q16-19 5-27Q-11-15-31-30"/><path fill="#65cb47" d="M-26-41Q-25-57 0-85Q24-57 26-44Q19-38 9-43Q0-32-7-42Q-13-35-26-41"/><path fill="#a5e34e" d="M-16-58Q-10-73 0-85L13-63Q7-57 2-61Q-5-52-16-58"/></g>
-    <g id="td-bush"><ellipse rx="34" ry="12" fill="#479345" opacity=".6"/><path fill="#268e4d" d="M-34-13Q-41-37-18-41Q-8-69 15-49Q37-48 29-29Q52-3 11 0Q-27 4-34-13"/><circle cx="1" cy="-39" r="23" fill="#65bf35"/><circle cx="-19" cy="-25" r="19" fill="#74cc3c"/><circle cx="18" cy="-26" r="16" fill="#53b235"/><path fill="none" stroke-width="7" stroke="#b9ed4b" d="M-31-26q0-10 11-10m7-11q5-10 15-8"/></g>
-    <g id="td-flower"><path d="M0-5V5M-5 0H5" stroke="#fff9e3" stroke-width="7"/><circle r="4" fill="#ffb413"/></g>
-    <g id="td-grass"><path d="M-6 0-12-10-2-5 0-15 3-5 12-10 7 0Z" fill="#6ab73b"/></g>
-    <g id="td-stone"><path d="M-14 0-18-10-8-20 5-22 17-10 15 1Z" fill="#758782"/><path d="M-18-10-8-20 5-22 13-14 0-6Z" fill="#d2d9bc"/><path d="M-17-10-1-6 0-1-14-1Z" fill="#b0bea5"/></g>
-    <g id="td-fence"><path d="M0-22H90M0-10H90" stroke="#985b35" stroke-width="8"/><path d="M0-24H90M0-12H90" stroke="#efae5a" stroke-width="4"/>${[0,45,90].map(x=>`<path transform="translate(${x})" d="M-6 0V-31L0-37 6-31V0Z" fill="#cd813f" stroke="#9e5e3a" stroke-width="2"/><circle cx="${x}" cy="-22" r="2" fill="#6f4438"/>`).join("")}</g>
-    <g id="td-spire"><rect x="-18" y="-50" width="36" height="64" rx="6" fill="#fff9df" stroke="#6a5881" stroke-width="4"/><path d="M7-42H16V10H7" fill="#c1c3db"/><path d="M-25-42 0-85 25-42Z" fill="#319cff" stroke="#3450a4" stroke-width="4"/><path d="M-17-46 0-80-7-46Z" fill="#8ee7ff"/><path d="M0-26v9" stroke="#544670" stroke-width="8"/><circle cy="-85" r="5" fill="#ffe442"/></g>
+    ${valleyProps()}
     <path id="td-road" d="${road}"/>${preview?"":Object.keys(monsters).map(slime).join("")}
    </defs>
    <path fill="url(#td-lawn)" d="M0 0H800V472H0Z"/>
@@ -5526,18 +5724,9 @@ function arcSpark(node){
 }
 function arcHit(){
  if(RM||!G||G.id==="tower")return;
- const el=$("gBody").querySelector("canvas,.wmf,.arc-ship");
+ const el=$("gBody").querySelector("canvas,.wmf");
  if(!el)return;
- if(el.matches(".arc-ship")){arcSpark(el);return}
  el.animate?.([{outline:"0 solid #ffda50"},{outline:"5px solid #ffda50",offset:.25},{outline:"9px solid transparent"}],{duration:450});
-}
-function skyRun(){
- return `<div class="arc-track" aria-hidden="true"><svg class="arc-ship" viewBox="0 0 100 70">
- <path fill="#ff732c" d="M41 24L0 35 41 47"/><path fill="#ffed65" d="M40 28L12 35 40 42"/>
- <path fill="#ff4873" stroke="#51285e" stroke-width="4" d="M69 24Q58 4 25 5L37 27V43L25 65Q58 66 69 46Z"/>
- <path fill="#fff7de" stroke="#51285e" stroke-width="4" d="M34 20Q72 10 96 35Q72 60 34 50Z"/><path fill="#ee4574" d="M78 23L93 35 78 47Z"/>
- <circle cx="58" cy="35" r="10" fill="#50dfff" stroke="#4f4988" stroke-width="4"/><circle cx="55" cy="32" r="3" fill="white"/></svg>
- <svg class="arc-planet" viewBox="0 0 60 60"><circle cx="30" cy="30" r="19" fill="#ffb733"/><ellipse cx="30" cy="30" rx="28" ry="7" transform="rotate(-25 30 30)" stroke="#fff0af" stroke-width="4" fill="none"/></svg></div>`;
 }
 function arcMountains(c,y,t,dusk){
  c.save();c.globalAlpha=dusk?.45:.76;
@@ -5812,14 +6001,14 @@ function loop(t){
 scrollTo(0,0);fit();setTimeout(fit,150);setTimeout(fit,500);addEventListener("resize",fit);window.visualViewport?.addEventListener("resize",fit);addEventListener("orientationchange",fit);
 spawn();requestAnimationFrame(loop)}},
 memory:{n:"Memory Match",e:"memory",d:"Lật thẻ, ghép từ tiếng Anh với nghĩa tiếng Việt.",run(b){const g=G,cards=shuffle(pick(6).flatMap(w=>[{w,t:"en"},{w,t:"vi"}])),n=cards.length/2;G.moves=0;G.open=[];G.pairs=0;
- b.innerHTML=`<div class="mem">${cards.map((c,i)=>'<button class="mc" data-sfx="none"></button>').join("")}</div>`;hud();const els=[...b.querySelectorAll(".mc")];
- els.forEach((el,i)=>el.onclick=()=>{const c=cards[i];if(g.lock||el.classList.contains("on")||el.classList.contains("ok"))return;el.classList.add("on");el.textContent=c.t==="en"?c.w.en:c.w.vi;SFX.arcade("flip");if(c.t==="en")speak(c.w.en);g.open.push(i);
+ b.innerHTML=memoryValley(n)+`<div class="mem">${cards.map((c,i)=>'<button class="mc" aria-label="Rương '+(i+1)+'" data-sfx="none">'+memoryChest+'<span class="card-word"></span></button>').join("")}</div>`;hud();const els=[...b.querySelectorAll(".mc")];
+ els.forEach((el,i)=>el.onclick=()=>{const c=cards[i];if(g.lock||el.classList.contains("on")||el.classList.contains("ok"))return;el.classList.remove("missed");el.removeAttribute("aria-label");el.classList.add("on");const word=el.querySelector(".card-word");word.textContent=c.t==="en"?c.w.en:c.w.vi;el.classList.toggle("long-card",word.textContent.length>19);SFX.arcade("flip");if(c.t==="en")speak(c.w.en);g.open.push(i);
   if(g.open.length===2){g.moves++;const[x,y]=g.open.map(k=>cards[k]),o=g.open.slice();g.open=[];g.lock=1;hud();
-   if(x.w===y.w&&x.t!==y.t)setTimeout(()=>{if(G!==g)return;o.forEach(k=>{els[k].classList.remove("on");els[k].classList.add("ok");arcSpark(els[k])});g.lock=0;SFX.arcade("pair");hit(10);if(++g.pairs===n){g.score+=Math.max(0,100-(g.moves-n)*8);gEnd(true)}},350);
-   else setTimeout(()=>{if(G!==g)return;o.forEach(k=>{els[k].classList.remove("on");els[k].textContent=""});g.lock=0;SFX.arcade("apart");miss()},900)}})}},
+   if(x.w===y.w&&x.t!==y.t)setTimeout(()=>{if(G!==g)return;o.forEach(k=>{els[k].classList.remove("on");els[k].classList.add("ok");arcSpark(els[k])});g.lock=0;SFX.arcade("pair");hit(10);deliverGem(b,g.pairs,els[o[1]],g.pairs+1===n);if(++g.pairs===n){g.lock=1;g.score+=Math.max(0,100-(g.moves-n)*8);setTimeout(()=>{if(G===g&&!g.over)gEnd(true)},RM?300:1220)}},RM?350:640);
+   else setTimeout(()=>{if(G!==g)return;o.forEach(k=>{els[k].classList.remove("on");els[k].querySelector(".card-word").textContent="";els[k].setAttribute("aria-label","Rương "+(k+1));els[k].classList.add("missed")});g.lock=0;SFX.arcade("apart");miss()},RM?900:1180)}})}},
 scramble:{n:"Word Scramble",e:"scramble",d:"Xếp các chữ cái bị xáo trộn thành từ đúng. Có gợi ý.",run(b){const ws=pick(8,unit().words.filter(w=>{const n=w.en.replace(/[^a-z]/gi,"").length;return n>=3&&n<=12&&/^[a-z' -]+$/i.test(w.en)})),g=G;if(!ws.length)return bail("Unit này chưa có từ phù hợp để xếp chữ.");G.i=0;
  const go=()=>{if(G!==g)return;unsheet();if(g.i>=ws.length)return gEnd(true);const w=ws[g.i];$("gInfo").textContent=`Từ ${g.i+1}/${ws.length}`;
-  scr(b,w,(ok,h)=>{rec(w,ok);sheet(ok,w);if(ok){hit(Math.max(5,20-h*5));SFX.answer(true);speak(w.en)}else{miss();g.miss.add(w);SFX.answer(false)}g.i++;setTimeout(go,ok?700:1500)})};go()}},
+  scr(b,w,(ok,h)=>{rec(w,ok);sheet(ok,w);if(ok){hit(Math.max(5,20-h*5));SFX.answer(true);speak(w.en)}else{miss();g.miss.add(w);SFX.answer(false)}g.i++;setTimeout(go,ok?(RM?700:1230):1500)})};go()}},
 search:{n:"Word Search",e:"search",d:"Đọc nghĩa, tìm từ tiếng Anh ẩn trong bảng chữ cái. Kéo hoặc chạm 2 đầu.",run(b){const N=10,W=pick(6,unit().words.filter(w=>/^[a-z]{4,9}$/i.test(w.en)));if(W.length<3)return bail("Unit này có quá ít từ đơn để chơi Word Search.");
  const grid=Array(N*N).fill(""),D=[[0,1],[1,0],[1,1]],pos=[];
  W.slice().sort((a,b)=>b.en.length-a.en.length).forEach(w=>{const s=w.en.toUpperCase();for(let t=0;t<300;t++){const[d1,d2]=D[Math.random()*3|0],r=Math.random()*N|0,c=Math.random()*N|0;if(r+d1*(s.length-1)>=N||c+d2*(s.length-1)>=N)continue;
@@ -12800,41 +12989,90 @@ body:has(#tBar:not([hidden])) .vh-image-sheet:has([data-action=apply]) .vh-btnro
 </style>
 <style id="tower-defense-css">
 #gBody[data-world=speed] .wmf{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20480%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Crect%20width%3D%22800%22%20height%3D%22480%22%20fill%3D%22%2388e1ff%22/%3E%3Ccircle%20cx%3D%22667%22%20cy%3D%2278%22%20r%3D%2247%22%20fill%3D%22%23ffdb66%22%20stroke%3D%22%23fff2ad%22%20stroke-width%3D%229%22/%3E%3Cpath%20transform%3D%22translate%28115%2093%29%20scale%281%29%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%20d%3D%22M-68%200Q-83-25-46-26Q-19-78%2015-35Q49-46%2052-21Q85-18%2066%200Z%22/%3E%3Cpath%20transform%3D%22translate%28522%2067%29%20scale%280.6%29%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%20d%3D%22M-68%200Q-83-25-46-26Q-19-78%2015-35Q49-46%2052-21Q85-18%2066%200Z%22/%3E%3Cpath%20transform%3D%22translate%28772%20145%29%20scale%280.8%29%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%20d%3D%22M-68%200Q-83-25-46-26Q-19-78%2015-35Q49-46%2052-21Q85-18%2066%200Z%22/%3E%3Cpath%20fill%3D%22%2390d95c%22%20d%3D%22M0%20256Q155%2038%20341%20231T800%20182V480H0Z%22/%3E%3Cpath%20fill%3D%22%237aca49%22%20d%3D%22M0%20304Q108%20358%20328%20262T800%20304V480H0Z%22/%3E%3Cg%20transform%3D%22translate%2818%20301%29%20scale%281%29%22%3E%3Cellipse%20rx%3D%2255%22%20ry%3D%2212%22%20opacity%3D%22.16%22/%3E%3Cpath%20stroke%3D%22%23904e43%22%20stroke-width%3D%2217%22%20d%3D%22M0%200V-85%22/%3E%3Cpath%20fill%3D%22%23259c5e%22%20d%3D%22M-51-34Q-70-65-40-78Q-51-105-22-112Q0-166%2027-113Q51-110%2041-78Q76-48%2045-29Q0-12-51-34%22/%3E%3Cpath%20fill%3D%22%23fff%22%20opacity%3D%22.3%22%20d%3D%22M-42-69Q-27-118%200-129L-11-87%2015-100Q-5-70-42-69%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2884%20311%29%20scale%280.6%29%22%3E%3Cellipse%20rx%3D%2255%22%20ry%3D%2212%22%20opacity%3D%22.16%22/%3E%3Cpath%20stroke%3D%22%23904e43%22%20stroke-width%3D%2217%22%20d%3D%22M0%200V-85%22/%3E%3Cpath%20fill%3D%22%23259c5e%22%20d%3D%22M-51-34Q-70-65-40-78Q-51-105-22-112Q0-166%2027-113Q51-110%2041-78Q76-48%2045-29Q0-12-51-34%22/%3E%3Cpath%20fill%3D%22%23fff%22%20opacity%3D%22.3%22%20d%3D%22M-42-69Q-27-118%200-129L-11-87%2015-100Q-5-70-42-69%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28775%20281%29%20scale%281.2%29%22%3E%3Cellipse%20rx%3D%2255%22%20ry%3D%2212%22%20opacity%3D%22.16%22/%3E%3Cpath%20stroke%3D%22%23904e43%22%20stroke-width%3D%2217%22%20d%3D%22M0%200V-85%22/%3E%3Cpath%20fill%3D%22%23259c5e%22%20d%3D%22M-51-34Q-70-65-40-78Q-51-105-22-112Q0-166%2027-113Q51-110%2041-78Q76-48%2045-29Q0-12-51-34%22/%3E%3Cpath%20fill%3D%22%23fff%22%20opacity%3D%22.3%22%20d%3D%22M-42-69Q-27-118%200-129L-11-87%2015-100Q-5-70-42-69%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28707%20279%29%20scale%280.52%29%22%3E%3Cellipse%20rx%3D%2255%22%20ry%3D%2212%22%20opacity%3D%22.16%22/%3E%3Cpath%20stroke%3D%22%23904e43%22%20stroke-width%3D%2217%22%20d%3D%22M0%200V-85%22/%3E%3Cpath%20fill%3D%22%23259c5e%22%20d%3D%22M-51-34Q-70-65-40-78Q-51-105-22-112Q0-166%2027-113Q51-110%2041-78Q76-48%2045-29Q0-12-51-34%22/%3E%3Cpath%20fill%3D%22%23fff%22%20opacity%3D%22.3%22%20d%3D%22M-42-69Q-27-118%200-129L-11-87%2015-100Q-5-70-42-69%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28141%20332%29%20scale%280.45%29%22%3E%3Cellipse%20rx%3D%2255%22%20ry%3D%2212%22%20opacity%3D%22.16%22/%3E%3Cpath%20stroke%3D%22%23904e43%22%20stroke-width%3D%2217%22%20d%3D%22M0%200V-85%22/%3E%3Cpath%20fill%3D%22%23259c5e%22%20d%3D%22M-51-34Q-70-65-40-78Q-51-105-22-112Q0-166%2027-113Q51-110%2041-78Q76-48%2045-29Q0-12-51-34%22/%3E%3Cpath%20fill%3D%22%23fff%22%20opacity%3D%22.3%22%20d%3D%22M-42-69Q-27-118%200-129L-11-87%2015-100Q-5-70-42-69%22/%3E%3C/g%3E%3Cpath%20d%3D%22M0%20360Q184%20300%20432%20386T800%20333V480H0Z%22%20fill%3D%22%23173066%22%20opacity%3D%22.15%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M0%20357h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M73%20404h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M146%20451h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M219%20381h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M292%20428h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M365%20358h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M438%20405h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M511%20452h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M584%20382h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M657%20429h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M730%20359h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M3%20406h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M76%20453h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M149%20383h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M222%20430h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M295%20360h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M368%20407h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M441%20454h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M514%20384h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M587%20431h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M660%20361h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M733%20408h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M6%20455h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M79%20385h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M152%20432h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M225%20362h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M298%20409h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M371%20456h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M444%20386h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M517%20433h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M590%20363h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M663%20410h10m-5-5v10%22/%3E%3C/svg%3E") center/100% 100%;border-color:#50af56}
-#gBody[data-world=memory] .mem{background:#0b3040;padding:clamp(9px,2.6vw,30px);border-radius:22px;gap:clamp(7px,1.6vw,16px)}
-#gBody .mem .mc:empty{position:relative;background:linear-gradient(145deg,#188988,#116374);border:2px solid #60cabe;box-shadow:inset 0 3px #ffffff20,0 4px #051f30}
-#gBody .mem .mc:empty:after{content:"";position:absolute;inset:6%;border:1px solid #b0fbe064;border-radius:10px}
-#gBody .mem .mc:empty:before{content:"";position:absolute;inset:23%;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22xMidYMid%20meet%22%3E%3Cpath%20fill%3D%22%230b3448%22%20d%3D%22M7%2036Q31%2034%2050%2047Q69%2034%2093%2036V80Q69%2078%2050%2089Q31%2078%207%2080Z%22/%3E%0A%3Cpath%20fill%3D%22%23e8aa41%22%20d%3D%22M7%2032Q31%2030%2050%2043Q69%2030%2093%2032V75Q69%2073%2050%2084Q31%2073%207%2075Z%22/%3E%0A%3Cpath%20fill%3D%22%23fff7da%22%20d%3D%22M13%2025Q33%2025%2048%2039V77Q33%2065%2013%2066Z%22/%3E%0A%3Cpath%20fill%3D%22%23ffdc84%22%20d%3D%22M87%2025Q67%2025%2052%2039V77Q67%2065%2087%2066Z%22/%3E%0A%3Cpath%20fill%3D%22%23fff7da%22%20d%3D%22M86%2026Q72%2031%2062%2041V67L52%2077V39Q67%2025%2086%2026%22/%3E%0A%3Cpath%20fill%3D%22%23ffcf54%22%20d%3D%22M50%200Q53%2014%2065%2016Q53%2019%2050%2032Q47%2019%2035%2016Q47%2014%2050%200%22/%3E%0A%3Cpath%20fill%3D%22%23e5aa37%22%20d%3D%22M24%2026L32%2028V48L28%2043L24%2046Z%22/%3E%3C/svg%3E") center/contain no-repeat}
-#gBody .mem .mc.ok{background:#c6ffda;color:#135442;border-color:#47d190;box-shadow:0 4px #20986f}
+#vnShell.shell.vn-game #gBody[data-world=scramble]:has(>.tiles){align-items:center;justify-content:flex-start;gap:clamp(12px,2.6dvh,24px);scrollbar-gutter:auto;padding:4px 0 10px}
+#gBody[data-world=scramble]>*{flex:none}
+.word-river{display:block;width:min(100%,800px,80dvh);border-radius:20px;box-shadow:0 5px #508535;margin-top:auto;overflow:hidden}
+.word-river .plank{opacity:0;transform:translateY(-18px)}
+.word-river .built{opacity:1;transform:translateY(0)}
+#gBody[data-world=scramble] .row{margin-bottom:auto;gap:8px}
+#gBody[data-world=scramble] .row .btn{padding-inline:clamp(10px,3vw,22px)}
+#gBody[data-world=scramble] .qcenter{min-height:0;margin:0}
+#gBody[data-world=scramble] .qprompt.vi{font-size:clamp(22px,5vw,34px);line-height:1.2;text-wrap:balance;margin:0}
+#gBody[data-world=scramble] .slots{gap:4px;align-items:center;min-height:0}
+#gBody[data-world=scramble] .sl{width:clamp(19px,5.6vw,38px);height:clamp(30px,7vw,44px);background:var(--paper);border-radius:7px;border:2px solid var(--line);border-bottom-width:4px;font-size:clamp(16px,4vw,22px)}
+#gBody[data-world=scramble] .sl:not(:empty){color:#60351b;background:#ffda8f;border-color:#bf793f}
+#gBody[data-world=scramble] .sl.wrong{background:#ffe1da;color:#ac2828;border-color:#ea7766}
+#gBody[data-world=scramble] .sl.right{background:#cbff9e;color:#215415;border-color:#6aa439}
+#gBody[data-world=scramble] .gap{width:10px}
+#gBody[data-world=scramble] .tiles{gap:10px 6px;max-width:760px;padding-bottom:4px}
+#vnShell.shell.vn-game #gBody[data-world=scramble] .tiles .tile{width:clamp(38px,10vw,54px);height:clamp(44px,10vw,54px);background:linear-gradient(#fff4cc,#ffdb8e);color:#633715;border:2px solid #cc8743;border-radius:11px;box-shadow:inset 0 3px #fff9dc,0 4px #99532a;font-size:clamp(18px,4vw,23px)}
+#vnShell.shell.vn-game #gBody[data-world=scramble] .tile:disabled{box-shadow:none;opacity:.26}
+@media(prefers-reduced-motion:no-preference){
+ .word-river .courier{transition:transform .28s ease-in-out}
+ .word-river .plank{transition:opacity .15s,transform .2s cubic-bezier(.2,.9,.3,1.5)}
+ .word-river .ripples{animation:riverDrift 3s ease-in-out infinite alternate}
+ .word-river .river-fish{animation:riverSwim 5s ease-in-out infinite alternate}
+}
+@keyframes riverDrift{to{transform:translateY(17px)}}
+@keyframes riverSwim{to{transform:translate(48px,-8px)}}
+
+#vnShell.shell.vn-game #gBody[data-world=memory]{align-items:center;gap:clamp(8px,1.6dvh,14px);scrollbar-gutter:auto;padding-bottom:5px}
+.vault{position:relative;z-index:1;pointer-events:none;width:min(100%,800px,86dvh);flex:none;border-radius:18px;box-shadow:0 4px #548e3b;overflow:visible}
+.vault-gem{opacity:0}
+.vault-gem.lit{opacity:1}
+.vault.unlocked .vault-door{transform:scaleX(0)}
+#vnShell.shell.vn-game #gBody[data-world=memory]>.mem{max-width:800px;gap:clamp(7px,1.4dvh,13px);padding:clamp(7px,1.5dvh,14px);padding-bottom:16px;border-radius:19px;background:#164e44;box-shadow:0 4px #0b382f;min-height:230px}
+#gBody .mem .mc{position:relative}
+#gBody .mem .mc:not(.on,.ok){background:radial-gradient(ellipse at 48% 36%,#50aa82,#207563 90%);border:2px solid #73c998;box-shadow:inset 0 3px #ffffff20,0 4px #09362e;overflow:hidden}
+.coffer{position:absolute;inset:0;margin:auto;width:86%;height:94%;max-width:156px;pointer-events:none}
+.coffer-body,.footprint,.coffer-lid,.loot{transform-box:fill-box;transform-origin:center bottom}
+.coffer-lid{transform-origin:85% 45%}
+.coffer .loot,.mc:is(.on,.ok) .coffer{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .mc.on .coffer{animation:chestFade .38s both}
+ .mc.on .coffer-body{animation:chestJump .38s both}
+ .mc.on .footprint{animation:chestShade .38s both}
+ .mc.on .coffer-lid{animation:chestOpen .38s both}
+ .mc.on .loot{animation:chestLight .38s both}
+ .mc.on .card-word{animation:chestWord .16s .28s both}
+ #gBody .mem .mc.on{transition:background-color .16s .2s,border-color .16s .2s}
+ .mc.missed:not(.on,.ok) .coffer-body{animation:chestLand .36s both}
+ .mc.missed:not(.on,.ok) .coffer-lid{animation:chestShut .36s both}
+ .mc.missed:not(.on,.ok) .footprint{animation:chestShadowBack .36s both}
+}
+@keyframes chestJump{0%,100%{transform:none}19%{transform:scale(1.08,.85)}48%{transform:translateY(-12px) scale(.96,1.06)}75%{transform:translateY(-3px)}86%{transform:scale(1.05,.94)}}
+@keyframes chestShade{0%,100%{transform:none}50%{transform:scaleX(.65);opacity:.2}}
+@keyframes chestFade{0%,72%{opacity:1}100%{opacity:0}}
+@keyframes chestOpen{0%,28%{transform:none}67%{transform:translate(5px,-20px) rotate(7deg) scaleY(.49)}100%{transform:translate(5px,-15px) scaleY(.56)}}
+@keyframes chestLight{0%,30%{opacity:0;transform:scaleY(.1)}64%{opacity:1;transform:scaleY(1.2)}100%{opacity:0;transform:scaleY(.85)}}
+@keyframes chestWord{from{opacity:0}to{opacity:1}}
+@keyframes chestLand{from{transform:translateY(-21px)}42%{transform:scale(1.1,.83)}68%{transform:translateY(-5px)}86%{transform:scale(1.03,.96)}to{transform:none}}
+@keyframes chestShut{from{transform:translateY(-15px) scaleY(.6)}42%,100%{transform:none}60%{transform:translateY(-4px)}}
+@keyframes chestShadowBack{from{transform:scaleX(.6);opacity:.15}42%,100%{transform:none}}
+#gBody .mem .mc.ok{background:#d6f6ae;color:#215435;border-color:#90d058;box-shadow:0 4px #578b39}
+#gBody .mem .mc.long-card{font-size:clamp(12px,2.7vw,17px);line-height:1.18}
+@media(orientation:portrait){
+ #vnShell.shell.vn-game #gBody[data-world=memory]>.mem{min-height:320px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .vault-door{transform-box:fill-box;transform-origin:left;transition:transform .35s}
+ .vault.unlocked .vault-flag{animation:arcBounce .5s}
+}
 #gBody[data-world=search]{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20480%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Crect%20width%3D%22800%22%20height%3D%22480%22%20fill%3D%22%238ddfd7%22/%3E%3Ccircle%20cx%3D%22667%22%20cy%3D%2278%22%20r%3D%2247%22%20fill%3D%22%23ffdb66%22%20stroke%3D%22%23fff2ad%22%20stroke-width%3D%229%22/%3E%3Cpath%20transform%3D%22translate%28115%2093%29%20scale%281%29%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%20d%3D%22M-68%200Q-83-25-46-26Q-19-78%2015-35Q49-46%2052-21Q85-18%2066%200Z%22/%3E%3Cpath%20transform%3D%22translate%28522%2067%29%20scale%280.6%29%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%20d%3D%22M-68%200Q-83-25-46-26Q-19-78%2015-35Q49-46%2052-21Q85-18%2066%200Z%22/%3E%3Cpath%20transform%3D%22translate%28772%20145%29%20scale%280.8%29%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%20d%3D%22M-68%200Q-83-25-46-26Q-19-78%2015-35Q49-46%2052-21Q85-18%2066%200Z%22/%3E%3Cpath%20fill%3D%22%2352bd96%22%20d%3D%22M0%20256Q155%2038%20341%20231T800%20182V480H0Z%22/%3E%3Cpath%20fill%3D%22%232f957f%22%20d%3D%22M0%20304Q108%20358%20328%20262T800%20304V480H0Z%22/%3E%3Cg%20transform%3D%22translate%2818%20301%29%20scale%281%29%22%3E%3Cellipse%20rx%3D%2255%22%20ry%3D%2212%22%20opacity%3D%22.16%22/%3E%3Cpath%20stroke%3D%22%23904e43%22%20stroke-width%3D%2217%22%20d%3D%22M0%200V-85%22/%3E%3Cpath%20fill%3D%22%231c625c%22%20d%3D%22M-51-34Q-70-65-40-78Q-51-105-22-112Q0-166%2027-113Q51-110%2041-78Q76-48%2045-29Q0-12-51-34%22/%3E%3Cpath%20fill%3D%22%23fff%22%20opacity%3D%22.3%22%20d%3D%22M-42-69Q-27-118%200-129L-11-87%2015-100Q-5-70-42-69%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2884%20311%29%20scale%280.6%29%22%3E%3Cellipse%20rx%3D%2255%22%20ry%3D%2212%22%20opacity%3D%22.16%22/%3E%3Cpath%20stroke%3D%22%23904e43%22%20stroke-width%3D%2217%22%20d%3D%22M0%200V-85%22/%3E%3Cpath%20fill%3D%22%231c625c%22%20d%3D%22M-51-34Q-70-65-40-78Q-51-105-22-112Q0-166%2027-113Q51-110%2041-78Q76-48%2045-29Q0-12-51-34%22/%3E%3Cpath%20fill%3D%22%23fff%22%20opacity%3D%22.3%22%20d%3D%22M-42-69Q-27-118%200-129L-11-87%2015-100Q-5-70-42-69%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28775%20281%29%20scale%281.2%29%22%3E%3Cellipse%20rx%3D%2255%22%20ry%3D%2212%22%20opacity%3D%22.16%22/%3E%3Cpath%20stroke%3D%22%23904e43%22%20stroke-width%3D%2217%22%20d%3D%22M0%200V-85%22/%3E%3Cpath%20fill%3D%22%231c625c%22%20d%3D%22M-51-34Q-70-65-40-78Q-51-105-22-112Q0-166%2027-113Q51-110%2041-78Q76-48%2045-29Q0-12-51-34%22/%3E%3Cpath%20fill%3D%22%23fff%22%20opacity%3D%22.3%22%20d%3D%22M-42-69Q-27-118%200-129L-11-87%2015-100Q-5-70-42-69%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28707%20279%29%20scale%280.52%29%22%3E%3Cellipse%20rx%3D%2255%22%20ry%3D%2212%22%20opacity%3D%22.16%22/%3E%3Cpath%20stroke%3D%22%23904e43%22%20stroke-width%3D%2217%22%20d%3D%22M0%200V-85%22/%3E%3Cpath%20fill%3D%22%231c625c%22%20d%3D%22M-51-34Q-70-65-40-78Q-51-105-22-112Q0-166%2027-113Q51-110%2041-78Q76-48%2045-29Q0-12-51-34%22/%3E%3Cpath%20fill%3D%22%23fff%22%20opacity%3D%22.3%22%20d%3D%22M-42-69Q-27-118%200-129L-11-87%2015-100Q-5-70-42-69%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28141%20332%29%20scale%280.45%29%22%3E%3Cellipse%20rx%3D%2255%22%20ry%3D%2212%22%20opacity%3D%22.16%22/%3E%3Cpath%20stroke%3D%22%23904e43%22%20stroke-width%3D%2217%22%20d%3D%22M0%200V-85%22/%3E%3Cpath%20fill%3D%22%231c625c%22%20d%3D%22M-51-34Q-70-65-40-78Q-51-105-22-112Q0-166%2027-113Q51-110%2041-78Q76-48%2045-29Q0-12-51-34%22/%3E%3Cpath%20fill%3D%22%23fff%22%20opacity%3D%22.3%22%20d%3D%22M-42-69Q-27-118%200-129L-11-87%2015-100Q-5-70-42-69%22/%3E%3C/g%3E%3Cpath%20d%3D%22M0%20360Q184%20300%20432%20386T800%20333V480H0Z%22%20fill%3D%22%23173066%22%20opacity%3D%22.15%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M0%20357h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M73%20404h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M146%20451h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M219%20381h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M292%20428h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M365%20358h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M438%20405h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M511%20452h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M584%20382h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M657%20429h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M730%20359h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M3%20406h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M76%20453h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M149%20383h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M222%20430h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M295%20360h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M368%20407h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M441%20454h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M514%20384h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M587%20431h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M660%20361h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M733%20408h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M6%20455h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M79%20385h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M152%20432h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M225%20362h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M298%20409h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M371%20456h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M444%20386h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M517%20433h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M590%20363h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M663%20410h10m-5-5v10%22/%3E%3C/svg%3E") center/100% 100%;border-radius:20px;padding:10px}
 #gBody[data-world=search] .ws{padding:6px;background:#703d2c;border:4px solid #edac54;border-radius:18px;box-shadow:0 5px #542d28}
 #gBody .wc:not(.s,.f,.h){background:#fff2cc;border-color:#e6ba75;box-shadow:0 2px #c59254;color:#683b32}
 #gBody .wc.f{background:#83ea90;color:#144935;border-color:#42c984;box-shadow:0 2px #257458}
 #gBody .wc.s{background:#ffca41;border-color:#fff4ab;color:#483329}
 #gBody[data-world=search] .cl{background:var(--paper);border-radius:10px;padding:4px 8px}
-#gBody[data-world=scramble]{border-radius:20px;padding:12px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201000%20800%22%20preserveAspectRatio%3D%22none%22%3E%3Ccircle%20cx%3D%22366%22%20cy%3D%22541%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.69%22/%3E%3Ccircle%20cx%3D%22698%22%20cy%3D%22676%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.62%22/%3E%3Ccircle%20cx%3D%22912%22%20cy%3D%22327%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.75%22/%3E%3Ccircle%20cx%3D%22765%22%20cy%3D%22334%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.39%22/%3E%3Ccircle%20cx%3D%22613%22%20cy%3D%22493%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.65%22/%3E%3Ccircle%20cx%3D%22989%22%20cy%3D%22222%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.82%22/%3E%3Ccircle%20cx%3D%22821%22%20cy%3D%22612%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.59%22/%3E%3Ccircle%20cx%3D%22237%22%20cy%3D%22611%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.55%22/%3E%3Ccircle%20cx%3D%22207%22%20cy%3D%22621%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.32%22/%3E%3Ccircle%20cx%3D%2298%22%20cy%3D%22413%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.57%22/%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%2279%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.43%22/%3E%3Ccircle%20cx%3D%22171%22%20cy%3D%22529%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.80%22/%3E%3Ccircle%20cx%3D%22888%22%20cy%3D%22175%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.85%22/%3E%3Ccircle%20cx%3D%22538%22%20cy%3D%220%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.26%22/%3E%3Ccircle%20cx%3D%22388%22%20cy%3D%22498%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.47%22/%3E%3Ccircle%20cx%3D%22388%22%20cy%3D%22204%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.30%22/%3E%3Ccircle%20cx%3D%22175%22%20cy%3D%22265%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.74%22/%3E%3Ccircle%20cx%3D%22976%22%20cy%3D%22571%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.39%22/%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%22429%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.42%22/%3E%3Ccircle%20cx%3D%221%22%20cy%3D%22384%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.51%22/%3E%3Ccircle%20cx%3D%2263%22%20cy%3D%22421%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.30%22/%3E%3Ccircle%20cx%3D%22851%22%20cy%3D%22380%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.69%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%22700%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.84%22/%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%22225%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.51%22/%3E%3Ccircle%20cx%3D%22249%22%20cy%3D%22109%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.57%22/%3E%3Ccircle%20cx%3D%22694%22%20cy%3D%22609%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.36%22/%3E%3Ccircle%20cx%3D%22343%22%20cy%3D%22405%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.46%22/%3E%3Ccircle%20cx%3D%2265%22%20cy%3D%22693%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.44%22/%3E%3Ccircle%20cx%3D%22995%22%20cy%3D%22544%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.35%22/%3E%3Ccircle%20cx%3D%22318%22%20cy%3D%22229%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.30%22/%3E%3Ccircle%20cx%3D%22906%22%20cy%3D%22537%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.35%22/%3E%3Ccircle%20cx%3D%22718%22%20cy%3D%22400%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.77%22/%3E%3Ccircle%20cx%3D%22614%22%20cy%3D%2249%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.32%22/%3E%3Ccircle%20cx%3D%22582%22%20cy%3D%22323%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.83%22/%3E%3Ccircle%20cx%3D%22482%22%20cy%3D%22391%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.62%22/%3E%3Ccircle%20cx%3D%22556%22%20cy%3D%22155%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.56%22/%3E%3Ccircle%20cx%3D%22268%22%20cy%3D%22402%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.63%22/%3E%3Ccircle%20cx%3D%22303%22%20cy%3D%22482%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.32%22/%3E%3Ccircle%20cx%3D%22559%22%20cy%3D%22454%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.83%22/%3E%3Ccircle%20cx%3D%22732%22%20cy%3D%22256%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.70%22/%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22689%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.54%22/%3E%3Ccircle%20cx%3D%22935%22%20cy%3D%22329%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.50%22/%3E%3Ccircle%20cx%3D%22273%22%20cy%3D%22616%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.58%22/%3E%3Ccircle%20cx%3D%22133%22%20cy%3D%22461%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.37%22/%3E%3Ccircle%20cx%3D%22539%22%20cy%3D%2283%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.47%22/%3E%3Ccircle%20cx%3D%22867%22%20cy%3D%22343%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.38%22/%3E%3Ccircle%20cx%3D%22819%22%20cy%3D%2278%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.64%22/%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22262%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.47%22/%3E%3Ccircle%20cx%3D%22989%22%20cy%3D%22438%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.49%22/%3E%3Ccircle%20cx%3D%22948%22%20cy%3D%22553%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.37%22/%3E%3Ccircle%20cx%3D%22547%22%20cy%3D%22501%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.49%22/%3E%3Ccircle%20cx%3D%22800%22%20cy%3D%22386%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.68%22/%3E%3Ccircle%20cx%3D%22724%22%20cy%3D%22445%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.74%22/%3E%3Ccircle%20cx%3D%22772%22%20cy%3D%22681%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.31%22/%3E%3Ccircle%20cx%3D%22646%22%20cy%3D%2296%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.63%22/%3E%3Ccircle%20cx%3D%22922%22%20cy%3D%2244%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.73%22/%3E%3Ccircle%20cx%3D%22966%22%20cy%3D%22608%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.43%22/%3E%3Ccircle%20cx%3D%22617%22%20cy%3D%22172%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.69%22/%3E%3Ccircle%20cx%3D%22796%22%20cy%3D%22200%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.65%22/%3E%3Ccircle%20cx%3D%22733%22%20cy%3D%22730%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.39%22/%3E%3Ccircle%20cx%3D%22227%22%20cy%3D%22439%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.74%22/%3E%3Ccircle%20cx%3D%22521%22%20cy%3D%22643%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.36%22/%3E%3Ccircle%20cx%3D%22929%22%20cy%3D%22202%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.68%22/%3E%3Ccircle%20cx%3D%22668%22%20cy%3D%2282%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.61%22/%3E%3Ccircle%20cx%3D%22446%22%20cy%3D%22297%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.62%22/%3E%3Ccircle%20cx%3D%22838%22%20cy%3D%22707%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.55%22/%3E%3Ccircle%20cx%3D%22282%22%20cy%3D%22595%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.29%22/%3E%3Ccircle%20cx%3D%2268%22%20cy%3D%22224%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.70%22/%3E%3Ccircle%20cx%3D%22227%22%20cy%3D%22211%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.70%22/%3E%3Ccircle%20cx%3D%22780%22%20cy%3D%22659%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.47%22/%3E%3Ccircle%20cx%3D%22233%22%20cy%3D%22343%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.58%22/%3E%3Ccircle%20cx%3D%22608%22%20cy%3D%22197%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.70%22/%3E%3Ccircle%20cx%3D%22528%22%20cy%3D%22346%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.63%22/%3E%3Ccircle%20cx%3D%22587%22%20cy%3D%22262%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.73%22/%3E%3Ccircle%20cx%3D%22434%22%20cy%3D%22343%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.60%22/%3E%3Ccircle%20cx%3D%22518%22%20cy%3D%22674%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.59%22/%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%22351%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.47%22/%3E%3Ccircle%20cx%3D%22746%22%20cy%3D%22552%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.34%22/%3E%3Ccircle%20cx%3D%22946%22%20cy%3D%22612%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.29%22/%3E%3Ccircle%20cx%3D%22841%22%20cy%3D%22261%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.53%22/%3E%3Ccircle%20cx%3D%22987%22%20cy%3D%22164%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.81%22/%3E%3Ccircle%20cx%3D%22357%22%20cy%3D%22558%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.83%22/%3E%3Ccircle%20cx%3D%22146%22%20cy%3D%22143%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.47%22/%3E%3Ccircle%20cx%3D%22954%22%20cy%3D%22123%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.47%22/%3E%3Ccircle%20cx%3D%22432%22%20cy%3D%22703%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.75%22/%3E%3Ccircle%20cx%3D%22111%22%20cy%3D%22714%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.41%22/%3E%3Ccircle%20cx%3D%22878%22%20cy%3D%22470%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.35%22/%3E%3Ccircle%20cx%3D%22675%22%20cy%3D%2294%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.37%22/%3E%3Ccircle%20cx%3D%22331%22%20cy%3D%22514%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.54%22/%3E%3Ccircle%20cx%3D%22404%22%20cy%3D%22732%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.71%22/%3E%3Ccircle%20cx%3D%22237%22%20cy%3D%22507%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.47%22/%3E%3Ccircle%20cx%3D%222%22%20cy%3D%22706%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.74%22/%3E%3Ccircle%20cx%3D%22599%22%20cy%3D%22531%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.31%22/%3E%3Ccircle%20cx%3D%22305%22%20cy%3D%22147%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.42%22/%3E%3Ccircle%20cx%3D%22665%22%20cy%3D%22210%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.67%22/%3E%3Ccircle%20cx%3D%22799%22%20cy%3D%22498%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.33%22/%3E%3Ccircle%20cx%3D%22188%22%20cy%3D%22530%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.56%22/%3E%3Ccircle%20cx%3D%22818%22%20cy%3D%22259%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.62%22/%3E%3Ccircle%20cx%3D%22193%22%20cy%3D%2281%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.45%22/%3E%3Ccircle%20cx%3D%22237%22%20cy%3D%22412%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.35%22/%3E%3Ccircle%20cx%3D%22878%22%20cy%3D%22527%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.67%22/%3E%3Ccircle%20cx%3D%22325%22%20cy%3D%22238%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.43%22/%3E%3Ccircle%20cx%3D%22429%22%20cy%3D%22400%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.27%22/%3E%3Ccircle%20cx%3D%22365%22%20cy%3D%22726%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.55%22/%3E%3Ccircle%20cx%3D%22650%22%20cy%3D%22327%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.59%22/%3E%3Ccircle%20cx%3D%22519%22%20cy%3D%22704%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.32%22/%3E%3Ccircle%20cx%3D%2268%22%20cy%3D%22100%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.80%22/%3E%3Ccircle%20cx%3D%22387%22%20cy%3D%22519%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.46%22/%3E%3Ccircle%20cx%3D%2289%22%20cy%3D%22123%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.72%22/%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%22620%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.29%22/%3E%3Ccircle%20cx%3D%22742%22%20cy%3D%22402%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.48%22/%3E%3Ccircle%20cx%3D%22147%22%20cy%3D%22341%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.80%22/%3E%3Ccircle%20cx%3D%22289%22%20cy%3D%22694%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.44%22/%3E%3Ccircle%20cx%3D%22576%22%20cy%3D%22242%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.81%22/%3E%3Ccircle%20cx%3D%22836%22%20cy%3D%22362%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.56%22/%3E%3Ccircle%20cx%3D%22896%22%20cy%3D%22506%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.77%22/%3E%3Ccircle%20cx%3D%22113%22%20cy%3D%2255%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.47%22/%3E%3Ccircle%20cx%3D%223%22%20cy%3D%22379%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.45%22/%3E%3Ccircle%20cx%3D%22719%22%20cy%3D%22611%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.27%22/%3E%3Ccircle%20cx%3D%22717%22%20cy%3D%22196%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.70%22/%3E%3Ccircle%20cx%3D%22710%22%20cy%3D%22654%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.81%22/%3E%3Ccircle%20cx%3D%22354%22%20cy%3D%22335%22%20r%3D%221.4%22%20fill%3D%22white%22%20opacity%3D%220.58%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%22397%22%20r%3D%221%22%20fill%3D%22white%22%20opacity%3D%220.51%22/%3E%3Ccircle%20cx%3D%22881%22%20cy%3D%22558%22%20r%3D%222%22%20fill%3D%22white%22%20opacity%3D%220.41%22/%3E%3Ccircle%20cx%3D%22466%22%20cy%3D%22603%22%20r%3D%220.8%22%20fill%3D%22white%22%20opacity%3D%220.81%22/%3E%3Cpath%20transform%3D%22translate%2887%2082%29%22%20fill%3D%22%23a6e7ff%22%20d%3D%22M0%20-8L1%20-1%207%200%201%201%200%208%20-1%201%20-7%200%20-1%20-1Z%22/%3E%3Cpath%20transform%3D%22translate%28368%20135%29%22%20fill%3D%22%23a6e7ff%22%20d%3D%22M0%20-8L1%20-1%207%200%201%201%200%208%20-1%201%20-7%200%20-1%20-1Z%22/%3E%3Cpath%20transform%3D%22translate%28790%2060%29%22%20fill%3D%22%23a6e7ff%22%20d%3D%22M0%20-8L1%20-1%207%200%201%201%200%208%20-1%201%20-7%200%20-1%20-1Z%22/%3E%3Cpath%20transform%3D%22translate%28921%20471%29%22%20fill%3D%22%23a6e7ff%22%20d%3D%22M0%20-8L1%20-1%207%200%201%201%200%208%20-1%201%20-7%200%20-1%20-1Z%22/%3E%3Cpath%20transform%3D%22translate%28160%20562%29%22%20fill%3D%22%23a6e7ff%22%20d%3D%22M0%20-8L1%20-1%207%200%201%201%200%208%20-1%201%20-7%200%20-1%20-1Z%22/%3E%3Cpath%20transform%3D%22translate%28580%20325%29%22%20fill%3D%22%23a6e7ff%22%20d%3D%22M0%20-8L1%20-1%207%200%201%201%200%208%20-1%201%20-7%200%20-1%20-1Z%22/%3E%3Cpath%20transform%3D%22translate%28730%20608%29%22%20fill%3D%22%23a6e7ff%22%20d%3D%22M0%20-8L1%20-1%207%200%201%201%200%208%20-1%201%20-7%200%20-1%20-1Z%22/%3E%3Cg%20fill%3D%22%23a9e9ff%22%3E%3Cpath%20d%3D%22M625%2098l120%20-47%20-115%2050Z%22%20opacity%3D%22.42%22/%3E%3Ccircle%20cx%3D%22626%22%20cy%3D%22100%22%20r%3D%223%22/%3E%3C/g%3E%0A%3Cpath%20fill%3D%22%23c48294%22%20d%3D%22M0%20658L116%20702%20148%20698%20310%20752%20645%20761%20862%20702%20909%20706%201000%20660V800H0Z%22/%3E%0A%3Cpath%20fill%3D%22%2366558f%22%20d%3D%22M0%20650L82%20702%20123%20713%20169%20709%20264%20752%20492%20783%20739%20749%20869%20714%201000%20634V800H0Z%22/%3E%0A%3Cpath%20fill%3D%22%23393d77%22%20d%3D%22M0%20701L62%20729%20113%20733%20186%20758%20455%20788%20746%20770%20915%20729%201000%20705V800H0Z%22/%3E%0A%3Cpath%20fill%3D%22%2318264f%22%20d%3D%22M0%20729L90%20763%20283%20786%20477%20798%20785%20784%20928%20754%201000%20737V800H0Z%22/%3E%3C/svg%3E") center/100% 100% no-repeat,linear-gradient(#091b40,#193467 48%,#535496 73%,#ec9189 91%,#ffca8a)}
-#gBody[data-world=scramble] .qprompt{color:white;text-shadow:0 3px #35236d}
-#gBody[data-world=scramble] .tile:not(:disabled){background:#ffd35a;border-color:#fff2ac;color:#673514;box-shadow:0 5px #cf702d}
-#gBody[data-world=scramble] .slots{background:#07193888;border-radius:16px;padding:9px;color:white}
-#gBody[data-world=scramble] .sl:not(.wrong,.right){background:#f0f9ff;color:#14305c;border-color:#7ebbe2;border-radius:6px}
-#gBody[data-world=scramble] .note{color:white}
-.arc-track{margin-inline:auto;align-self:center;width:min(90%,670px);height:clamp(35px,10dvh,100px);position:relative;flex:none}
-.arc-track:before{content:"";position:absolute;top:50%;left:6%;right:6%;border-top:2px dashed #9ae5ff9c}
-.arc-track svg{height:100%;position:absolute;max-width:15%;left:93%;transform:translateX(-50%)}
-.arc-track .arc-ship{z-index:1;left:7%}
 #gBody .hmlife{position:relative;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20480%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Crect%20width%3D%22800%22%20height%3D%22480%22%20fill%3D%22%2395e6ff%22/%3E%3Ccircle%20cx%3D%22667%22%20cy%3D%2278%22%20r%3D%2247%22%20fill%3D%22%23ffdb66%22%20stroke%3D%22%23fff2ad%22%20stroke-width%3D%229%22/%3E%3Cpath%20transform%3D%22translate%28115%2093%29%20scale%281%29%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%20d%3D%22M-68%200Q-83-25-46-26Q-19-78%2015-35Q49-46%2052-21Q85-18%2066%200Z%22/%3E%3Cpath%20transform%3D%22translate%28522%2067%29%20scale%280.6%29%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%20d%3D%22M-68%200Q-83-25-46-26Q-19-78%2015-35Q49-46%2052-21Q85-18%2066%200Z%22/%3E%3Cpath%20transform%3D%22translate%28772%20145%29%20scale%280.8%29%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%20d%3D%22M-68%200Q-83-25-46-26Q-19-78%2015-35Q49-46%2052-21Q85-18%2066%200Z%22/%3E%3Cpath%20fill%3D%22%2359c6d9%22%20d%3D%22M0%20256Q155%2038%20341%20231T800%20182V480H0Z%22/%3E%3Cpath%20fill%3D%22%2339a7d9%22%20d%3D%22M0%20304Q108%20358%20328%20262T800%20304V480H0Z%22/%3E%3Cg%20transform%3D%22translate%2818%20301%29%20scale%281%29%22%3E%3Cellipse%20rx%3D%2255%22%20ry%3D%2212%22%20opacity%3D%22.16%22/%3E%3Cpath%20stroke%3D%22%23904e43%22%20stroke-width%3D%2217%22%20d%3D%22M0%200V-85%22/%3E%3Cpath%20fill%3D%22%2315969d%22%20d%3D%22M-51-34Q-70-65-40-78Q-51-105-22-112Q0-166%2027-113Q51-110%2041-78Q76-48%2045-29Q0-12-51-34%22/%3E%3Cpath%20fill%3D%22%23fff%22%20opacity%3D%22.3%22%20d%3D%22M-42-69Q-27-118%200-129L-11-87%2015-100Q-5-70-42-69%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2884%20311%29%20scale%280.6%29%22%3E%3Cellipse%20rx%3D%2255%22%20ry%3D%2212%22%20opacity%3D%22.16%22/%3E%3Cpath%20stroke%3D%22%23904e43%22%20stroke-width%3D%2217%22%20d%3D%22M0%200V-85%22/%3E%3Cpath%20fill%3D%22%2315969d%22%20d%3D%22M-51-34Q-70-65-40-78Q-51-105-22-112Q0-166%2027-113Q51-110%2041-78Q76-48%2045-29Q0-12-51-34%22/%3E%3Cpath%20fill%3D%22%23fff%22%20opacity%3D%22.3%22%20d%3D%22M-42-69Q-27-118%200-129L-11-87%2015-100Q-5-70-42-69%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28775%20281%29%20scale%281.2%29%22%3E%3Cellipse%20rx%3D%2255%22%20ry%3D%2212%22%20opacity%3D%22.16%22/%3E%3Cpath%20stroke%3D%22%23904e43%22%20stroke-width%3D%2217%22%20d%3D%22M0%200V-85%22/%3E%3Cpath%20fill%3D%22%2315969d%22%20d%3D%22M-51-34Q-70-65-40-78Q-51-105-22-112Q0-166%2027-113Q51-110%2041-78Q76-48%2045-29Q0-12-51-34%22/%3E%3Cpath%20fill%3D%22%23fff%22%20opacity%3D%22.3%22%20d%3D%22M-42-69Q-27-118%200-129L-11-87%2015-100Q-5-70-42-69%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28707%20279%29%20scale%280.52%29%22%3E%3Cellipse%20rx%3D%2255%22%20ry%3D%2212%22%20opacity%3D%22.16%22/%3E%3Cpath%20stroke%3D%22%23904e43%22%20stroke-width%3D%2217%22%20d%3D%22M0%200V-85%22/%3E%3Cpath%20fill%3D%22%2315969d%22%20d%3D%22M-51-34Q-70-65-40-78Q-51-105-22-112Q0-166%2027-113Q51-110%2041-78Q76-48%2045-29Q0-12-51-34%22/%3E%3Cpath%20fill%3D%22%23fff%22%20opacity%3D%22.3%22%20d%3D%22M-42-69Q-27-118%200-129L-11-87%2015-100Q-5-70-42-69%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28141%20332%29%20scale%280.45%29%22%3E%3Cellipse%20rx%3D%2255%22%20ry%3D%2212%22%20opacity%3D%22.16%22/%3E%3Cpath%20stroke%3D%22%23904e43%22%20stroke-width%3D%2217%22%20d%3D%22M0%200V-85%22/%3E%3Cpath%20fill%3D%22%2315969d%22%20d%3D%22M-51-34Q-70-65-40-78Q-51-105-22-112Q0-166%2027-113Q51-110%2041-78Q76-48%2045-29Q0-12-51-34%22/%3E%3Cpath%20fill%3D%22%23fff%22%20opacity%3D%22.3%22%20d%3D%22M-42-69Q-27-118%200-129L-11-87%2015-100Q-5-70-42-69%22/%3E%3C/g%3E%3Cpath%20d%3D%22M0%20360Q184%20300%20432%20386T800%20333V480H0Z%22%20fill%3D%22%23173066%22%20opacity%3D%22.15%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M0%20357h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M73%20404h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M146%20451h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M219%20381h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M292%20428h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M365%20358h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M438%20405h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M511%20452h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M584%20382h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M657%20429h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M730%20359h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M3%20406h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M76%20453h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M149%20383h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M222%20430h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M295%20360h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M368%20407h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M441%20454h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M514%20384h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M587%20431h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M660%20361h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M733%20408h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M6%20455h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M79%20385h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M152%20432h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M225%20362h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M298%20409h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M371%20456h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M444%20386h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%226%22%20d%3D%22M517%20433h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23fff4b3%22%20stroke-width%3D%226%22%20d%3D%22M590%20363h10m-5-5v10%22/%3E%3Cpath%20stroke%3D%22%23ffd164%22%20stroke-width%3D%226%22%20d%3D%22M663%20410h10m-5-5v10%22/%3E%3C/svg%3E") center/100% 100%;border-radius:20px;width:min(100%,660px);overflow:hidden;padding:4px}
 #gBody .hmlife .gal{background:#fffbdeed;border-radius:15px;padding:6px}
 #gBody .hmlife .hmn{background:var(--paper);border-radius:16px;padding:2px 12px}
 #gBody .hm .key:not(:disabled){border-color:#63c2dc;box-shadow:0 3px #2989ad}
 @media(prefers-reduced-motion:no-preference){
- .arc-ship{transition:left .36s cubic-bezier(.16,.8,.32,1.13);animation:arcBob 1.4s ease-in-out infinite}
- #gBody .mc.on{animation:arcFlip .3s ease-out}
  #gBody .wc.f{animation:arcBounce .35s var(--delay) both}
- #gBody .mc.ok,#gBody .hm .key.right,#gBody[data-world=scramble] .sl:not(:empty){animation:arcBounce .3s}
- #gBody .mc:empty:hover:before{animation:arcBob 1s infinite}
+ #gBody .hm .key.right{animation:arcBounce .3s}
 }
 @keyframes arcBounce{50%{transform:translateY(-5px) scale(1.08)}}
-@keyframes arcBob{50%{margin-top:-5px;rotate:4deg}}
-@keyframes arcFlip{from{transform:perspective(500px) rotateY(-85deg)}}
 #vnShell.shell.vn-game:has(#gBody[data-world])~.pet{display:none!important}
 #gBody .hmlife .gal{background:transparent}
 #gBody .gal .fg>.fr{stroke:#80432e}
@@ -12844,7 +13082,6 @@ body:has(#tBar:not([hidden])) .vh-image-sheet:has([data-action=apply]) .vh-btnro
 @keyframes arcTrace{from{stroke-dashoffset:1}}
 #gBody .mem .mc.on{background:#fff8db;color:#442d63;border-color:#ffcd50;box-shadow:0 4px #cf843e}
 #gBody .mem .mc.on,#gBody .mem .mc.ok{overflow:auto}
-#gBody[data-world=scramble] .row{position:relative;z-index:1}
 @media(orientation:portrait){
  #vnShell.shell.vn-game #gBody[data-world=memory]>.mem{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
  #vnShell.shell.vn-game #gBody[data-world=boss]>#gQ .opts{gap:7px}
