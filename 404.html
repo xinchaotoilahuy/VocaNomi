@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><title>Voc Hub</title>
+<script>
+// GitHub Pages serves this document for a first visit before the worker is active.
+const parts=location.pathname.split("/");
+const route=new RegExp("^(?:tieng-anh-[6-9]|eng[6-9]|c[a-z0-9]+)/(?:home|learn|list|quiz|game|ai|class|ranking|programs|settings|lab|dex|help|edit)(?:/[a-zA-Z0-9_-]+){0,2}/?$");
+const i=parts.findIndex((_,n)=>route.test(parts.slice(n).join("/")));
+if(i>0){
+ const url=new URL(location.href);
+ url.pathname=parts.slice(0,i).join("/")+"/";
+ url.searchParams.set("__vh",parts.slice(i).join("/"));
+ url.hash="";
+ location.replace(url);
+}
+</script>
+<body><script>if(i<0)document.body.append("Không tìm thấy trang này.")</script></body></html>

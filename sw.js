@@ -1,4 +1,4 @@
-const SHELL_CACHE='vocanomi-shell-v13';
+const SHELL_CACHE='vocanomi-shell-v14';
 const ASSET_CACHE='vocanomi-assets-v1';
 const READER=[
   "./pronunciada/text-worker.js",
@@ -44,14 +44,15 @@ self.addEventListener('fetch',event=>{
   })());
   return;
  }
- if(request.mode==='navigate'&&(relative===''||relative==='index.html')){
+ const deep=request.mode==='navigate'&&new RegExp('^(?:tieng-anh-[6-9]|eng[6-9]|c[a-z0-9]+)/(?:home|learn|list|quiz|game|ai|class|ranking|programs|settings|lab|dex|help|edit)(?:/[a-zA-Z0-9_-]+){0,2}/?$').test(relative);
+ if(deep||request.mode==='navigate'&&(relative===''||relative==='index.html')){
   event.respondWith((async()=>{
    const cache=await caches.open(SHELL_CACHE).catch(()=>null);
    const saved=await cache?.match('./index.html').catch(()=>null);
    const controller=new AbortController();
    const timeout=saved?setTimeout(()=>controller.abort(),5000):null;
    try{
-    const response=await fetch(request,{signal:controller.signal});
+    const response=await fetch(deep?new URL('index.html',scope):request,{signal:controller.signal});
     if(!response.ok)return saved||response;
     if(cache&&!response.redirected&&response.headers.get('content-type')?.includes('text/html')){
      event.waitUntil(cache.put('./index.html',response.clone()).catch(()=>{}));
