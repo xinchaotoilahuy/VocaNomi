@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"><head>
-<meta name="vocanomi-build" content="20261216.3">
+<meta name="vocanomi-build" content="20261219.3">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./app-icon-192.png"><meta charset="utf-8">
 <script>try{var j=sessionStorage.getItem("duoWipe");if(j){var o=JSON.parse(j);if(/^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%\/]+\))$/i.test(o.c)&&!matchMedia("(prefers-reduced-motion:reduce)").matches){var st=document.createElement("style");st.id="duo-pre";st.textContent="html{background:"+o.c+"!important}body{visibility:hidden!important}";document.head.appendChild(st)}}}catch(e){}</script>
@@ -312,7 +312,7 @@ pre.fmt{margin:0;padding:12px 14px;background:var(--grid);border:2px dashed var(
 .gw{position:relative;display:flex}.gw>.gcard{flex:1;min-width:0;padding-top:40px}.gw>.gcard>span{display:none}
 .ginfo{position:absolute;top:8px;left:8px;z-index:2;width:28px;height:28px;border-radius:50%;border:2px solid var(--blue-edge);background:var(--ink-soft);color:var(--ink);font-weight:900;font-size:1rem;line-height:1;display:grid;place-items:center;padding:0;box-shadow:0 2px 0 var(--blue-edge)}
 .ginfo:active{transform:translateY(2px);box-shadow:none}
-.gh-t{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.15rem}.gh-t .ginfo{position:static;flex:none}
+.gh-t{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.15rem}.gh-t .ginfo{position:relative;inset:auto;flex:none}
 .gh-d{margin:0;line-height:1.55;font-weight:600}
 .wm{display:flex;flex-direction:column;gap:10px}
 .wm .qcenter{min-height:8.4rem;justify-content:center;box-sizing:border-box}.wm .lbl{min-height:1.3em}.wm .qprompt{font-size:clamp(1.8rem,7vw,2.4rem)}.wm .qprompt.vi{font-size:1.5rem}
@@ -4469,7 +4469,7 @@ const dayHas=d=>P.days.includes(d)||gDays().includes(d);
 const streak=()=>{let n=0,d=new Date();if(!dayHas(iso(d)))d.setDate(d.getDate()-1);while(dayHas(iso(d))){n++;d.setDate(d.getDate()-1)}return n};
 const ACH=[["first","leaf","Khởi động","Trả lời đúng câu đầu tiên",()=>P.st.c>=1],["c100","target","Xạ thủ","100 câu đúng",()=>P.st.c>=100],["c500","target","Thiện xạ","500 câu đúng",()=>P.st.c>=500],
 ["cb10","flame","Combo 10","10 câu đúng liên tiếp",()=>P.st.mc>=10],["lv5","star","Cấp 5","Đạt cấp 5",()=>lvl(P.xp)>=5],["lv10","crown","Cấp 10","Đạt cấp 10",()=>lvl(P.xp)>=10],
-["all","gem","Nhà thám hiểm","Chơi đủ 8 trò chơi",()=>P.games.length>=8],["pf","hund","Hoàn hảo","Quiz từ 8 câu đúng hết",()=>P.st.pf>=1],["nd","heart","Thoát chết","Thắng một từ Hangman khi chỉ còn 1 lượt",()=>P.st.nd>=1],["hp5","hangman","Nhà tiên tri","5 từ Hangman không mất nét nào",()=>P.st.hp>=5],["boss","boss","Diệt Boss","Hạ gục một Boss",()=>P.st.boss>=1],
+["all","gem","Nhà thám hiểm","Chơi 8 trò khác nhau",()=>P.games.length>=8],["pf","hund","Hoàn hảo","Quiz từ 8 câu đúng hết",()=>P.st.pf>=1],["nd","heart","Thoát chết","Thắng một từ Hangman khi chỉ còn 1 lượt",()=>P.st.nd>=1],["hp5","hangman","Nhà tiên tri","5 từ Hangman không mất nét nào",()=>P.st.hp>=5],["boss","boss","Diệt Boss","Hạ gục một Boss",()=>P.st.boss>=1],
 ["s3","cal","Chăm chỉ","Học 3 ngày liên tiếp",()=>streak()>=3],["s7","cal","Kiên trì","Học 7 ngày liên tiếp",()=>streak()>=7],["mem","bulb","Trí nhớ vàng","30 từ nhớ chắc (đúng ≥3 lần)",()=>Object.values(P.ws).filter(s=>s.c>=3&&s.c>s.w*2).length>=30]];
 const BGC={"first": ["#58cc02", "#3f9a00"], "c100": ["#ff4b4b", "#d33232"], "c500": ["#ff7a45", "#d9561f"], "cb10": ["#ffc800", "#e5a000"], "lv5": ["#1cb0f6", "#1479a8"], "lv10": ["#ff9600", "#d97700"], "all": ["#2ec4b6", "#1b8077"], "pf": ["#ff5fa2", "#d63384"], "nd": ["#3d7cf4", "#2559c4"], "hp5": ["#6c5ce7", "#4b3cb8"], "boss": ["#5f7280", "#3e4d58"], "s3": ["#89e219", "#58a700"], "s7": ["#ce82ff", "#a560e8"], "mem": ["#2fd0ea", "#1a9db5"]},BGG={"first": "<path d=\"M19 40C19 28 27 19 45 18c0 14-8 23-20 23-2.5 0-4.5-.5-6-1z\" fill=\"#fff\"/><path d=\"M21 38.5C27 31 33 26 40 22.5\" fill=\"none\" stroke=\"#58cc02\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>", "c100": "<circle cx=\"32\" cy=\"30\" r=\"13.5\" fill=\"#fff\"/><circle cx=\"32\" cy=\"30\" r=\"9.5\" fill=\"#ff4b4b\"/><circle cx=\"32\" cy=\"30\" r=\"5.5\" fill=\"#fff\"/><circle cx=\"32\" cy=\"30\" r=\"2.3\" fill=\"#ff4b4b\"/>", "c500": "<circle cx=\"32\" cy=\"30\" r=\"13.5\" fill=\"#fff\"/><circle cx=\"32\" cy=\"30\" r=\"9.5\" fill=\"#ff4b4b\"/><circle cx=\"32\" cy=\"30\" r=\"5.5\" fill=\"#fff\"/><circle cx=\"32\" cy=\"30\" r=\"2.3\" fill=\"#ff4b4b\"/><path d=\"M32 30L46 16\" stroke=\"#4b4b4b\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M46 16l-.5-5M46 16l5 .5\" stroke=\"#ffc800\" stroke-width=\"3\" stroke-linecap=\"round\"/>", "cb10": "<path d=\"M32 12c1 7 10 10 10 20a10 10 0 0 1-20 0c0-4.5 2.2-6.7 4.4-10 1.1 2.2 2.2 3.3 3.3 3.3 0-4.4-1.1-7.7 2.3-13.3z\" fill=\"#ff7a00\"/><path d=\"M32 44a6.1 6.1 0 0 1-6.1-6.1c0-3.7 3.9-5.1 6.1-10.5 2.2 5.4 6.1 6.7 6.1 10.5A6.1 6.1 0 0 1 32 44z\" fill=\"#fff1b8\"/>", "lv5": "<g transform=\"translate(13.5 12) scale(1.15)\"><path d=\"M16 3l3.9 8.2 9 1.1-6.6 6.2 1.7 8.9L16 22.9 8 27.4l1.7-8.9L3.1 12.3l9-1.1z\" fill=\"#ffc800\" stroke=\"#fff\" stroke-width=\"2\" stroke-linejoin=\"round\"/></g><text x=\"32\" y=\"34\" font-size=\"13\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#fff\" stroke=\"#e5a000\" stroke-width=\"3\" paint-order=\"stroke\" stroke-linejoin=\"round\" font-family=\"Nunito,sans-serif\">5</text>", "lv10": "<path d=\"M17 41l-1.5-18 9.500 8L32 18l7 13 9.500-8L47 41z\" fill=\"#ffc800\" stroke=\"#fff\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><rect x=\"17\" y=\"41\" width=\"30\" height=\"5\" rx=\"2\" fill=\"#e5a000\"/><circle cx=\"16\" cy=\"22\" r=\"2.2\" fill=\"#fff\"/><circle cx=\"32\" cy=\"17\" r=\"2.2\" fill=\"#fff\"/><circle cx=\"48\" cy=\"22\" r=\"2.2\" fill=\"#fff\"/>", "all": "<circle cx=\"32\" cy=\"30\" r=\"15\" fill=\"#fff\"/><circle cx=\"32\" cy=\"30\" r=\"11.5\" fill=\"#d8fbf7\"/><path d=\"M32 20l4.5 10h-9z\" fill=\"#ff4b4b\"/><path d=\"M32 40l4.5-10h-9z\" fill=\"#8fa5b1\"/><circle cx=\"32\" cy=\"30\" r=\"1.8\" fill=\"#fff\"/>", "pf": "<text x=\"32\" y=\"33\" font-size=\"19\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#fff\" font-family=\"Nunito,sans-serif\" letter-spacing=\"-1\">100</text><path d=\"M19 40h26M24 45h16\" stroke=\"#fff\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>", "nd": "<g transform=\"translate(14.5 12) scale(1.1)\"><path d=\"M16 29S3 21 3 11.5A6.7 6.7 0 0 1 16 9a6.7 6.7 0 0 1 13 2.5C29 21 16 29 16 29z\" fill=\"#ff4b4b\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M7.5 11a4 4 0 0 1 4-3.5\" fill=\"none\" stroke=\"#ff9c9c\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></g>", "hp5": "<circle cx=\"32\" cy=\"27\" r=\"13\" fill=\"#d9f1ff\"/><path d=\"M22 23a11 11 0 0 1 8-7\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M26 31c3-5 9-1 12-6\" stroke=\"#b9a8ff\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M20 38h24l-4 6H24z\" fill=\"#ffc800\"/>", "boss": "<g transform=\"rotate(-40 32 30)\"><rect x=\"30\" y=\"14\" width=\"4\" height=\"20\" rx=\"2\" fill=\"#fff\"/><path d=\"M30 15l2-5 2 5z\" fill=\"#fff\"/><rect x=\"25\" y=\"33\" width=\"14\" height=\"3.5\" rx=\"1.75\" fill=\"#ffc800\"/><rect x=\"30.5\" y=\"36\" width=\"3\" height=\"7\" fill=\"#c26400\"/><circle cx=\"32\" cy=\"45\" r=\"2.3\" fill=\"#ffc800\"/></g><g transform=\"rotate(40 32 30)\"><rect x=\"30\" y=\"14\" width=\"4\" height=\"20\" rx=\"2\" fill=\"#fff\"/><path d=\"M30 15l2-5 2 5z\" fill=\"#fff\"/><rect x=\"25\" y=\"33\" width=\"14\" height=\"3.5\" rx=\"1.75\" fill=\"#ffc800\"/><rect x=\"30.5\" y=\"36\" width=\"3\" height=\"7\" fill=\"#c26400\"/><circle cx=\"32\" cy=\"45\" r=\"2.3\" fill=\"#ffc800\"/></g>", "s3": "<rect x=\"17\" y=\"19\" width=\"30\" height=\"27\" rx=\"5\" fill=\"#c8d6df\"/><rect x=\"17\" y=\"17\" width=\"30\" height=\"27\" rx=\"5\" fill=\"#fff\"/><path d=\"M17 22a5 5 0 0 1 5-5h20a5 5 0 0 1 5 5v5H17z\" fill=\"#58a700\"/><rect x=\"23.5\" y=\"13\" width=\"3.5\" height=\"8\" rx=\"1.75\" fill=\"#fff\"/><rect x=\"37\" y=\"13\" width=\"3.5\" height=\"8\" rx=\"1.75\" fill=\"#fff\"/><text x=\"32\" y=\"40\" font-size=\"13\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#58a700\" font-family=\"Nunito,sans-serif\">3</text>", "s7": "<rect x=\"17\" y=\"19\" width=\"30\" height=\"27\" rx=\"5\" fill=\"#c8d6df\"/><rect x=\"17\" y=\"17\" width=\"30\" height=\"27\" rx=\"5\" fill=\"#fff\"/><path d=\"M17 22a5 5 0 0 1 5-5h20a5 5 0 0 1 5 5v5H17z\" fill=\"#a560e8\"/><rect x=\"23.5\" y=\"13\" width=\"3.5\" height=\"8\" rx=\"1.75\" fill=\"#fff\"/><rect x=\"37\" y=\"13\" width=\"3.5\" height=\"8\" rx=\"1.75\" fill=\"#fff\"/><text x=\"32\" y=\"40\" font-size=\"13\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#a560e8\" font-family=\"Nunito,sans-serif\">7</text>", "mem": "<path d=\"M32 14a11.5 11.5 0 0 0-6.5 21V39h13v-4A11.5 11.5 0 0 0 32 14z\" fill=\"#ffc800\"/><path d=\"M25 22a8 8 0 0 1 5-5\" stroke=\"#fff\" fill=\"none\" stroke-width=\"2.6\" stroke-linecap=\"round\" opacity=\".85\"/><rect x=\"26.5\" y=\"40\" width=\"11\" height=\"4.5\" rx=\"2.2\" fill=\"#fff\"/><rect x=\"28.5\" y=\"44.5\" width=\"7\" height=\"3\" rx=\"1.5\" fill=\"#c8d6df\"/>"};
 const bdg=id=>{const c=BGC[id]||["#ffc800","#e5a000"];return `<svg class="bg" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7l24 13.5v27L32 61 8 47.5v-27z" fill="${c[1]}"/><path d="M32 2l24 13.5v27L32 56 8 42.5v-27z" fill="${c[0]}"/><path d="M13 19l14-8.5" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>${BGG[id]||""}</svg>`};
@@ -4628,7 +4628,716 @@ function scr(box,w,done){const L=[...w.en.toLowerCase()].filter(c=>/[a-z0-9]/.te
  box.querySelector('[data-a="b"]').onclick=()=>{if(!fin){ans.pop();draw()}};
  box.querySelector('[data-a="h"]').onclick=()=>{if(fin)return;if(!ok0())ans=[];const t=tl.find(t=>!ans.includes(t)&&L[t]===L[ans.length]);if(t!=null){ans.push(t);h++;SFX.tap();draw();chk()}};
  box.querySelector('[data-a="k"]').onclick=()=>end(false);draw()}
-/* ---------- 8 trò chơi ---------- */
+/* Tower Defense — shared artwork for the menu badge, fortress and build controls. */
+IC.tower=`<g stroke-linejoin="round">
+ <path d="M16 3V12" stroke="#735285" stroke-width="1.6"/><path d="M16 2q4-2 8 1l-1 2 1 2q-4-3-8-1" fill="#ff4a61"/>
+ <rect x="10" y="9" width="12" height="17" rx="2" fill="#fff8d7"/>
+ <path d="M8 8h4v2h2V8h4v2h2V8h4v5H8" fill="white"/><path fill="#c6c9ed" d="M9 13h14v2H9z"/>
+ <path fill="#afacda" d="M4 17h24v12H4z"/><path fill="#fff" d="M4 14h7v13H4zm17 0h7v13h-7z"/>
+ <path fill="#ffd23a" stroke="#ffb514" stroke-width="1.5" d="M2 15l5.5-9L13 15zm17 0 5.5-9 5.5 9z"/>
+ <path d="M7.5 19v2m17-2v2" stroke="#665493" stroke-linecap="round" stroke-width="2"/>
+ <path fill="#faf3df" d="M10 17h12v12H10z"/><path fill="#60418b" d="M12.5 29v-5a3.5 3.5 0 0 1 7 0v5"/>
+ <path stroke="#fff" stroke-width="2.5" stroke-linecap="round" d="M3 28h8m10 0h8"/>
+</g>`;
+GC.tower=["#8272ff","#5541ca"];
+// Each route is also the path used for movement and for its map preview.
+const towerMaps=[
+ {name:"Rừng non",entry:123,goal:[704,123],hue:"#63aa42",land:["#8cce48","#b4e45c","#85cc49"],
+  route:"M35 123H202Q260 123 260 181V293Q260 356 323 356H457Q510 356 510 303V185Q510 123 572 123H707",
+  pads:[[133,235],[381,214],[638,235],[206,411],[570,411]]},
+ {name:"Bờ san hô",entry:350,goal:[704,132],hue:"#149caa",land:["#ffd384","#ffefac","#f6c367"],
+  route:"M35 350H133Q195 350 195 288V194Q195 135 254 135H363Q415 135 415 187V261Q415 317 471 317H533Q590 317 590 260V190Q590 132 648 132H707",
+  pads:[[99,235],[304,247],[505,194],[691,272],[398,400]]},
+ {name:"Cồn cát",entry:87,goal:[704,390],hue:"#cc6137",land:["#f9994f","#ffc75e","#ef8b40"],
+  route:"M35 87H474C591 87 591 237 474 237H208C96 237 96 390 208 390H707",
+  pads:[[154,161],[368,161],[521,314],[256,314],[644,170]]},
+ {name:"Đỉnh băng",entry:340,goal:[704,345],hue:"#4c9ad9",land:["#79cafa","#ddfaff","#92dbfc"],
+  route:"M35 340H275Q350 340 350 265V165Q350 100 415 100H487Q552 100 552 165V280Q552 345 617 345H707",
+  pads:[[147,238],[450,219],[259,148],[655,161],[485,373]]},
+ {name:"Nấm đêm",entry:139,goal:[704,148],hue:"#7444ac",land:["#4f328e","#9459c5","#463283"],
+  route:"M35 139H91C213 139 95 360 236 360S282 98 404 98S470 349 579 349S574 148 707 148",
+  pads:[[80,271],[243,195],[409,253],[550,158],[705,306],[360,394]]},
+ {name:"Lõi núi lửa",entry:145,goal:[386,185],hue:"#bf382c",land:["#482742","#814348","#42263a"],
+  route:"M35 145H103Q162 145 162 204V304Q162 374 232 374H564Q640 374 640 298V256Q640 185 569 185H386",
+  pads:[[77,259],[282,266],[508,279],[724,216],[523,87],[235,101]]}
+];
+function towerStars(n,size=20){
+ return [0,1,2].map(i=>ic("star",size,i>=n)).join("");
+}
+function towerResults(g,win,root){
+ const retry=$("gAgain"),back=$("gBack"),level=g.towerLevel;
+ retry.onclick=()=>gStart("tower",null,level);
+ back.textContent="Bản đồ";back.onclick=()=>gStart("tower");
+ if(win){
+  const row=document.createElement("div");
+  row.className="td-earned";row.setAttribute("aria-label",g.lives+" sao");
+  row.innerHTML=towerStars(g.lives,34);
+  root.querySelector(".verdict").after(row);
+  if(level+1<towerMaps.length){
+   const next=document.createElement("button");
+   next.className="btn primary";next.textContent="Màn tiếp";next.dataset.sfx="none";
+   next.onclick=()=>gStart("tower",null,level+1);
+   retry.classList.remove("primary");retry.before(next);
+  }
+ }
+}
+function runTowerDefense(body){
+ const g=G,u=unit(),words=uniqueWords(u.words).filter(w=>assessmentText(w.en)&&assessmentMeanings(w.vi).length);
+ const pool=words.filter(w=>assessmentDistractors(words,w,1).length);
+ if(pool.length<2)return bail("Cần ít nhất hai từ có nghĩa khác nhau để phòng thủ.");
+ const coin=`<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="11" fill="#de8415"/><circle cx="12" cy="11" r="10.8" fill="#ffcf24"/><circle cx="12" cy="11" r="7.5" stroke="#ffed78" stroke-width="2" fill="#ffae00"/><path fill="#fff592" d="m12 5 4 6-4 6-4-6z"/></svg>`;
+ const base=`<ellipse cy="25" rx="38" ry="11" fill="#385c40" opacity=".35"/>
+ <path d="M-25-6H25L30 22Q0 36-30 22Z" fill="#998497" stroke="#614964" stroke-width="3"/>
+ <path d="M-24-6H13L16 26Q-9 29-28 21Z" fill="#fff1ce"/>
+ <path d="M-26 12H26M-12 3v9M3 12v12M19 4v8M-18 12v11" fill="none" stroke="#937d81" stroke-width="2.5" opacity=".55"/>
+ <path d="M-30-12H30V2Q0 12-30 2Z" fill="#d9b992" stroke="#71566a" stroke-width="3"/>
+ <ellipse cy="-11" rx="30" ry="10" fill="#fff6d8" stroke="#71566a" stroke-width="3"/>`;
+ const types=[
+  {name:"Cung",skill:"Bắn nhanh",cost:40,range:165,cool:.54,damage:8,color:"#ffcd53",art:base+`
+   <path fill="#d46633" stroke="#783f4a" stroke-width="3" d="M-21-27H21V-9Q0 0-21-9Z"/><path fill="#572e44" d="M-5-10v-7a5 5 0 0 1 10 0v7Z"/>
+   <path fill="#f54e43" stroke="#8d3547" stroke-width="3" d="M-30-23-3-51Q0-54 3-51L30-23Q0-13-30-23Z"/><path fill="#ff9876" d="m-23-25 23-24-9 26z"/>
+   <path d="M-27-22Q0-14 27-22" fill="none" stroke="#ffd056" stroke-width="4"/>
+   <path d="M-21 22-3 4 17 23" stroke="#956138" stroke-width="2.5" fill="none"/><path d="M-21 22Q-4-9 17 23M-3 23V1" stroke="#713b39" stroke-width="6" fill="none"/><path d="M-21 21Q-4-10 17 22M-3 22V1" stroke="#ffbd45" stroke-width="3" fill="none"/><path fill="#fff" d="M-10 5-3-6 4 5Z"/>`},
+  {name:"Băng",skill:"Làm chậm",cost:50,range:146,cool:1.06,damage:8,color:"#6cebff",art:base+`
+   <path d="M-28-13-32-34-14-24M28-13 32-34 14-24" fill="#77ecff" stroke="#187aba" stroke-width="3"/>
+   <path fill="#00b9fa" stroke="#206bb1" stroke-width="3.5" d="M0-55 21-29 0-3-21-29Z"/><path fill="#c1ffff" d="M0-53-19-29-5-23Z"/><path fill="#63f3ff" d="M0-53-5-23 19-29Z"/><path fill="#1486df" d="M-5-23 19-29 0-5Z"/>
+   <path fill="#fff" d="M-11-46-8-39-1-37-8-34-11-27-13-34-21-37-13-39Z"/><path d="M-29 0Q0 10 29 0" stroke="#00aff6" stroke-width="6" fill="none"/><path fill="#36dfff" stroke="#187aba" stroke-width="2" d="m0 0 10 11-10 11-10-11z"/>`},
+  {name:"Pháo",skill:"Nổ lan",cost:60,range:178,cool:1.65,damage:22,color:"#ff7b3a",art:base+`
+   <ellipse cy="-11" rx="27" ry="14" fill="#c94742" stroke="#793b4f" stroke-width="3"/>
+   <g transform="translate(0 -19) rotate(31)"><path d="M-19 0-15-28H15L19 0A19 19 0 0 1-19 0" fill="#4f5070" stroke="#282f4b" stroke-width="3"/>
+   <path d="M-10-19V0" stroke="#858aa2" stroke-width="7"/><rect x="-20" y="-30" width="40" height="13" rx="4" fill="#ffb82b" stroke="#7d4750" stroke-width="3"/><ellipse cy="-29" rx="20" ry="9" fill="#252942" stroke="#ffe275" stroke-width="4"/></g>
+   <circle cx="-13" cy="-10" r="9" fill="#ffae21" stroke="#864350" stroke-width="3"/><path d="M-26 0Q0 9 26 0" fill="none" stroke="#cf5443" stroke-width="6"/>`},
+  {name:"Độc",skill:"Rút máu",cost:55,range:163,cool:1.25,damage:6,color:"#93fa49",art:base+`
+   <path d="M-12-46H12V-36Q34-7 13-5H-13Q-34-7-12-36Z" fill="#d0fcff" stroke="#493f78" stroke-width="3"/>
+   <path d="M-18-23Q-5-29 1-23T18-24Q27-6 10-7H-10Q-26-6-18-23" fill="#68d019"/>
+   <path d="M-11-16Q1-11 12-18" stroke="#adee3d" stroke-width="5" fill="none"/>
+   <rect x="-16" y="-48" width="32" height="10" rx="4" fill="#c8864d" stroke="#6f4251" stroke-width="3"/>
+   <path d="M-9-31-15-22" stroke="white" stroke-width="5"/>
+   <circle cx="22" cy="-46" r="6" fill="#bbff40" stroke="#3b9536" stroke-width="2"/><circle cx="-15" cy="-54" r="4" fill="#82e34a"/>
+   <path d="M-26 0Q0 10 26 0" fill="none" stroke="#53ae21" stroke-width="6"/><path fill="#58b32b" d="M0 3Q15 21 0 23Q-14 22 0 3"/>`},
+  {name:"Điện",skill:"Giật dây chuyền",cost:75,range:155,cool:1.22,damage:15,color:"#c084ff",art:base+`
+   <path d="M-17-6V-36L0-22 17-36V-6" fill="#8968d7" stroke="#5e418f" stroke-width="4"/>
+   <circle cy="-31" r="22" fill="#9144ff" stroke="#513193" stroke-width="3"/>
+   <path d="M-16-34Q-14-45-5-46" fill="none" stroke="#e7bfff" stroke-width="5"/><path d="M4-50-12-26H0L-6-10 14-36H3Z" fill="#ffec66" stroke="#fff" stroke-width="2"/>
+   <path fill="none" stroke="#8957dc" stroke-width="6" d="M-26 0Q0 10 26 0M-18 13Q0 18 18 13"/>
+   <path stroke="#ffd65a" stroke-width="4" fill="none" d="M-32-38-38-30H-31L-36-22M35-42 28-34H36L31-26"/>`},
+  {name:"Ngắm",skill:"Tầm xa · xuyên giáp",cost:90,range:280,cool:2.1,damage:42,color:"#ff528e",art:base+`
+   <path d="M-22-5-14-31H14L22-5Z" fill="#364768" stroke="#213354" stroke-width="3"/>
+   <g transform="translate(0 -26) rotate(-25)"><rect x="-27" y="-12" width="47" height="24" rx="5" fill="#3d5277" stroke="#2a3151" stroke-width="3"/>
+    <rect x="-33" y="-9" width="8" height="18" rx="3" fill="#f2656c"/><rect x="-19" y="-8" width="28" height="6" rx="3" fill="#92abc5"/>
+    <ellipse cx="16" rx="14" ry="21" fill="#ff7191" stroke="#773858" stroke-width="3"/><ellipse cx="17" rx="9" ry="16" fill="#723275"/><ellipse cx="16" cy="-5" rx="5" ry="8" fill="#ffb0da"/>
+   </g>
+   <circle cy="11" r="12" fill="#ff5378" stroke="#fff" stroke-width="2"/><circle cy="11" r="6" stroke="#fff" stroke-width="2" fill="none"/>`}
+ ];
+ const towerIcon=(t,rank=1)=>`<svg viewBox="-44 -59 88 98" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">${rank>1?[-1,1].map(d=>`<g transform="scale(${d} 1)" stroke="#443759" stroke-width="3">
+  <path d="M18 19L31 26 42-7 29-16 19-6Z" fill="${rank===3?'#ffb321':'#459fe6'}"/>
+  <path d="M28 8L34-5" stroke="white" stroke-width="4"/>
+  ${rank===3?`<path d="M23-9L36-47 43-28 37-7Z" fill="${t.color}"/><path d="M30-12L36-34" stroke="#fff8a4"/>`:""}</g>`).join(""):""}
+  ${t.art}
+  ${rank>1?`<path d="M-26 19Q0 32 26 19L24 28Q0 40-24 28Z" stroke="#564375" stroke-width="3" fill="${rank===3?'#ffcf39':'#69ceff'}"/>`:""}
+  ${rank===3?`<path d="M-25-6Q0 5 25-6" fill="none" stroke="#ffdc42" stroke-width="6"/><path d="M0-12L10-2 0 10-10-2Z" stroke="#fff7bd" stroke-width="3" fill="${t.color}"/>`:""}</svg>`;
+ const monsters={
+  v:{name:"Thạch",skill:"Đi bộ",hp:48,speed:72,scale:1,shade:"#7d3da6",skin:"#c078ff"},
+  f:{name:"Chớp",skill:"Chạy nhanh",hp:34,speed:109,scale:.86,shade:"#c04748",skin:"#ff8761"},
+  a:{name:"Giáp",skill:"Giảm sát thương",hp:76,speed:57,scale:1.13,shade:"#264c8c",skin:"#6199da"},
+  b:{name:"Dơi",skill:"Lướt tới",hp:36,speed:86,scale:.91,shade:"#482c71",skin:"#9674d7"},
+  s:{name:"Khiên",skill:"Có lá chắn",hp:64,speed:68,scale:1.06,shade:"#167c99",skin:"#34cee2"},
+  h:{name:"Mầm",skill:"Hồi máu đồng đội",hp:58,speed:61,scale:1,shade:"#227351",skin:"#6fd857"},
+  r:{name:"Cuồng",skill:"Tăng tốc khi yếu",hp:99,speed:62,scale:1.15,shade:"#aa3544",skin:"#ff695f"},
+  m:{name:"Sinh đôi",skill:"Tách thành hai",hp:66,speed:60,scale:1.12,shade:"#98602f",skin:"#ffc855"},
+  t:{hp:16,speed:98,scale:.62,shade:"#98602f",skin:"#ffc855"},
+  k:{name:"Vua thạch",skill:"Lọt qua là thua",hp:670,speed:43,scale:1.42,shade:"#88296b",skin:"#ff589d"}
+ };
+ const face={
+  a:'<path fill="#cadce9" stroke="#475984" stroke-width="3" d="M-25-18Q-24-40 0-40T25-18L4-23 0-14-4-23Z"/><path d="M0-38v14" stroke="white" stroke-width="5"/>',
+  k:'<path d="M-16-29-21-49-8-41 0-55 8-41 21-49 16-29Z" fill="#ffce23" stroke="#b26131" stroke-width="3"/><path d="M0-46l5 7-5 6-5-6Z" fill="#ff4973"/>',
+  f:'<path d="M-8-32-27-40-20-22M-22-12-35-19-26-4" fill="#ffcd38" stroke="#be4636" stroke-width="2"/>',
+  b:'<path d="M-20-20Q-33-48-46-25Q-35-30-37-18Q-28-23-29-8L-22-9M20-20Q33-48 46-25Q35-30 37-18Q28-23 29-8L22-9" fill="#553d8c" stroke="#392154" stroke-width="3"/><path d="M-8-6-4 1-2-8M8-6 4 1 2-8" fill="#fff"/>',
+  s:'<path d="M0-43 17-37 12-24 0-19-12-24-17-37Z" fill="#45d9ff" stroke="#fff" stroke-width="3"/><path d="M0-38V-24L8-28 11-35" fill="#1674be"/>',
+  h:'<path d="M0-31Q-24-26-25-46Q-4-51 0-31Q0-53 23-46Q24-27 0-31Z" fill="#74de44" stroke="#248840" stroke-width="3"/><path d="M0-32V-21M-5-26H5" stroke="white" stroke-width="5"/>',
+  r:'<path d="M-14-25Q-35-20-33-46L-9-33M14-25Q35-20 33-46L9-33" fill="#ffe5af" stroke="#a63837" stroke-width="3"/><path d="M-7-33 0-48 7-33" fill="#ffb42e"/>',
+  m:'<circle cx="-13" cy="-32" r="11" fill="#ffe36a" stroke="#ae6224" stroke-width="3"/><circle cx="13" cy="-32" r="11" fill="#ffe36a" stroke="#ae6224" stroke-width="3"/>',
+  v:'<path d="M-9-32-20-39-18-26M9-32 20-39 18-26" fill="#fff4bb" stroke="#803b90" stroke-width="2"/>'
+ };
+ // Each stage introduces new enemies. Later waves combine earlier abilities.
+ const formations=[
+  ["vvfvv","vfvfvva","afvvfav","ffavvaffv","avffvavfva","favvfavfav"],
+  ["vvbvf","bfvvfbv","afbbvfa","bvfbfabv","affbbvafv","babfvafbfv","bavbfafvabf"],
+  ["vvsfv","sfvvfsb","vfafbssv","sabffsbvf","fssvffbas","bsabbsvfvf","afffssbfavb","sabsffavbfs"],
+  ["vfhvv","bfvhfav","vsahvfv","afhvffsh","sbvhbfasf","shvfffahbv","bhsafbfsha","afhvsbhfvas","baffshvvabhs"],
+  ["mvvfv","fmvbfav","amhvvbf","svhmbfav","fbmmffvab","asmfbvahb","mmhvfbsfbv","hsvfafmfbma","mbbfshvmfaas","bfvmsbhvafsm"],
+  ["rvfvb","vfbrvav","rahffvb","bmvrsvfa","srrhfvbbf","mhrravvsb","bamsbfhrsfa","frshvsmmbrf","arfbhmsrvbaf","mfhbrsbarbmfh","rbhsmffarbhsm"]
+ ];
+ const use=(name,x,y,s=1)=>`<use href="#td-${name}" transform="translate(${x} ${y}) scale(${s})"/>`;
+ function slime(kind){
+  const m=monsters[kind];
+  return `<g id="td-${kind}" stroke-linejoin="round" stroke-linecap="round">
+   <ellipse cy="6" rx="26" ry="8" fill="#593454" opacity=".23"/>
+   <path fill="${m.shade}" stroke="${m.shade}" stroke-width="5" d="M-25-4Q-22-34 0-34T25-4Q26 6 14 4L7 3Q0 9-7 3L-16 5Q-26 5-25-4Z"/>
+   <path fill="${m.skin}" d="M-25-6Q-22-34 0-34T25-6Q26 3 14 0L7-2Q0 5-7-2L-16 1Q-26 1-25-6Z"/>
+   <path d="M-16-22q4-7 12-7" stroke="#fff" opacity=".55" stroke-width="5" fill="none"/>
+   <path d="M-12-15v5m22-5v5m-14 4q4-3 7 0M-16-21l9 4m22-4-9 4" fill="none" stroke="#3e244c" stroke-width="4"/>
+   <path stroke="#ffacd2" stroke-width="3.5" d="M-19-7h4m0 0m29 0h4"/>
+   ${face[kind]||""}
+  </g>`;
+ }
+
+ let seed;
+ const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+ function landscape(zone){
+  const cluster=(name,coords)=>coords.map(([x,y,s])=>use(name,x,y,s)).join("");
+  const gems=`<g id="td-gem"><ellipse rx="31" ry="8" fill="#302360" opacity=".32"/>
+   <path d="M-12 0-32-25-23-39-4-28 0-5 14-42 28-49 34-32 14 0Z" fill="#398edb" stroke="#3970bc" stroke-width="3"/><path d="M-12-6-17-51 1-74 14-49 9-4Z" fill="#7af5ff"/><path d="M-17-51 0-41 1-74Z" fill="#e4ffff"/><path d="M0-41 14-49 9-4 0 0Z" fill="#3695ff"/></g>`;
+  switch(zone){
+  case 1:return `<defs>
+   <g id="td-palm"><ellipse rx="42" ry="11" fill="#986636" opacity=".24"/>
+    <path d="M4 0Q10-33-5-67" fill="none" stroke="#ad6440" stroke-width="15"/><path d="M1-3Q6-36-9-67" fill="none" stroke="#e29a56" stroke-width="7"/>
+    <path d="M-5-59Q-40-71-54-45Q-57-82-14-76Q-47-97-33-104Q-9-101 0-77Q19-102 47-87Q42-78 17-71Q48-67 44-37Q18-60 4-58Q27-36 8-20L-6-49Q-16-25-38-24Q-37-49-5-59" fill="#139569"/>
+    <path d="M-53-57Q-46-82-6-68Q-34-83-33-104Q-7-94-1-68Q16-101 47-87Q23-87 5-66Q37-66 43-44Q11-68 0-55Q-24-37-38-24Q-33-55-5-64Z" fill="#66cf46"/>
+    <circle cx="-9" cy="-59" r="8" fill="#a35c3b"/><circle cx="4" cy="-59" r="7" fill="#d48637"/></g>
+   <g id="td-shell"><path d="M0-20 5-6 20-4 9 5 13 19 0 11-13 19-9 5-20-4-5-6Z" fill="#ff7668" stroke="#d6574d" stroke-width="2"/><circle r="4" fill="#ffdfa3"/></g>
+   </defs>
+   <path d="M-18 215Q31 210 65 142T223 62Q295 84 402 53T565-19H-30ZM830 227Q752 200 746 304T604 403Q532 396 479 484H830Z" fill="#16c3d9" stroke="#c6fff9" stroke-width="17"/>
+   <path d="M0 123Q71 32 168 27T325-16H0ZM820 325Q769 418 696 428T580 495H824Z" fill="#109fcd"/>
+   <path d="M0 135h32m43-59h29m16-21h20m33-20h29M681 441h33m15-27h24m-185 43h28M732 383h18M6 72h18m96-54h20" stroke="#acfcff" stroke-width="6"/>
+   ${cluster("palm",[[24,258,.96],[131,125,.9],[267,79,.72],[473,97],[526,77,.73],[776,247],[714,386,1.02],[653,405,.72],[248,471],[47,505],[7,481,.86]])}
+   ${cluster("shell",[[170,149,.62],[191,427],[287,371,.7],[346,89,.57],[569,403,.6],[735,195,.68],[318,452,.62]])}
+   ${cluster("stone",[[622,418],[643,428,.7],[161,93,.7],[28,230],[74,156]])}`;
+  case 2:return `<defs>
+   <g id="td-pyramid"><path d="M-82 0 0-116 82 0Z" fill="#cd5e34"/><path d="M-82 0 0-116 13 0Z" fill="#ffe28b"/>
+    <path d="M-60-30H8m-45-34H5M-19-88H2" stroke="#f6af45" stroke-width="6"/><path d="M-20-88 0-116 20-88Z" fill="#ffba29"/></g>
+   <g id="td-cactus"><ellipse rx="28" ry="8" fill="#b0522e" opacity=".45"/>
+    <path d="M0-4V-69M0-21Q-26-19-26-35V-50M1-31Q24-28 24-49V-57" fill="none" stroke="#238760" stroke-width="16"/><path d="M-3-4V-68M-30-49V-34M20-50V-58" stroke="#9bd643" stroke-width="6"/><path fill="#ff4774" d="M-3-70-16-79-3-78 2-88 5-77 16-82 7-70Z"/></g>
+   <g id="td-mesa"><path fill="#c55533" d="M-55 0-44-46-31-54-26-79H23L32-38 46-33 54 0Z"/><path fill="#f27b37" d="M-49-13-42-46-32-55-26-78H8L13-38 23-36 25-13Z"/><path d="M-26-79H21M-43-44H10" stroke="#ffb254" stroke-width="10"/></g></defs>
+   <path d="M-50 200Q170 109 407 171T813 73M-21 320Q175 221 449 319T839 241" stroke="#ffdb81" stroke-width="8" opacity=".5" fill="none"/>
+   ${cluster("pyramid",[[735,116,1.3],[639,73,.85],[53,329,.82],[47,463]])}
+   ${cluster("mesa",[[30,242,.8],[348,500],[433,494,.8],[785,245],[551,40],[0,8]])}
+   ${cluster("cactus",[[83,229,.79],[751,229],[605,89],[401,349,.6],[230,200,.7],[136,479,.85],[612,486],[779,473,.7]])}`;
+  case 3:return `<defs>${gems}<g id="td-fir">
+   <ellipse rx="38" ry="11" fill="#4980c9" opacity=".27"/><path stroke="#666087" stroke-width="13" d="M0 0V-31"/>
+   <path fill="#3267aa" d="M0-94-38-18Q0 5 38-18Z"/><path d="M-37-20 0-97 37-20 12-28 0-19-15-28Z" fill="#c5f6ff"/>
+   <path d="M-32-43 0-98 32-43Q0-26-32-43" fill="#53a2ce"/><path d="M-33-45 0-106 33-45 11-52 0-42-10-52Z" fill="#fff"/></g></defs>
+   <path d="M-12 153Q34 36 161 83C280 132 167 197 92 196S56 266-12 248M256 492Q377 334 413 437T576 480" fill="#78c6f5" stroke="#f9ffff" stroke-width="13"/>
+   <path d="M39 151 67 131 83 140M83 105h41M32 209h37" stroke="#c1fbff" stroke-width="5" fill="none"/>
+   ${cluster("fir",[[15,78],[67,52],[191,69,.75],[295,88],[354,39,.8],[588,52],[692,89,1.23],[757,99],[792,178,.82],[471,303,.6],[780,464],[735,484,.9],[553,512],[74,496],[121,492,.78],[236,479,.82],[22,292,.74]])}
+   ${cluster("gem",[[118,130,.77],[213,67],[38,286],[270,259,.7],[439,320,.55],[635,431,.88],[183,454],[776,206,.75]])}`;
+  case 4:return `<defs>${gems}<g id="td-shroom"><ellipse rx="38" ry="10" fill="#282566" opacity=".56"/>
+   <path d="M-13-41Q-12-14-23-3Q-17 8 5 3Q22-2 14-15L8-45" fill="#efa6ec"/><path d="M-10-34Q-3-18-12-4" stroke="#ffe9fd" stroke-width="9"/>
+   <ellipse cy="-39" rx="41" ry="14" fill="#ffbadf"/><path d="M-46-39Q-30-89 0-84Q34-86 46-39Q0-26-46-39Z" fill="#ee4fa0" stroke="#902477" stroke-width="4"/>
+   <ellipse cx="-14" cy="-64" rx="12" ry="8" fill="#fff2dd"/><circle cx="18" cy="-52" r="6" fill="#ffe6d5"/></g></defs>
+   ${cluster("shroom",[[39,70,1.2],[113,70,.8],[220,98],[269,80,.7],[518,68],[628,74,.76],[779,244],[29,430,1.1],[98,419,.72],[310,499],[465,472,.85],[571,487],[761,445,1.25],[723,456,.65]])}
+   ${cluster("gem",[[154,54,.75],[20,350],[404,195,.63],[566,265,.84],[668,412,.66],[149,473],[535,67,.82]])}
+   ${Array.from({length:40},()=>`<circle cx="${Math.floor(rnd()*800)}" cy="${Math.floor(rnd()*472)}" r="${1+Math.floor(rnd()*4)}" fill="#ffefa8" stroke="#fdd883" stroke-opacity=".22" stroke-width="7"/>`).join("")}`;
+  case 5:return `<defs><g id="td-volcano"><path fill="#362c49" d="M-81 0-39-54-25-94H25L41-52 84 0Z"/><path fill="#594163" d="M-81 0-39-54-25-94H-6L-16-44-33-33-34 0Z"/>
+   <path fill="#ff5f32" d="M-31-98H31L37-63 21-75 17-32 1-67-12-77-39-51Z"/>
+   <ellipse cy="-96" rx="32" ry="10" fill="#ffc142"/><path d="M-9-94-4-85 9-93 17-67 20-96Z" fill="#fff69e"/>
+   <path d="M-17-119-21-128M4-129l4-17M24-112l10-10" stroke="#ffac30" stroke-width="7"/></g></defs>
+   <g fill="none" stroke="#ff582c" stroke-width="23"><path id="td-crack" d="M-6 379 99 414 90 480M-9 31 106 19 164 63 272 5 299-25M563-6 603 66 712 87 839 159M780 264 732 332 748 379 620 463 614 493M270 508 269 464 389 437 445 475"/></g>
+   <use href="#td-crack" fill="none" stroke="#ffcd44" stroke-width="7"/>
+   ${cluster("volcano",[[734,129,1.14],[619,93,.76],[36,405,.72],[43,79,.8],[704,475],[165,503,.65],[768,407,.72]])}
+   ${Array.from({length:58},()=>`<circle cx="${Math.floor(rnd()*800)}" cy="${Math.floor(rnd()*472)}" r="${1+Math.floor(rnd()*3)}" fill="#ffb22a"/>`).join("")}`;
+  }
+ }
+ function valley(zone,preview=false){
+  const map=towerMaps[zone],road=map.route;
+  const trail=[
+   ["#79b440","#cd914b","#ffea9b","#ffcf76"],
+   ["#efbb6e","#b4743b","#fff5b7","#edb15f"],
+   ["#d67e38","#a75235","#ffeda8","#ffe09a"],
+   ["#87c7ed","#6187ce","#f7ffff","#a0deff"],
+   ["#71338f","#542368","#ffd9ff","#eda2e6"],
+   ["#6a3341","#ff6137","#ffb03b","#a7554b"]
+  ][zone];
+  // Scatter decoration reproducibly outside the road. Only sprites move during a round.
+  seed=895+zone;
+  const forest=[[0,70],[39,48],[88,62],[130,42],[185,29],[234,38],[280,25],[324,55],[371,26],[454,44],[488,15],[533,32],[583,20],[620,49],[785,42],[786,110],[770,184],[801,220],[757,249],[791,292],[720,321],[754,351],[800,385],[684,399],[713,433],[763,460],[794,480],[658,466],[625,500],[474,502],[333,498],[276,501],[104,488],[133,458],[82,454],[23,460],[0,421],[9,203],[42,224],[5,259],[39,293],[-5,322]];
+  return `<svg class="td-field" viewBox="0 0 800 472" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+   <defs>
+    <linearGradient id="td-lawn" x2="0" y2="1"><stop stop-color="${map.land[0]}"/><stop offset=".5" stop-color="${map.land[1]}"/><stop offset="1" stop-color="${map.land[2]}"/></linearGradient>
+    <g id="td-tree"><ellipse rx="33" ry="12" fill="#428643" opacity=".48"/><path d="M-6-25H6V0H-6Z" fill="#925738"/><path fill="#197950" d="M0-81Q39-33 34-20Q30-8 0-8T-34-20Q-39-33 0-81Z"/><path fill="#26a958" d="M-31-30Q-30-47 0-84Q27-51 30-35Q16-19 5-27Q-11-15-31-30"/><path fill="#65cb47" d="M-26-41Q-25-57 0-85Q24-57 26-44Q19-38 9-43Q0-32-7-42Q-13-35-26-41"/><path fill="#a5e34e" d="M-16-58Q-10-73 0-85L13-63Q7-57 2-61Q-5-52-16-58"/></g>
+    <g id="td-bush"><ellipse rx="34" ry="12" fill="#479345" opacity=".6"/><path fill="#268e4d" d="M-34-13Q-41-37-18-41Q-8-69 15-49Q37-48 29-29Q52-3 11 0Q-27 4-34-13"/><circle cx="1" cy="-39" r="23" fill="#65bf35"/><circle cx="-19" cy="-25" r="19" fill="#74cc3c"/><circle cx="18" cy="-26" r="16" fill="#53b235"/><path fill="none" stroke-width="7" stroke="#b9ed4b" d="M-31-26q0-10 11-10m7-11q5-10 15-8"/></g>
+    <g id="td-flower"><path d="M0-5V5M-5 0H5" stroke="#fff9e3" stroke-width="7"/><circle r="4" fill="#ffb413"/></g>
+    <g id="td-grass"><path d="M-6 0-12-10-2-5 0-15 3-5 12-10 7 0Z" fill="#6ab73b"/></g>
+    <g id="td-stone"><path d="M-14 0-18-10-8-20 5-22 17-10 15 1Z" fill="#758782"/><path d="M-18-10-8-20 5-22 13-14 0-6Z" fill="#d2d9bc"/><path d="M-17-10-1-6 0-1-14-1Z" fill="#b0bea5"/></g>
+    <g id="td-fence"><path d="M0-22H90M0-10H90" stroke="#985b35" stroke-width="8"/><path d="M0-24H90M0-12H90" stroke="#efae5a" stroke-width="4"/>${[0,45,90].map(x=>`<path transform="translate(${x})" d="M-6 0V-31L0-37 6-31V0Z" fill="#cd813f" stroke="#9e5e3a" stroke-width="2"/><circle cx="${x}" cy="-22" r="2" fill="#6f4438"/>`).join("")}</g>
+    <g id="td-spire"><rect x="-18" y="-50" width="36" height="64" rx="6" fill="#fff9df" stroke="#6a5881" stroke-width="4"/><path d="M7-42H16V10H7" fill="#c1c3db"/><path d="M-25-42 0-85 25-42Z" fill="#319cff" stroke="#3450a4" stroke-width="4"/><path d="M-17-46 0-80-7-46Z" fill="#8ee7ff"/><path d="M0-26v9" stroke="#544670" stroke-width="8"/><circle cy="-85" r="5" fill="#ffe442"/></g>
+    <path id="td-road" d="${road}"/>${preview?"":Object.keys(monsters).map(slime).join("")}
+   </defs>
+   <path fill="url(#td-lawn)" d="M0 0H800V472H0Z"/>
+   ${Array.from({length:preview?19:85},()=>`<ellipse cx="${Math.floor(rnd()*800)}" cy="${Math.floor(rnd()*472)}" rx="${Math.ceil(12+rnd()*31)}" ry="${Math.ceil(rnd()*12)}" fill="${rnd()<.5?'#fff':'#421e4a'}" opacity=".09"/>`).join("")}
+   ${zone?landscape(zone):`
+   ${Array.from({length:77},()=>use('grass',Math.floor(rnd()*800),Math.floor(rnd()*472),(.45+rnd()*.75).toFixed(2))).join("")}
+   <path d="M-10 320Q30 341 69 325C122 307 186 377 114 399S31 423-10 411" fill="#42cbe6" stroke="#79bd4c" stroke-width="14"/>
+   <path d="M-10 320Q30 341 69 325C122 307 186 377 114 399S31 423-10 411" fill="none" stroke="#a1f8de" stroke-width="6"/>
+   <path stroke="#b3f9ff" stroke-width="4" d="M12 350h23m19 9h28m20 15h13m-85 17h12"/>
+   <path d="M46 365a14 10 0 1 0 5 7l-14 4Z" fill="#67c954"/>${use('flower',35,370)}
+   ${[[24,330],[81,327],[132,400],[153,386],[444,92],[425,98],[671,328],[700,336],[191,45],[45,168],[328,307],[342,313]].map(([x,y],i)=>use('stone',x,y,i%2?.68:1)).join("")}
+   ${use('fence',83,78,.82)}${use('fence',347,452,1.1)}<g transform="translate(575 330) rotate(-9)">${use('fence',0,0)}</g>
+   `}
+   <g fill="none">${trail.map((c,i)=>`<use href="#td-road" stroke="${c}" stroke-width="${[92,86,81,69][i]}" y="${[5,3,0,0][i]}"/>`).join("")}
+   <use href="#td-road" stroke="#9e5245" opacity=".24" stroke-width="5" stroke-dasharray="2 31 7 41" y="19"/><use href="#td-road" stroke="#ffffff" opacity=".4" stroke-width="6" stroke-dasharray="10 34 2 43" y="-18"/>
+   </g>
+   ${zone?"":`
+   ${forest.map(([x,y],i)=>use(i%3?'tree':'bush',x,y,[1.24,1,.81,1.1][i%4])).join("")}
+   ${[[89,191],[65,272],[87,283],[203,177],[309,73],[331,94],[420,280],[431,293],[456,274],[360,104],[317,251],[150,348],[310,432],[456,441],[643,377],[710,268],[718,254],[582,202],[582,57],[119,309],[61,53],[618,418]].map(([x,y],i)=>use('flower',x,y,i%2?.64:1)).join("")}
+   `}
+   <g transform="translate(0 ${map.entry+17})"><path fill="#585473" d="M-5 6V-85L40-80 72-49 76 4Z"/><path d="M-10-67Q61-82 62-8V0H-10" fill="#372f54" stroke="#79778a" stroke-width="14"/><path d="M-4-59 12-73 30-66 26-50 5-50M42-50l12-10 13 19-18 5M53-30l17-4 3 25-17 1" fill="#aaa6b6"/><path d="M9-28l9 6m20-6-9 6" stroke="#ff7458" stroke-width="6"/></g>
+   <g transform="translate(${map.goal[0]} ${map.goal[1]+13})">
+    <ellipse rx="75" ry="22" fill="#538346" opacity=".58"/>
+    <path d="M0-65V-125" stroke="#714463" stroke-width="5"/><path fill="#ff485a" d="M0-121Q13-130 42-119L31-111 38-101Q13-111 0-102"/><circle cy="-126" r="5" fill="#ffd542"/>
+    ${use('spire',0,-7,1.22)}<path d="M-49-46H49V8H-49Z" fill="#ccc8dd" stroke="#75648e" stroke-width="4"/>
+    ${use('spire',-43,0)}${use('spire',43,0)}
+    <path fill="#fff4d8" stroke="#75648e" stroke-width="4" d="M-29 16V-41H-15V-31H-7V-41H7V-31H15V-41H29V16Z"/>
+    <path fill="#6b4661" stroke="#c39783" stroke-width="4" d="M-16 14V-1a16 16 0 0 1 32 0V14Z"/><path d="M-9-4V9M0-8V9M9-4V9" stroke="#b97046" stroke-width="5"/>
+    <path fill="#ffcc2d" stroke="#dd831e" stroke-width="2" d="M0-49 13-45 11-32 0-24-11-32-13-45Z"/><path fill="#fff" d="M0-44 6-38 0-31-6-38Z"/>
+   </g>
+   ${preview?"":`<g id="tdArrows"></g>
+   <circle id="tdReach" fill="#fffbca" fill-opacity=".17" stroke="#fff" stroke-width="3" stroke-dasharray="9 9" opacity=".88"/>
+   <g id="tdUnits"></g>`}
+  </svg>`;
+ }
+
+ const arena=$("gArena"),level=g.towerLevel;
+ arena.classList.add("td-game");
+ const close=()=>{arena.classList.remove("td-game","td-picker");body.replaceChildren();setRunHidden("gArena",true)};
+ if(level==null){
+  arena.classList.add("td-picker");
+  g.dispose=close;
+  const stars=towerMaps.map((_,i)=>P.towerStars?.[i]||0);
+  $("gScore").innerHTML=ic("star",22)+stars.reduce((n,v)=>n+v,0)+"/"+(stars.length*3);
+  body.innerHTML=`<div class="td-gallery">${towerMaps.map((map,i)=>{
+   // SVG fragment IDs must stay local when several maps are visible.
+   const preview=valley(i,true).replaceAll('id="td-',`id="td-${i}-`).replaceAll('#td-',`#td-${i}-`);
+   return `<button class="td-card" data-zone="${i}" data-sfx="none" style="--rim:${map.hue}" aria-label="${i+1}. ${map.name}, ${formations[i].length} đợt, ${stars[i]} sao">
+    <span class="td-scenery">${preview}<b>${i+1}</b><span class="td-stars">${towerStars(stars[i])}</span></span>
+    <span class="td-caption"><b>${map.name}</b><small>${formations[i].length} đợt</small></span></button>`;
+  }).join("")}</div>`;
+  body.querySelectorAll("[data-zone]").forEach(btn=>btn.onclick=()=>gStart("tower",null,+btn.dataset.zone));
+  return;
+ }
+ const map=towerMaps[level],waves=formations[level].slice();
+ // Crowns share the same silhouette. Each king counters a different defense.
+ const [name,skill,skin,shade]=[
+  ["Vua thạch","Hồi máu một lần","#ff589d","#88296b"],
+  ["Vua biển","Có lá chắn","#28c8e7","#225995"],
+  ["Vua cát","Tăng tốc","#ffb332","#ac4335"],
+  ["Vua băng","Kháng băng","#83eeff","#585bc5"],
+  ["Vua nấm","Gọi quân","#c678ff","#76358f"],
+  ["Vua lửa","Tăng tốc và tạo khiên","#ff5a37","#a42b40"]
+ ][level];
+ Object.assign(monsters.k,{name,skill,skin,shade});
+ waves[waves.length-1]+="k";
+ const pads=map.pads.map(([x,y])=>({x,y,type:null,level:0,spent:0,cd:0}));
+ Object.assign(pads[0],{type:types[0],level:1});
+ $("gTitle").textContent=(level+1)+" · "+map.name;
+ body.innerHTML=`<div class="td-layout" style="--rim:${map.hue}">
+  <div class="td-left">
+   <div class="td-bar">
+    <div class="td-wave" aria-live="polite">${ic("tower",26)}<span id="tdWave"></span></div>
+    <div class="td-track"><i id="tdProgress"></i></div>
+    <span class="td-gold" title="Vàng xây tháp">${coin}<span id="tdCash"></span></span>
+    <button class="btn small primary" id="tdStart" data-sfx="none">Bắt đầu</button>
+    <button class="td-control" id="tdFast" aria-label="Tăng tốc gấp đôi" aria-pressed="false" hidden>1×</button>
+    <button class="td-control" id="tdPause" aria-label="Tạm dừng" hidden><svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor"><rect x="1" width="5" height="18" rx="2"/><rect x="10" width="5" height="18" rx="2"/></svg></button>
+    <button class="td-control" id="tdGuide" aria-label="Tháp và quái" aria-expanded="false">?</button>
+   </div>
+   <div class="td-map">${valley(level)}${pads.map((p,i)=>`<button class="td-pad" data-pad="${i}" style="left:${p.x/8}%;top:${p.y/4.72}%"></button>`).join("")}
+    <svg class="td-field" viewBox="0 0 800 472" aria-hidden="true"><g id="tdEffects"></g></svg><div class="td-banner" id="tdBanner" role="status" hidden></div>
+    <div class="td-cover" id="tdCover" hidden><button class="btn primary" id="tdResume">Tiếp tục</button></div>
+   </div>
+   <div class="td-shop" id="tdShop"></div>
+  </div>
+  <div class="td-quiz" id="gQ">
+   <div class="td-reward"><span title="Đúng 3 câu liên tiếp để gọi sét">${ic("bolt",24)}<span id="tdCharge"></span></span><div class="td-fuel" title="Trả lời đúng để nạp năng lượng cho tháp"><i id="tdPower"></i></div>
+    <span id="tdResult" role="status">+20 ${coin}</span></div>
+   <div class="td-prompt"><strong id="tdWord" aria-live="polite"></strong></div>
+   <div id="tdOptions"></div>
+  </div>
+ </div>`;
+ const field=body.querySelector(".td-field"),path=$("td-road"),length=path.getTotalLength();
+ const points=Array.from({length:Math.ceil(length)+1},(_,i)=>path.getPointAtLength(i));
+ for(let i=135;i<length-113;i+=183){
+  const a=points[i],b=points[i+6],angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+  $("tdArrows").insertAdjacentHTML("beforeend",`<path d="M-8-11 3 0-8 11M6-11 17 0 6 11" transform="translate(${a.x} ${a.y}) rotate(${angle})" fill="none" stroke="#fff" opacity=".62" stroke-width="7"/>`);
+ }
+ // Longer bends give towers extra time on target, especially in the desert.
+ const pace=[1,1.02,1.30,1,1.11,1][level];
+ const enemies=[],effects=[],shop=$("tdShop"),result=$("tdResult"),options=$("tdOptions");
+ let notice=0;
+ function announce(text,icon=""){
+  $("tdBanner").innerHTML=icon+esc(text);$("tdBanner").hidden=false;notice=1.25;wake();
+ }
+ let gold=75,selected=pads[1],wave=0,spawned=0,delay=0,speed=1,running=false;
+ // Power runs on the learner’s clock, independent of fast-forward.
+ const power=$("tdPower"),board=body.querySelector(".td-layout");
+ let fuel=3,scale=1;
+ const resize=new ResizeObserver(()=>{
+  const width=field.clientWidth;
+  if(width)scale=pads[0].btn.offsetWidth*800/width;
+ });
+ resize.observe(field);
+ function recharge(amount){
+  const before=fuel;
+  fuel=Math.max(0,Math.min(7,fuel+amount));
+  if(before===fuel)return;
+  power.style.transform="scaleX("+fuel/7+")";
+  power.style.background=fuel<1.6?"#ff525b":"#ffb414";
+  board.classList.toggle("td-empty",!fuel);
+  if(!fuel)announce("Trả lời để nạp",ic("bolt",20));
+  if(!before&&fuel)$("tdBanner").hidden=true;
+ }
+ let feedback=0,frame=0,last=0,pendingStrike=0;
+ g.lives=3;hud();
+ const active=()=>G===g&&!g.over&&!g.paused;
+ const range=p=>p.type.range+12*(p.level-1);
+ const upgradePrice=p=>p.type.cost+15*p.level;
+ const price=n=>`<span class="td-cost">${coin}${n}</span>`;
+ function wallet(){
+  $("tdCash").textContent=gold;
+  for(const button of shop.querySelectorAll("[data-cost]"))button.setAttribute("aria-disabled",button.disabled||+button.dataset.cost>gold);
+ }
+ function renderShop(){
+  const p=selected,t=p.type;
+  shop.classList.toggle("td-build",!t);
+  for(const a of pads)a.btn.setAttribute("aria-pressed",a===p);
+  const ring=$("tdReach");
+  ring.setAttribute("cx",p.x);ring.setAttribute("cy",p.y);ring.setAttribute("r",t?range(p):0);
+  if(!t){
+   shop.innerHTML=types.map((type,i)=>`<button data-type="${i}" data-cost="${type.cost}" title="${type.name} · ${type.skill}" data-sfx="none">${towerIcon(type)}<span>${type.name}${price(type.cost)}</span></button>`).join("");
+  }else{
+   shop.innerHTML=`<div>${towerIcon(t,p.level)}<span>${t.name} · ${p.level}</span></div>
+    <button data-cost="${upgradePrice(p)}" data-sfx="none" ${p.level===3?"disabled":""}>${p.level===3?"Tối đa":`<span>Nâng cấp${price(upgradePrice(p))}</span>`}</button>
+    <button data-sell data-sfx="none"><span>Bán${price("+"+Math.floor(p.spent*.7))}</span></button>`;
+  }
+  wallet();
+ }
+ function drawPad(p,i){
+  const t=p.type;
+  p.btn.setAttribute("aria-label",t?`Tháp ${t.name} cấp ${p.level}, vị trí ${i+1}`:`Ô xây tháp ${i+1}`);
+  p.btn.dataset.rank=p.level;
+  p.btn.innerHTML=t?`${towerIcon(t,p.level)}<b>${p.level}</b>`:'<i></i>';
+ }
+ pads.forEach((p,i)=>{
+  p.btn=body.querySelector(`[data-pad="${i}"]`);drawPad(p,i);
+  p.btn.onclick=()=>{if(active()){selected=p;renderShop()}};
+ });
+ shop.onclick=e=>{
+  const btn=e.target.closest("button"),p=selected;
+  if(!active()||!btn||!shop.contains(btn)||btn.disabled)return;
+  if(btn.hasAttribute("data-sell")){
+   gold+=Math.floor(p.spent*.7);Object.assign(p,{type:null,level:0,spent:0,cd:0});SFX.step();
+  }else{
+   const cost=+btn.dataset.cost;
+   if(gold<cost){announce("Thiếu "+(cost-gold),coin);SFX.step();return}
+   if(!p.type)p.type=types[+btn.dataset.type];
+   gold-=cost;p.spent+=cost;p.level++;SFX.known();
+   if(p.level===1)selected=pads.find(a=>!a.type)||p;
+  }
+  drawPad(p,pads.indexOf(p));renderShop();
+ };
+ function paintCharge(){
+  const charge=feedback&&g.combo&&g.combo%3===0?3:g.combo%3;
+  $("tdCharge").setAttribute("aria-label",charge+"/3");
+  $("tdCharge").innerHTML=[0,1,2].map(i=>`<i class="${i<charge?"lit":""}"></i>`).join("");
+ }
+ function question(){
+  paintCharge();
+  const word=pick(1,pool)[0],choices=shuffle([word,...distract(words,word,3)]);
+  $("tdWord").textContent=word.vi;
+  options.innerHTML=choices.map((w,i)=>`<button class="opt" data-sfx="none"><b>${i+1}</b><span lang="en">${esc(w.en)}</span></button>`).join("");
+  result.innerHTML="+20 "+coin;
+  const buttons=[...options.children];
+  buttons.forEach((btn,i)=>btn.onclick=()=>{
+   if(!active()||feedback||!options.contains(btn))return;
+   if(!running)startWave();
+   const ok=choices[i]===word;
+   feedback=ok ? .95 : 2.2;
+   buttons.forEach((b,j)=>{b.disabled=true;if(choices[j]===word)b.classList.add("right");else if(i===j)b.classList.add("wrong")});
+   if(ok){
+    recharge(4.6-level*.27);hit(10);gold+=20;wallet();
+    const chain=g.combo%3===0;
+    const target=frontmost(enemies);
+    if(target){
+     for(const m of chain?enemies:[target])if(m.hp>0)strike(m,chain?38:24);
+    }else pendingStrike+=chain?38:24;
+    result.innerHTML=ic(chain?"bolt":"check",19)+" +20 "+coin;
+    if(chain)announce("×3",ic("bolt",22));
+   }else{
+    miss();g.miss.add(word);result.innerHTML=ic("x",20);
+   }
+   paintCharge();rec(word,ok,u);SFX.answer(ok);
+  });
+ }
+ function effect(mark,x,y,life,dx=0,dy=0){
+  if(RM)return;
+  const el=document.createElementNS(field.namespaceURI,"g");
+  el.innerHTML=mark;$("tdEffects").append(el);
+  effects.push({el,x,y,life,dx,dy,age:0});
+  el.setAttribute("transform",`translate(${x} ${y})`);
+ }
+ function burst(x,y,big){
+  if(RM)return;
+  const count=big?14:6;
+  for(let i=0;i<count;i++){
+   const angle=i*Math.PI*2/count,r=(big?112:48)+(i%2)*19;
+   effect(`<circle r="${big?9:5}" fill="${["#ffba20","#ff6796","#61eaff"][i%3]}" stroke="white" stroke-width="2"/>`,x,y,big ? .67 : .38,Math.cos(angle)*r,Math.sin(angle)*r);
+  }
+ }
+ function strike(m,damage){
+  impact(m,damage,true);
+  effect(`<path d="M0-140-12-76 10-84 0 0" fill="none" stroke="#ffbb15" stroke-width="12"/><path d="M0-140-12-76 10-84 0 0" fill="none" stroke="#fffbd4" stroke-width="6"/>`,m.x,m.y-15,.28);
+ }
+ function impact(m,damage,pierce=false){
+  if(!pierce&&m.kind==="a")damage*=.72;
+  if(!pierce&&m.shield>0){
+   const blocked=Math.min(m.shield,damage);
+   m.shield-=blocked;damage-=blocked;
+  }
+  m.hp-=damage;
+  if(m.boss)progress();
+  if(!RM)m.el.animate?.([{opacity:.45},{opacity:1}],{duration:140});
+  m.meter.setAttribute("width",Math.max(0,48*m.hp/m.maxHP));
+  if(m.hp<=0)burst(m.x,m.y-16,m.boss);
+  if(m.hp<=0)effect('<path d="M0-38 8-12 31-23 14-3 34 10 7 7 0 32-7 7-34 10-14-3-31-23-8-12Z" fill="#fffaca" stroke="#ffbd24" stroke-width="4"/>',m.x,m.y-16,.32,0,-16);
+ }
+ function frontmost(list){
+  return list.reduce((a,m)=>m.hp>0&&(!a||m.d>a.d)?m:a,null);
+ }
+ // Simulation uses distances along the same SVG path that the player sees.
+ function fire(p){
+  const t=p.type,r=range(p);
+  const target=frontmost(enemies.filter(a=>(a.x-p.x)**2+(a.y-p.y)**2<r*r));
+  if(!target){p.cd=.075;return}
+  p.cd=t.cool;
+  const damage=t.damage*[0,1,1.7,2.6][p.level];
+  // Weapon sockets in the tower SVG, projected from the bottom of its pad.
+  const [sx,sy]=[[0,-16],[0,-31],[13,-40],[0,-25],[0,-31],[15,-33]][types.indexOf(t)];
+  const unit=scale*1.08/88;
+  const muzzle={x:p.x+sx*unit,y:p.y+scale*.49+(sy-39)*unit};
+  const beam=(a,b)=>{
+   const x=a.x,y=a===muzzle?a.y:a.y-16,dx=b.x-x,dy=b.y-16-y;
+   const path=t===types[4]?`M0 0L${dx*.36+dy*.09} ${dy*.36-dx*.09} ${dx*.57-dy*.08} ${dy*.57+dx*.08} ${dx} ${dy}`:`M0 0L${dx} ${dy}`;
+   effect(`<path d="${path}" stroke="${t.color}" stroke-width="${7+p.level*2}" stroke-linejoin="round" fill="none"/><path d="${path}" stroke="white" stroke-width="4" fill="none"/>`,x,y,.2);
+  };
+  effect(`<path d="M0-21 6-6 21 0 6 6 0 21-6 6-21 0-6-6Z" fill="white" stroke="${t.color}" stroke-width="4"/>`,muzzle.x,muzzle.y,.16);
+  if(t===types[5]||t===types[4])beam(muzzle,target);
+  else effect(`<circle r="${6+p.level}" stroke="${t.color}" fill="white" stroke-width="5"/>`,muzzle.x,muzzle.y,.13,target.x-muzzle.x,target.y-16-muzzle.y);
+  if(t===types[1]&&!(target.boss&&level===3)){
+   target.chill=target.boss ? .9 : 1.7;
+   effect('<circle r="31" stroke="#aaffff" stroke-width="6" fill="#57e4ff" fill-opacity=".4"/>',target.x,target.y-13,.36);
+  }else if(t===types[2]){
+   for(const a of enemies)if(a!==target&&a.hp>0&&Math.hypot(a.x-target.x,a.y-target.y)<96)impact(a,damage*.8);
+   effect('<circle r="76" fill="#ffb526" fill-opacity=".4" stroke="#ffed80" stroke-width="7"/>',target.x,target.y-14,.26);
+  }else if(t===types[3]){
+   target.venom=Math.max(target.venom,damage*.42);
+   target.ticks=6;target.poisonTime=Math.min(.4,target.poisonTime);
+  }else if(t===types[4]){
+   const struck=new Set([target]);
+   let from=target;
+   for(let j=1;j<=p.level+1;j++){
+    const next=frontmost(enemies.filter(a=>!struck.has(a)&&Math.hypot(a.x-from.x,a.y-from.y)<153));
+    if(!next)break;
+    struck.add(next);beam(from,next);impact(next,damage*.72);from=next;
+   }
+  }
+  impact(target,damage,t===types[5]);
+ }
+ function place(m){
+  const point=points[Math.round(m.d)];
+  m.x=point.x;m.y=point.y;
+  const bounce=RM?0:Math.abs(Math.sin(m.d/14))*(m.kind==="b"?12:5);
+  if(m.boss){
+   const y=m.y-bounce<98?20:-68;
+   m.meter.previousElementSibling.setAttribute("y",y);m.meter.setAttribute("y",y+2);
+  }
+  m.el.setAttribute("transform",`translate(${m.x} ${m.y-bounce+8}) scale(${m.scale})`);
+ }
+ function spawn(kind,distance){
+  const spec=monsters[kind],el=document.createElementNS(field.namespaceURI,"g"),boss=kind==="k";
+  const barY=boss?-68:-54;
+  el.innerHTML=use(kind,0,0)+`<circle cy="-15" r="33" stroke-width="3" fill-opacity=".15" opacity="0"/><rect x="-26" y="${barY}" width="52" height="10" rx="5" fill="#442e55"/><rect x="-24" y="${barY+2}" width="48" height="6" rx="3" fill="#78f450"/>`;
+  $("tdUnits").append(el);
+  if(boss){
+   $("tdWave").textContent="Trùm";$("tdProgress").classList.add("td-danger");SFX.reveal();
+   announce(spec.name,ic("crown",23));
+  }
+  const hp=Math.round(spec.hp*(boss?1+level*.14:1+level*.095+wave*.26));
+  const m={...spec,kind,hp,boss,d:distance,maxHP:hp,el,meter:el.lastElementChild,halo:el.children[1],
+   shield:kind==="s"?hp*.45:boss&&level===1?hp*.14:0,chill:0,ticks:0,poisonTime:0,venom:0,pulse:2.6};
+  enemies.push(m);place(m);markStatus(m);
+  if(boss){
+   progress();burst(m.x,m.y-22,true);notice=2;
+   if(!RM){
+    const ring=document.createElementNS(field.namespaceURI,"circle");
+    ring.setAttribute("r",38);ring.setAttribute("stroke","#ff537d");ring.setAttribute("stroke-width",6);
+    ring.setAttribute("fill","none");
+    el.insertBefore(ring,m.meter.previousElementSibling);
+    ring.animate([{transform:"scale(.5)",opacity:1},{transform:"scale(3)",opacity:0}],{duration:850,iterations:2}).onfinish=()=>ring.remove();
+   }
+   if(!RM)field.parentElement.animate?.([{boxShadow:"inset 0 0 0 transparent"},{boxShadow:"0 0 0 5px #ff4969",transform:"scale(.98)"},{transform:"scale(1)"}],{duration:640,easing:"ease-out"});
+  }
+  if(pendingStrike&&kind!=="t"){strike(m,pendingStrike);pendingStrike=0}
+ }
+ function markStatus(m){
+  const color=m.shield?"#6ef4ff":m.chill?"#b7f6ff":m.ticks?"#b9f531":m.kind==="r"&&m.hp<m.maxHP*.5?"#ff6438":"";
+  if(color===m.tint)return;
+  m.tint=color;
+  m.halo.setAttribute("opacity",color?1:0);
+  if(color){m.halo.setAttribute("stroke",color);m.halo.setAttribute("fill",color)}
+  m.meter.setAttribute("fill",color||"#78f450");
+ }
+ function move(m,dt){
+  if(m.boss&&!m.enraged&&m.hp<=m.maxHP*.5){
+   m.enraged=true;
+   if(level===0){
+    m.hp+=m.maxHP*.08;m.meter.setAttribute("width",48*m.hp/m.maxHP);
+    effect('<path d="M-11 0H11M0-11V11" stroke="#83ff44" stroke-width="9"/>',m.x,m.y-60,.6,0,-24);
+   }
+   if(level===4)for(const offset of [74,144,202])spawn("t",Math.max(0,m.d-offset));
+   if(level===5)m.shield=m.maxHP*.15;
+   if(level===2||level===5)m.speed*=1.35;
+  }
+  if(m.ticks&&(m.poisonTime-=dt)<=0){
+   m.ticks--;m.poisonTime=.4;impact(m,m.venom,true);
+   if(!m.ticks)m.venom=0;
+   if(m.hp<=0)return;
+  }
+  if(m.kind==="h"&&(m.pulse-=dt)<=0){
+   m.pulse=3;
+   for(const a of enemies)if(a.hp>0&&a!==m&&a.hp<a.maxHP&&Math.abs(a.d-m.d)<132){
+    a.hp=Math.min(a.maxHP,a.hp+a.maxHP*.07);
+    a.meter.setAttribute("width",48*a.hp/a.maxHP);
+    effect('<path d="M-9 0H9M0-9V9" stroke="#79f043" stroke-width="7"/>',a.x,a.y-45,.55,0,-24);
+   }
+  }
+  const sprint=m.kind==="r"&&m.hp<m.maxHP*.5?1.7:m.kind==="b"&&m.d%195<58?1.85:1;
+  m.chill=Math.max(0,m.chill-dt);
+  markStatus(m);
+  m.d+=dt*m.speed*pace*(fuel?1:1.65)*(1+level*.027+wave*.012)*sprint*(m.chill>0 ? .51 : 1);
+  if(m.d<length){place(m);return}
+  m.hp=0;m.escaped=true;g.lives=m.boss?0:g.lives-1;hud();SFX.answer(false);
+  effect('<circle r="63" fill="#ff3838" opacity=".55"/>',...map.goal,.38);
+  if(!g.lives){g.verdict=m.boss?"Trùm đã chiếm thành!":"Thành thất thủ!";gEnd(false)}
+ }
+ function progress(){
+  const king=enemies.find(m=>m.boss);
+  if(king){$("tdProgress").style.width=100*Math.max(0,king.hp/king.maxHP)+"%";return}
+  const fraction=(spawned-enemies.filter(m=>m.kind!=="t").length)/waves[wave].length;
+  $("tdProgress").style.width=100*fraction+"%";
+ }
+ function ready(){
+  running=false;spawned=1;spawn(waves[wave][0],67);delay=1.32;progress();
+  $("tdWave").textContent=`${wave+1}/${waves.length}`;
+  $("tdPause").hidden=$("tdFast").hidden=true;$("tdStart").hidden=false;
+  if(wave){
+   $("tdStart").textContent="Đợt tiếp";
+   gold+=15;wallet();announce("+15",coin);SFX.known();
+  }
+ }
+ function startWave(){
+  if(running||!active())return;
+  running=true;
+  $("tdBanner").hidden=true;
+  wake();
+  $("tdStart").hidden=true;$("tdPause").hidden=$("tdFast").hidden=false;
+  SFX.next();
+ }
+ function pause(value){
+  if(G!==g||g.over||g.paused===value)return;
+  g.paused=value;
+  $("tdCover").hidden=!value;
+  $("tdFast").disabled=$("tdPause").disabled=$("tdStart").disabled=value;
+  options.inert=shop.inert=value;
+  pads.forEach(p=>p.btn.disabled=value);
+  if(value){cancelAnimationFrame(frame);frame=0;$("tdResume").focus({preventScroll:true})}
+  else wake()
+ }
+ function visibility(){if(document.hidden&&running)pause(true)}
+ $("tdPause").onclick=()=>pause(true);$("tdResume").onclick=()=>pause(false);
+ $("tdStart").onclick=startWave;
+ $("tdFast").onclick=()=>{
+  speed=3-speed;$("tdFast").textContent=speed+"×";
+  $("tdFast").setAttribute("aria-pressed",speed===2);
+ };
+ function update(dt){
+  delay-=dt;
+  if(delay<=0&&spawned<waves[wave].length){
+   spawn(waves[wave][spawned++],0);
+   delay=Math.max(.72,1.81-wave*.092-level*.075);
+  }
+  for(const m of enemies){
+   if(m.hp>0)move(m,dt);
+   if(g.over)return;
+  }
+  for(const p of pads)if(fuel&&p.type&&(p.cd-=dt)<=0)fire(p);
+  for(let i=enemies.length-1;i>=0;i--)if(enemies[i].hp<=0){
+   const m=enemies[i];m.el.remove();enemies.splice(i,1);
+   if(m.kind==="m"&&!m.escaped){
+    spawn("t",Math.max(0,m.d-8));spawn("t",Math.max(0,m.d-47));
+   }
+   progress();
+  }
+  if(!enemies.length&&spawned===waves[wave].length){
+   if(++wave===waves.length){
+    P.towerStars=P.towerStars||{};
+    P.towerStars[level]=Math.max(P.towerStars[level]||0,g.lives);
+    g.verdict="Giữ thành thành công!";return gEnd(true);
+   }
+   ready();
+  }
+ }
+ function wake(){
+  if(!frame){last=performance.now();frame=requestAnimationFrame(loop)}
+ }
+ function loop(now){
+  frame=0;
+  if(!active())return;
+  const dt=Math.max(0,Math.min(.08,(now-last)/1000));last=now;
+  if(feedback>0&&(feedback=Math.max(0,feedback-dt))===0)question();
+  if(notice>0&&(notice=Math.max(0,notice-dt))===0)$("tdBanner").hidden=true;
+  if(running){recharge(-dt);update(dt*speed)}
+  if(!active())return;
+  for(let i=effects.length-1;i>=0;i--){
+   const a=effects[i],f=(a.age+=dt)/a.life;
+   if(f>=1){a.el.remove();effects.splice(i,1);continue}
+   a.el.setAttribute("transform",`translate(${a.x+a.dx*f} ${a.y+a.dy*f})`);
+   a.el.setAttribute("opacity",Math.min(1,(1-f)*3));
+  }
+  if(!frame&&(running||feedback||effects.length||notice))frame=requestAnimationFrame(loop);
+ }
+ g.dispose=()=>{
+  resize.disconnect();cancelAnimationFrame(frame);document.removeEventListener("visibilitychange",visibility);
+  close();
+ };
+ $("tdGuide").onclick=()=>{
+  const pausedBefore=g.paused;
+  pause(true);
+  const panel=document.createElement("div");
+  panel.className="td-guide";
+  const item=(art,t)=>`<div>${art}<span><b>${t.name}</b><small>${t.skill}</small></span></div>`;
+  const roster=Object.keys(monsters).filter(kind=>waves.some(w=>w.includes(kind)));
+  panel.innerHTML=`<div class="td-book" role="dialog" aria-modal="true" aria-label="Cách chơi">
+   <div class="td-book-head">${ic("tower",30)}<b>${map.name}</b><button class="td-control" aria-label="Đóng">×</button></div>
+   <p>Trả lời đúng để nạp năng lượng. Khi cạn, tháp ngừng bắn và quái tăng tốc. Chạm + để xây, chạm tháp để nâng cấp.</p>
+   <div class="td-catalog">${types.map(t=>item(towerIcon(t),t)).join("")}</div>
+   <div class="td-catalog">${roster.map(kind=>item(`<svg viewBox="-48 -59 96 72" aria-hidden="true">${use(kind,0,0)}</svg>`,monsters[kind])).join("")}</div>
+   <p>Đúng 3 câu liên tiếp để gọi sét.</p>
+  </div>`;
+  body.append(panel);
+  const layout=body.querySelector(".td-layout"),button=panel.querySelector("button");
+  layout.inert=true;$("tdGuide").setAttribute("aria-expanded","true");button.focus();
+  const dismiss=()=>{
+   layout.inert=false;$("tdGuide").setAttribute("aria-expanded","false");panel.remove();
+   if(!pausedBefore&&!document.hidden)pause(false);
+   $("tdGuide").focus({preventScroll:true});
+  };
+  panel.onclick=e=>{if(e.target===panel||button.contains(e.target))dismiss()};
+  panel.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();dismiss()}else if(e.key==="Tab"){e.preventDefault();button.focus()}};
+ };
+ document.addEventListener("visibilitychange",visibility);
+ renderShop();question();ready();
+}
+/* ---------- Trò chơi ---------- */
 const GAMES={
 boss:{n:"Boss Battle",e:"boss",d:"Cầm súng bắn boss: đúng thì trúng đạn, sai thì bắn trượt. Boss chạm vào bạn là thua!",run(b){
 const g=G,W=400,H=320,R=44,GR=H-26,PX=W/2,GY=GR-26,LIM=GR-60-R,START=58,SPD=1.6,KNOCK=9,LUNGE=16;
@@ -4783,6 +5492,7 @@ let last=performance.now();
 const frame=now=>{if(G!==g||g.over)return;const dt=Math.min(.05,(now-last)/1000);last=now;upd(dt);draw();requestAnimationFrame(frame)};
 requestAnimationFrame(frame);
 const go=()=>{if(G!==g||g.over)return;nq(10,()=>{if(S.lost||S.dead||g.hp<=0)return;go()},true)};go()}},
+tower:{n:"Tower Defense",e:"tower",d:"6 bản đồ · 51 đợt. Chạm ô + để xây, chạm tháp để nâng cấp. Trả lời đúng để duy trì hỏa lực và nhận 20 vàng. Đúng 3 câu liên tiếp gọi sét. Đừng để trùm vào thành!",run:runTowerDefense},
 speed:{n:"Speed Rush",e:"speed",d:"60 giây đập chuột chũi! Mỗi lượt vài chú chuột chũi thò lên, mỗi chú cầm một tấm bảng. Chạm ngay vào chú cầm đáp án đúng (hoặc bấm phím 1–9 theo số ô) trước khi chúng chui xuống. Đập càng nhanh điểm càng cao, các lượt sau chuột chui nhanh dần. Mỗi 5 combo +3 giây; đập nhầm hoặc để lỡ −3 giây.",run(b){
 const g=G,u=unit();g.clock=g.cmax=60;
 const PAL=[["#ce82ff","#a560e8"],["#1cb0f6","#1899d6"],["#ff9600","#d98200"],["#ff86d0","#d95cae"],["#ffc800","#d9a700"],["#2ec4b6","#1b9a8f"]],rnd=n=>Math.random()*n|0;
@@ -5211,17 +5921,17 @@ go()}}};
 function hud(){if(!G)return;$("gScore").innerHTML=ic("bolt",20)+G.score;$("gCombo").innerHTML=G.combo>1?ic("flame",20)+"x"+G.combo:"";$("gLife").innerHTML=G.lives!=null?[0,1,2].map(i=>ic("heart",28,i>=G.lives)).join("")+(G.stash>0?'<span style="color:#a8700f;display:inline-flex;align-items:center;margin-left:4px">'+ic("chest",24)+"×"+G.stash+"</span>":""):G.moves!=null?ic(G.id==="memory"?"memory":"gem",24)+G.moves:""}
 function hit(base){G.combo++;G.maxc=Math.max(G.maxc,G.combo);G.ok++;G.score+=base+Math.min(G.combo,10)*2;if(!G.assignment){P.st.mc=Math.max(P.st.mc,G.maxc);}hud();window.vhStreak($("gCombo"),G.combo)}
 function miss(){G.combo=0;G.bad++;hud()}
-function gStop(){unsheet();if(G){clearInterval(G.timer);G.over=true;G=null}}
+function gStop(){unsheet();if(G){clearInterval(G.timer);G.dispose?.();G.over=true;G=null}}
 function bail(m){gMenu();toast(m)}
-function gStart(id,assignment=null){if(!assignment&&unit().words.length<4){toast("Unit này cần ít nhất 4 từ để chơi.");return}if(!assignment)assignmentRouteVersion++;SFX.quizStart();gStop();
- const g=G={id,assignment,score:0,combo:0,maxc:0,ok:0,bad:0,miss:new Set(),over:false,paused:false,tmax:0,left:0,clock:null,cmax:0,last:null};
+function gStart(id,assignment=null,towerLevel=null){if(!assignment&&unit().words.length<4){toast("Unit này cần ít nhất 4 từ để chơi.");return}if(!assignment)assignmentRouteVersion++;SFX.quizStart();gStop();
+ const g=G={id,assignment,towerLevel,score:0,combo:0,maxc:0,ok:0,bad:0,miss:new Set(),over:false,paused:false,tmax:0,left:0,clock:null,cmax:0,last:null};
  $("gMenu").hidden=true;$("gRes").hidden=true;setRunHidden("gArena",false);$("gTitle").textContent=GAMES[id].n+(assignment?" · "+assignment.title:"");$("gTb").hidden=true;$("gInfo").textContent="";$("gBody").innerHTML="";hud();
- g.timer=setInterval(()=>{if(g.over||g.verifying)return;const tb=$("gTbar");let f=1;
+ if(id!=="tower")g.timer=setInterval(()=>{if(g.over||g.verifying)return;const tb=$("gTbar");let f=1;
   if(g.clock!=null){g.clock-=.1;if(g.clock<=0)return gEnd(true);f=g.clock/g.cmax;$("gInfo").textContent=Math.ceil(g.clock)+"s"}
   else if(g.tmax&&!g.paused){g.left-=.1;f=Math.max(0,g.left/g.tmax);if(g.left<=0){g.paused=true;g.cur&&g.cur(-1)}}
   tb.style.width=f*100+"%";tb.style.background=f<.25?"var(--red)":""},100);
  GAMES[id].run($("gBody"));if(G===g)enter($("gArena"))}
-function gEnd(win){if(!G||G.over)return;unsheet();const g=G;g.over=true;clearInterval(g.timer);
+function gEnd(win){if(!G||G.over)return;unsheet();const g=G;g.dispose?.();g.over=true;clearInterval(g.timer);
  if(g.assignment){
   const roundWon=g.roundCorrect===true;
   SFX.finish(roundWon?9:5);
@@ -5234,13 +5944,15 @@ function gEnd(win){if(!G||G.over)return;unsheet();const g=G;g.over=true;clearInt
   enter(root);
   return;
  }
- const nb=g.score>(P.best[g.id]||0);if(nb)P.best[g.id]=g.score;if(!P.games.includes(g.id))P.games.push(g.id);P.st.g++;
+ const nb=g.score>(P.best[g.id]||0);if(nb)P.best[g.id]=g.score;if(!P.games.includes(g.id))P.games.push(g.id);P.st.g++;sv();
  SFX.finish(win?9:5);if(win)try{burst("ok",innerWidth/2,innerHeight/3,44)}catch(_){}
  setRunHidden("gArena",true);const R=$("gRes"),ms=[...g.miss],acc=g.ok+g.bad?Math.round(g.ok/(g.ok+g.bad)*100):0;R.hidden=false;
- R.innerHTML=`<div class="rz"><div class="rzi" style="--c:${GC[g.id][0]};--d:${GC[g.id][1]}">${ic(GAMES[g.id].e,58)}</div><div class="verdict">${g.id==="speed"?"Hết giờ!":win?"Chiến thắng!":"Kết thúc!"}</div>${nb&&g.score>0?`<div class="rec">${ic("trophy",22)} Kỷ lục mới!</div>`:""}<div class="sts"><div class="stt" style="--c:#e5a000"><small>ĐIỂM</small><b>${ic("bolt",22)}${g.score}</b></div><div class="stt" style="--c:#ff9600"><small>COMBO</small><b>${ic("flame",22)}${g.maxc}</b></div><div class="stt" style="--c:#58a700"><small>CHÍNH XÁC</small><b>${ic("target",22)}${acc}%</b></div></div></div>
+ R.innerHTML=`<div class="rz"><div class="rzi" style="--c:${GC[g.id][0]};--d:${GC[g.id][1]}">${ic(GAMES[g.id].e,58)}</div><div class="verdict">${g.verdict|| (g.id==="speed"?"Hết giờ!":win?"Chiến thắng!":"Kết thúc!")}</div>${nb&&g.score>0?`<div class="rec">${ic("trophy",22)} Kỷ lục mới!</div>`:""}<div class="sts"><div class="stt" style="--c:#e5a000"><small>ĐIỂM</small><b>${ic("bolt",22)}${g.score}</b></div><div class="stt" style="--c:#ff9600"><small>COMBO</small><b>${ic("flame",22)}${g.maxc}</b></div><div class="stt" style="--c:#58a700"><small>CHÍNH XÁC</small><b>${ic("target",22)}${acc}%</b></div></div></div>
  ${ms.length?`<div class="lbl">Từ cần ôn lại</div><div class="wlist">${ms.map(w=>`<article class="wrow mini2"><button class="speak sm" aria-label="Nghe">${SPK}</button><div class="wmain"><div class="wtop"><span class="wen">${esc(w.en)}</span></div><div class="wvi">${esc(w.vi)}</div></div></article>`).join("")}</div>`:""}
  <div class="row" style="justify-content:flex-start"><button class="btn primary" data-sfx="none" id="gAgain">Chơi lại</button><button class="btn" data-sfx="back" id="gBack">Chọn trò khác</button></div>`;
- R.querySelectorAll(".speak").forEach((b,i)=>b.onclick=()=>speak(ms[i].en));$("gAgain").onclick=()=>gStart(g.id);$("gBack").onclick=gMenu;enter(R);
+ R.querySelectorAll(".speak").forEach((b,i)=>b.onclick=()=>speak(ms[i].en));$("gAgain").onclick=()=>gStart(g.id);$("gBack").onclick=gMenu;
+ if(g.id==="tower")towerResults(g,win,R);
+ enter(R);
  if(win||nb&&g.score>0||g.maxc>=3)window.vhCelebrate(R,nb&&g.score>0?'Vượt kỷ lục · '+g.score+' điểm':g.maxc>=3?'Chuỗi '+g.maxc+' câu đúng!':'Chinh phục thử thách!',win&&nb?3:win?2:1);
 }
 // Lay out all badges immediately. Paint the artwork just before it scrolls into view.
@@ -8714,7 +9426,7 @@ p,.note,.msg,.vs-note{text-wrap:pretty}
 @media(pointer:coarse){
   .tool,.chips button,.btn.small,.slowbtn,.speak,.pr-mini,.fav-btn,.seg button,.ai-btn,.pclose,.pdel{min-height:44px}
   .speak,.pr-mini,.fav-btn{min-width:44px}
-  .ginfo::after{content:"";position:absolute;inset:-9px}
+  button.ginfo::after{content:"";position:absolute;inset:-9px}
   .qx,.gx{position:relative}
   .qx::after,.gx::after{content:"";position:absolute;inset:-6px}
   .check{min-height:44px}
@@ -11815,6 +12527,239 @@ body:has(#tBar:not([hidden])) .vh-image-sheet:has([data-action=apply]) .vh-btnro
 @media(max-width:520px){
  #vh18-class-root .vh-card:has(>#vh-ass-preview)>.btn{width:100%;margin-inline:0}
  #eLocalDraft:not([hidden])>.btn{flex:1 1 110px}
+}
+</style>
+<style id="tower-defense-css">
+/* Tower Defense */
+#vnShell.shell.vn-game #gArena.td-game{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-rows:auto minmax(0,1fr);
+ align-items:center;gap:clamp(6px,1vw,16px);padding:clamp(8px,1.35vw,22px)
+}
+#vnShell.shell.vn-game #gArena.td-game>.gh,#vnShell.shell.vn-game #gArena.td-game>.gm{display:contents}
+#vnShell.shell.vn-game:has(.td-game)~.pet,.td-game .sp,.td-game #gInfo{display:none!important}
+.td-fuel{flex:1;margin:0 10px;height:9px;border-radius:12px;background:var(--line);overflow:hidden}
+.td-fuel i{display:block;height:100%;transform-origin:left;background:#ffb414;transform:scaleX(.429)}
+.td-empty .td-pad[data-rank]:not([data-rank="0"]) svg{filter:grayscale(1);opacity:.65}
+.td-map .td-banner{z-index:2}
+.td-game #gLife{grid-area:1/3}.td-game #gTitle{grid-area:1/2;font-size:clamp(1rem,1.65vw,1.5rem);margin:0;letter-spacing:-.035em}
+.td-game #gCombo{grid-area:1/4}.td-game #gScore{grid-area:1/5}
+#vnShell.shell.vn-game #gArena.td-game #gBody{grid-column:1/-1;height:100%;scrollbar-gutter:auto;overflow:auto;display:flex;padding:0 2px 5px}
+.td-layout{width:min(100%,max(760px,190dvh - 360px),1680px);margin:auto;display:grid;grid-template-columns:minmax(0,2.12fr) minmax(295px,1fr);gap:clamp(16px,1.85vw,32px);align-items:center}
+.td-left,.td-quiz{min-width:0;display:grid;gap:clamp(10px,1.65dvh,18px)}
+.td-bar,.td-wave,.td-control,.td-gold,.td-cost,.td-reward,.td-reward span{display:flex;align-items:center;gap:6px;font-weight:900;white-space:nowrap}
+.td-bar{gap:clamp(6px,1vw,14px);min-height:44px}
+.td-wave,.td-gold{font-size:clamp(.93rem,1.4vw,1.22rem)}
+.td-gold,.td-reward span+span{background:#fff4cc;border-radius:18px;padding:5px 12px;color:#925300}
+.td-track{flex:1;height:12px;border-radius:12px;background:var(--line);overflow:hidden}
+.td-track i{display:block;border-radius:inherit;height:100%;background:#69c535;transition:width .3s}
+.td-control,#tdStart{height:40px;min-height:0;justify-content:center;margin:0;padding:0 12px;font-size:.88rem;line-height:1}
+.td-control{min-width:42px;border:2px solid var(--line);border-radius:13px;color:var(--fg);background:var(--paper);box-shadow:0 3px 0 var(--line)}
+.td-control[aria-pressed=true]{background:var(--ink-soft);color:var(--ink);border-color:var(--blue-edge)}
+.td-map{position:relative;overflow:hidden;isolation:isolate;width:100%;aspect-ratio:800/472;border-radius:22px;background:var(--rim);box-shadow:0 5px 0 var(--rim);user-select:none}
+.td-field,.td-cover{position:absolute;inset:0;width:100%;height:100%}
+.td-field{display:block;pointer-events:none}
+.td-cover{z-index:4;background:#14224285;display:grid;place-items:center}
+.td-banner{position:absolute;top:4%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;white-space:nowrap;border:2px solid #fff;background:#613f99;border-radius:24px;box-shadow:0 3px #473079;color:white;padding:4px 12px;font-weight:900;font-size:clamp(.75rem,1.3vw,1.1rem);pointer-events:none}
+.td-map .td-pad{position:absolute;transform:translate(-50%,-50%);background:none;border:0;box-shadow:none;display:grid;place-items:center;padding:0;width:max(40px,10.3%);aspect-ratio:1;border-radius:50%;touch-action:manipulation;overflow:visible}
+.td-pad:before{content:"";position:absolute;width:83%;height:80%;border-radius:50%;background:#fff4cb;box-shadow:0 4px 0 #aa7941,inset 0 -4px #f2ca87;outline:2px solid #ba8f47}
+.td-pad[aria-pressed=true]:before{outline:3px solid white;background:#ffcf24;box-shadow:0 0 0 6px #ffac19,0 7px 0 3px #c78528,inset 0 -5px #ffb30a}
+.td-pad i{width:39%;aspect-ratio:1;color:#ab793f;position:relative;display:grid;place-items:center}
+.td-pad[aria-pressed=true] i{color:white;filter:drop-shadow(0 2px 0 #ee941e)}
+.td-pad i:after,.td-pad i:before{content:"";position:absolute;background:currentColor;width:100%;height:27%;border-radius:20px}
+.td-pad i:after{transform:rotate(90deg)}
+.td-pad svg{width:108%;position:absolute;bottom:1%;height:auto;pointer-events:none}
+.td-pad b{position:absolute;bottom:-2%;right:0;width:34%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-size:clamp(10px,1.1vw,16px);background:#5e4491;color:white;box-shadow:0 0 0 2px white}
+@media(prefers-reduced-motion:no-preference){
+ .td-banner{animation:td-pop .35s var(--spring,ease-out)}
+ .td-pad[aria-pressed=true] i{animation:td-plus 1.6s ease-in-out infinite}
+ .td-pad svg{animation:td-pop .35s var(--spring,ease-out)}
+ @keyframes td-plus{50%{scale:1.2}}
+ @keyframes td-pop{from{scale:.56;opacity:.5}}
+}
+.td-shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,1vw,14px);margin-top:4px}
+.td-shop>*{display:flex;gap:clamp(6px,1vw,14px);align-items:center;justify-content:center;min-width:0;line-height:1.25;min-height:clamp(70px,9dvh,95px);background:var(--paper);color:var(--fg);font-size:clamp(.92rem,1.3vw,1.24rem);font-weight:900;border:2px solid var(--line);border-radius:17px;box-shadow:0 4px 0 var(--line);padding:4px;text-align:left}
+.td-shop>*>svg:first-child{width:30%;max-width:62px;max-height:68px;flex:none}
+ .td-shop.td-build{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(5px,.7vw,12px)}
+.td-build>button{flex-direction:column;gap:3px;padding:6px 1px;text-align:center;min-height:0}
+.td-build>button>svg:first-child{width:70%;height:clamp(41px,7dvh,73px)}
+.td-shop>*>span{font-size:clamp(.8rem,1.12vw,1.13rem);font-weight:850}
+.td-build .td-cost{display:flex;justify-content:center;margin:2px 0 0}
+.td-shop:not(.td-build){min-height:clamp(100px,13dvh,130px)}
+.td-control{padding:0 9px}
+#tdGuide{border-radius:50%;font-size:1.1rem}
+.td-shop button[aria-disabled=true]{background:var(--grid);color:var(--muted)}
+.td-shop button[aria-disabled=true]:not(:disabled) .td-cost{color:var(--muted)}
+.td-cost{display:inline-flex;gap:3px;font-size:.84em;margin-left:7px;color:var(--ink)}
+.td-cost svg{width:1.1em;height:1.1em}
+.td-shop button:active,.td-control:active{translate:0 3px;box-shadow:none}
+
+.td-quiz{background:var(--paper);padding:clamp(14px,1.6vw,26px);border-radius:22px;border:2px solid var(--line);box-shadow:0 5px 0 var(--line);grid-template-columns:minmax(0,1fr)}
+.td-reward{justify-content:space-between;font-size:1.1rem}
+.td-prompt{text-align:center;overflow-wrap:anywhere}
+.td-prompt strong{display:block;line-height:1.18;letter-spacing:-.03em;font-size:clamp(1.3rem,2.15vw,2.1rem);color:var(--ink);margin-top:4px;text-wrap:balance}
+#tdOptions{display:grid;gap:clamp(10px,1.55dvh,16px);grid-template-columns:minmax(0,1fr)}
+#tdOptions .opt{padding:8px 12px;gap:10px;font-size:clamp(.95rem,1.25vw,1.18rem);min-height:clamp(48px,7.3dvh,80px);line-height:1.25}
+
+.td-reward>span:first-child{display:flex;align-items:center;gap:7px}
+#tdCharge{display:flex;gap:5px}
+#tdCharge i{height:10px;width:clamp(18px,2vw,29px);background:var(--line);border-radius:10px}
+#tdCharge .lit{background:#ffbe00}
+#tdResult{min-height:32px;font-size:1rem}
+.td-prompt strong{margin:6px auto 10px}
+.td-quiz{padding-bottom:clamp(18px,2vw,30px)}
+@media(orientation:landscape) and (max-height:680px){
+ .td-layout{width:min(100%,max(725px,216dvh - 480px))}
+ .td-quiz,.td-left{gap:10px}
+ .td-quiz{padding:14px 10px 18px}
+ #tdOptions .opt{min-height:44px;padding:7px 9px}
+}
+@media(max-width:900px) and (orientation:portrait),(max-width:559px){
+ .td-layout{width:min(100%,680px,max(344px,161dvh - 839px));grid-template-columns:minmax(0,1fr);gap:18px}
+ .td-left{gap:12px}
+ .td-quiz{padding:12px 10px 15px;gap:6px}
+ .td-wave{gap:3px}
+ .td-map{border-radius:16px}
+ .td-game #gLife{gap:0}.td-game #gLife svg{width:21px}
+ .td-game #gScore,.td-game #gCombo{font-size:.9rem}
+ #tdOptions{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px}
+ #tdOptions .opt{padding:7px;gap:7px;min-height:49px;font-size:.9rem;border-radius:13px}
+ #tdOptions .opt b{width:22px;height:24px;border-radius:7px;font-size:.72rem}
+}
+@media(max-width:960px),(max-height:680px){
+ .td-bar{min-height:39px;gap:6px}
+ .td-wave,.td-gold{font-size:.85rem}
+ .td-gold{padding:4px 7px}
+ #tdStart,.td-control{height:36px;min-width:36px;padding:0 7px;font-size:.8rem}
+ .td-shop>*{min-height:0;border-radius:12px;gap:3px}
+ .td-shop:not(.td-build){min-height:85px}
+ .td-build>button>svg:first-child{width:84%;height:clamp(30px,5dvh,50px)}
+ .td-shop>*>span{font-size:clamp(.71rem,2vw,.93rem)}
+ .td-build>button>span{font-size:clamp(.67rem,3vw,.87rem)}
+ .td-cost{margin-left:3px;gap:2px;font-size:.9em}
+ .td-shop:not(.td-build)>*{flex-direction:column;text-align:center}
+ .td-shop:not(.td-build) .td-cost{display:flex;justify-content:center;margin:3px 0 0}
+ .td-shop:not(.td-build)>*>svg:first-child{max-height:40px}
+}
+@media(max-width:355px),(orientation:portrait) and (max-height:730px),(max-height:580px){
+ #vnShell.shell.vn-game #gArena.td-game{gap:3px;padding:3px 6px 5px}
+ .td-layout{gap:12px}
+ .td-bar{min-height:31px}
+ .td-wave,.td-gold{font-size:.8rem}
+ .td-gold{padding:3px 6px}
+ .td-track{height:9px}
+ #tdStart,.td-control{height:31px;min-width:32px;font-size:.73rem;padding:0 5px}
+ .td-shop:not(.td-build){min-height:67px}
+ .td-build>button{padding:2px 0 4px;gap:1px}
+ .td-build>button>svg:first-child{height:30px}
+ .td-quiz,.td-left{gap:6px}
+ .td-quiz{padding:8px 7px 12px}
+ .td-prompt strong{font-size:1.09rem;margin:0 0 3px}
+ #tdResult{font-size:.8rem;min-height:26px;padding:2px 6px}
+ #tdOptions .opt{padding:5px 6px;min-height:39px;font-size:.82rem}
+ .td-game #gTitle{font-size:.85rem}
+}
+@media(orientation:landscape) and (min-width:560px) and (max-height:580px){
+ .td-layout{width:min(100%,max(535px,234dvh - 212px));grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:11px}
+ .td-left{max-width:max(243px,166dvh - 343px);width:100%;margin:auto}
+ .td-build>button>span{font-size:.69rem}
+ .td-shop>*>span{font-size:.71rem}
+ .td-bar{gap:4px}
+ .td-wave{gap:1px}
+ #tdOptions{gap:8px}
+ #tdOptions .opt{min-height:34px;padding:4px 6px}
+ #tdOptions .opt b{width:21px;height:21px}
+}
+@media(orientation:landscape) and (max-height:364px){
+ #vnShell.shell.vn-game #gArena.td-game #gBody{padding-bottom:1px}
+ .td-left{gap:5px}
+ .td-shop:not(.td-build)>*>svg:first-child{max-height:32px}
+ #tdOptions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tdOptions .opt{font-size:.73rem;gap:3px}
+ .td-build>button{font-size:.62rem}
+ .td-build>button>span{font-size:.59rem}
+ .td-shop.td-build{gap:3px}
+ .td-shop>button{border-radius:9px}
+ .td-build>button>svg:first-child{height:24px}
+ .td-shop:not(.td-build){min-height:54px}
+}
+
+/* Map picker */
+.td-game{position:relative}
+.td-picker #gScore{font-weight:900}
+.td-gallery{margin:auto;width:min(100%,1280px,150dvh);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.2vw,28px);padding:5px 3px 8px}
+.td-card{background:var(--paper);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:22px;padding:6px;min-width:0;color:var(--fg);transition:translate .18s,border-color .18s}
+.td-card:is(:focus-visible,:hover){border-color:var(--rim);box-shadow:0 5px 0 var(--rim);translate:0 -3px}
+.td-card:active{translate:0 3px;box-shadow:0 1px 0 var(--rim)}
+.td-scenery{position:relative;display:block;aspect-ratio:800/472;border-radius:16px;overflow:hidden;background:var(--rim)}
+.td-scenery>b,.td-stars{display:flex;align-items:center;justify-content:center;position:absolute;line-height:1;color:white;box-shadow:0 3px 0 #30244930}
+.td-scenery>b{top:7%;left:4%;background:var(--rim);border:2px solid #fff;border-radius:50%;width:clamp(26px,3.5vw,48px);aspect-ratio:1;font-size:clamp(.87rem,1.8vw,1.52rem);font-weight:900}
+.td-stars{bottom:6%;right:3%;background:#292241bd;border-radius:22px;padding:4px 8px;gap:3px}
+.td-stars svg[style]{filter:grayscale(1) brightness(1.6)}
+.td-caption{display:flex;align-items:center;justify-content:space-between;padding:clamp(9px,1.4vw,20px) 4% clamp(4px,.85vw,12px);line-height:1.18}
+.td-caption b{font-size:clamp(1rem,1.6vw,1.45rem);font-weight:900;letter-spacing:-.035em}
+.td-caption small{font-size:clamp(.72rem,1vw,.93rem);color:var(--muted);font-weight:800}
+.td-earned{display:flex;justify-content:center;gap:6px}
+.td-earned svg:nth-child(2){translate:0 -5px}
+.td-guide{position:absolute;z-index:6;inset:0;background:#16193170;display:flex;padding:10px}
+.td-book{width:min(100%,600px);max-height:100%;overflow:auto;overscroll-behavior:contain;padding:0 16px 12px;background:var(--paper);border-radius:20px;box-shadow:0 5px var(--line);margin:auto}
+.td-book-head{position:sticky;top:0;background:var(--paper);display:flex;align-items:center;gap:10px;padding:12px 0;font-size:1.22rem}
+.td-book-head button{margin-left:auto;font-size:1.4rem}
+.td-book p{font-size:.9rem;font-weight:700;color:var(--muted);margin:6px 0}
+.td-catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 4px;padding:14px 0;border-block-start:2px solid var(--line)}
+.td-catalog>div{display:flex;align-items:center;gap:6px;line-height:1.2;font-weight:800}
+.td-catalog svg{width:44px;height:46px;flex:none}
+.td-catalog small{display:block;font-size:.74rem;color:var(--muted);font-weight:700}
+@media(orientation:portrait),(max-width:680px){
+ .td-gallery{width:min(100%,76dvh);grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}
+}
+@media(max-width:680px),(max-height:510px){
+ .td-card{padding:3px;border-radius:15px}
+ .td-scenery{border-radius:11px}
+ .td-caption b{font-size:clamp(.76rem,3.45vw,1.04rem)}
+ .td-caption small{font-size:.66rem}
+ .td-stars{padding:2px 4px;gap:1px}
+ .td-stars svg{width:14px;height:14px}
+ .td-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .td-catalog svg{width:34px;height:37px}
+ .td-catalog>div{font-size:.9rem}
+ .td-catalog small{font-size:.68rem}
+}
+@media(orientation:landscape) and (max-height:510px){
+ .td-gallery{grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,max(462px,176dvh - 96px));gap:12px}
+ .td-caption{padding:4px 3px 2px}
+ .td-caption b{font-size:.82rem}
+}
+@media(max-width:355px){
+ .td-caption{padding:7px 1px}
+ .td-caption small{font-size:.59rem}
+}
+#tdOptions .opt>span{min-width:0;overflow-wrap:anywhere}
+#tdOptions .opt:is(.right,.wrong){opacity:1}
+.td-pad[data-rank="2"] b{background:#1870ad}
+.td-pad[data-rank="3"] b{background:#a94722;box-shadow:0 0 0 2px #ffe142}
+.td-track i.td-danger{background:#ff5263}
+@media(hover:hover){
+ .td-shop button[aria-disabled=false]:hover,.td-shop button[data-sell]:hover{background:var(--ink-soft);border-color:var(--blue-edge);box-shadow:0 4px 0 var(--blue-edge)}
+}
+@media(orientation:portrait) and (min-height:712px) and (max-width:900px){
+ .td-scenery{overflow:visible;margin-bottom:14px}
+ .td-scenery svg.td-field{border-radius:13px}
+ .td-stars{bottom:-11px;right:50%;transform:translateX(50%);padding:3px 8px;background:#393354;gap:3px;border:2px solid var(--paper)}
+ .td-stars svg{width:18px;height:18px}
+ .td-gallery{row-gap:clamp(17px,3.5vh,34px)}
+ .td-caption{padding:10px 4px}
+ .td-left,.td-quiz{gap:clamp(10px,1.6vh,18px)}
+ .td-quiz{padding:15px 12px 19px}
+ .td-prompt strong{font-size:clamp(1.3rem,5.7vw,2rem)}
+}
+@media(orientation:portrait) and (max-width:500px) and (min-height:810px){
+ #tdOptions .opt{min-height:clamp(54px,7vh,76px);font-size:1rem}
+ .td-layout{gap:clamp(17px,3vh,26px)}
+ .td-quiz{gap:2vh}
+}
+@media(orientation:landscape) and (min-width:560px) and (max-height:385px){
+ .td-build>button>svg:first-child{height:25px}
+ .td-build>button>span{font-size:.65rem}
 }
 </style>
 </body>
