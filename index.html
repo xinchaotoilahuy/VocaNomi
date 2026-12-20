@@ -339,7 +339,7 @@ pre.fmt{margin:0;padding:12px 14px;background:var(--grid);border:2px dashed var(
 .boss{display:flex;flex-direction:column;align-items:center;gap:8px}.bemo{font-size:4.5rem;line-height:1}.barena{display:block;width:100%;max-width:560px;margin:0 auto;border-radius:18px;border:2px solid var(--line);background:#6fd0ff;box-shadow:0 4px 0 var(--line)}.hp{width:min(100%,18rem)}.hp i{background:var(--red)!important}
 .chests,.mem{display:grid;gap:10px;grid-template-columns:repeat(4,1fr)}@media(max-width:560px){.mem{grid-template-columns:repeat(3,1fr)}}
 .chest,.mc{border:2px solid var(--line);box-shadow:0 4px 0 var(--line);background:var(--paper);color:var(--fg);border-radius:16px;min-height:4.6rem;font-size:1.7rem;padding:4px;overflow-wrap:anywhere}
-.chest:active,.mc:active{transform:translateY(4px);box-shadow:none}
+.chest:active{transform:translateY(4px);box-shadow:none}
 .chest.pick{border-color:var(--blue);background:var(--ink-soft)}.chest.open{background:var(--good-soft);border-color:var(--good-edge)}
 .mc.on{background:var(--ink-soft);border-color:var(--blue-edge);font-size:.85rem}.mc.ok{background:var(--good-soft);border-color:var(--good-edge);color:var(--good);font-size:.85rem}
 .slots,.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.slots{gap:6px;min-height:3rem}
@@ -13027,6 +13027,14 @@ body:has(#tBar:not([hidden])) .vh-image-sheet:has([data-action=apply]) .vh-btnro
 .coffer{position:absolute;inset:0;margin:auto;width:86%;height:94%;max-width:156px;pointer-events:none}
 .coffer-body,.footprint,.coffer-lid,.loot{transform-box:fill-box;transform-origin:center bottom}
 .coffer-lid{transform-origin:85% 45%}
+@media(prefers-reduced-motion:no-preference){
+ .mc:not(.on,.ok) .coffer{transition:transform .13s ease-out;transform-origin:50% 83%}
+ #gBody .mc:not(.on,.ok):active .coffer{transform:scale(1.04,.92);transition-duration:.05s}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #gBody .mc:not(.on,.ok):hover .coffer{transform:translateY(-3px)}
+ #gBody .mc:not(.on,.ok):hover{border-color:#ffe497}
+}
 .coffer .loot,.mc:is(.on,.ok) .coffer{opacity:0}
 @media(prefers-reduced-motion:no-preference){
  .mc.on .coffer{animation:chestFade .38s both}
@@ -13043,7 +13051,7 @@ body:has(#tBar:not([hidden])) .vh-image-sheet:has([data-action=apply]) .vh-btnro
 @keyframes chestJump{0%,100%{transform:none}19%{transform:scale(1.08,.85)}48%{transform:translateY(-12px) scale(.96,1.06)}75%{transform:translateY(-3px)}86%{transform:scale(1.05,.94)}}
 @keyframes chestShade{0%,100%{transform:none}50%{transform:scaleX(.65);opacity:.2}}
 @keyframes chestFade{0%,72%{opacity:1}100%{opacity:0}}
-@keyframes chestOpen{0%,28%{transform:none}67%{transform:translate(5px,-20px) rotate(7deg) scaleY(.49)}100%{transform:translate(5px,-15px) scaleY(.56)}}
+@keyframes chestOpen{0%,28%{transform:none}67%{transform:translate(5px,-17px) rotate(10deg) scaleY(.5)}100%{transform:translate(5px,-15px) scaleY(.56)}}
 @keyframes chestLight{0%,30%{opacity:0;transform:scaleY(.1)}64%{opacity:1;transform:scaleY(1.2)}100%{opacity:0;transform:scaleY(.85)}}
 @keyframes chestWord{from{opacity:0}to{opacity:1}}
 @keyframes chestLand{from{transform:translateY(-21px)}42%{transform:scale(1.1,.83)}68%{transform:translateY(-5px)}86%{transform:scale(1.03,.96)}to{transform:none}}
